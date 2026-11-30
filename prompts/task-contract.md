@@ -1,0 +1,2 @@
+# Task contract
+Record mode, requested behavior, non-goals, source identity, affected interfaces, constraints, acceptance tests, required evidence and stop conditions. Use project terminology and record material architecture decisions. Minimize prompt length; reference existing documents instead of restating them. A reviewer returns a verdict, concrete evidence and blockers. Missing evidence is pending, not fabricated. Communicate the result to the user in Spanish.

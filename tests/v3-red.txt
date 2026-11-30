@@ -1,0 +1,26 @@
+E
+======================================================================
+ERROR: test_v3 (unittest.loader._FailedTest.test_v3)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_v3
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/mnt/data/apk-v3work/android-principal-engineer/tests/test_v3.py", line 7, in <module>
+    E=load('engine', ROOT/'scripts/engine.py')
+  File "/mnt/data/apk-v3work/android-principal-engineer/tests/test_v3.py", line 6, in load
+    spec=importlib.util.spec_from_file_location(name,path); mod=importlib.util.module_from_spec(spec); spec.loader.exec_module(mod); return mod
+                                                                                                       ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "<frozen importlib._bootstrap_external>", line 1022, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1159, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1217, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/data/apk-v3work/android-principal-engineer/scripts/engine.py'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

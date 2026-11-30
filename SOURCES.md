@@ -1,0 +1,77 @@
+# Sources and adaptation
+Reviewed public upstream documentation on 2026-11-29. These sources informed the design; the new Python tooling, templates and Android-specific workflow are independently authored, not verbatim upstream code or a vendored dependency. Both upstream repositories identify their licenses as MIT. Their original validators and agent harnesses are not bundled; no upstream endorsement is implied.
+
+- Matt Pocock, Skills for Real Engineers: https://github.com/mattpocock/skills — composable engineering guidance, shared terminology and ADRs.
+- TDD: https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md — observable interface tests and small vertical slices. Our adaptation uses autonomous default test-boundary choices except when user clarification is indispensable, separates review/refactor, and requires Android CI evidence.
+- Diagnosing bugs: https://github.com/mattpocock/skills/blob/main/skills/engineering/diagnosing-bugs/SKILL.md — reproducible feedback and hypothesis checks. Our adaptation prohibits local Android builds.
+- Cloudflare, Security Audit Skill: https://github.com/cloudflare/security-audit-skill — phased audit, coverage ledger and separate finding validation.
+- Mobile audit: https://github.com/cloudflare/security-audit-skill/blob/main/skills/security-audit/DESKTOP-MOBILE-AND-LOCAL-IPC.md — mobile trust boundaries.
+- Release audit: https://github.com/cloudflare/security-audit-skill/blob/main/skills/security-audit/SUPPLY-CHAIN-AND-RELEASE.md — CI and artifact trust handoffs.
+
+The audit tooling checks declared data and current file hashes. It does not spawn agents, enforce a sandbox, run vulnerability scanners or authenticate evidence. The user-facing language and Actions-only policy are project-specific additions.
+
+Distribution and CI references are listed in `references/distribution.md` and `references/ci-economy.md`.
+
+## Version 3 design references
+The following previously reviewed sources inspired task contracts, declarative component architecture and conditional specialist routing. No upstream source is vendored and no endorsement is implied.
+- https://github.com/f/prompts.chat
+- https://github.com/react/react
+- https://github.com/Jeffallan/claude-skills
+
+Technical references consulted for v3:
+- https://docs.github.com/en/rest/actions/workflow-runs
+- https://docs.github.com/en/rest/actions/artifacts
+- https://cli.github.com/manual/gh_api
+- https://developer.android.com/guide/practices/page-sizes
+- https://developer.android.com/develop/ui/compose/setup-compose-dependencies-and-compiler
+- https://developer.android.com/develop/ui/compose/bom
+- https://gradle.org/release-checksums/
+- https://docs.gradle.org/current/userguide/gradle_wrapper.html
+- https://google.github.io/osv.dev/post-v1-querybatch/
+
+## Version 4 design references
+The eight sources below were reviewed in the preceding design discussion. They inspire modular role selection, portable skills, persistent state, measured evaluation and lean context. No upstream code or dependencies are vendored, and no endorsement or compatibility certification is implied.
+- https://github.com/wshobson/agents
+- https://github.com/jezweb/claude-skills
+- https://github.com/anthropics/claude-cookbooks
+- https://github.com/K-Dense-AI/scientific-agent-skills
+- https://github.com/github/awesome-copilot
+- https://github.com/anthropics/claude-plugins-official
+- https://github.com/anthropics/knowledge-work-plugins
+- https://manus.im/app/skills
+
+Technical documentation checked for v4:
+- https://docs.github.com/en/actions/reference/security/secure-use
+- https://docs.github.com/en/actions/tutorials/store-and-share-data
+- https://docs.github.com/en/rest/actions/workflow-jobs
+- https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs
+- https://raw.githubusercontent.com/actions/download-artifact/d3f86a106a0bac45b974a628896c90dbdf5c8093/action.yml
+- https://docs.gradle.org/current/userguide/gradle_wrapper.html
+- https://docs.github.com/en/copilot/concepts/customizations/agent-skills
+- https://developers.openai.com/api/reference/cli
+
+## Version 5 design references
+The following user-supplied sources were identified in the preceding design review. This implementation adapts the proposed patterns using independently authored local tooling; no upstream code is vendored, and no claim of re-review or compatibility certification is made for this implementation turn. Web/video/ML ideas are optional and not Android build dependencies.
+
+- Design tokens: https://github.com/jezweb/claude-skills/tree/main/plugins/design-assets/skills/color-palette
+- Visual design: https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng
+- Motion review: https://github.com/emilkowalski/skills/tree/main/skills/review-animations
+- Interactive preview: https://github.com/anthropics/claude-plugins-official/tree/main/plugins/playground/skills/playground
+- SQL patterns: https://github.com/anthropics/knowledge-work-plugins/tree/main/data/skills/sql-queries
+- Graphic resources: https://github.com/jezweb/claude-skills/tree/main/plugins/design-assets/skills/favicon-gen
+- Mermaid documentation: https://github.com/K-Dense-AI/scientific-agent-skills/tree/main/skills/markdown-mermaid-writing
+- Motion continuity: https://github.com/heygen-com/hyperframes/tree/main/.claude/skills/cut-the-curve
+- Local dashboard: https://github.com/anthropics/knowledge-work-plugins/tree/main/data/skills/build-dashboard
+- Skill evaluation: https://github.com/obra/superpowers/tree/main/skills/writing-skills
+- Measured optimization: https://github.com/addyosmani/agent-skills/tree/main/skills/performance-optimization
+- Parallel planning: https://github.com/obra/superpowers/tree/main/skills/dispatching-parallel-agents
+- SQL optimization: https://github.com/wshobson/agents/tree/main/plugins/developer-essentials/skills/sql-optimization-patterns
+- Diagnosis: https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs
+- Operational safety: https://github.com/garrytan/gstack/tree/main/careful
+- Error recovery: https://github.com/addyosmani/agent-skills/tree/main/skills/debugging-and-error-recovery
+- Specification: https://github.com/addyosmani/agent-skills/tree/main/skills/spec-driven-development
+- Branch closure: https://github.com/obra/superpowers/tree/main/skills/finishing-a-development-branch
+- Optional prototyping: https://github.com/huggingface/skills/tree/main/skills/huggingface-gradio
+- Optional ML: https://github.com/huggingface/skills
+- Optional JS tooling: https://github.com/openai/openai-agents-js/tree/main/.agents/skills/pnpm-upgrade
+- TDD: https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd

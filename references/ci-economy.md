@@ -1,0 +1,16 @@
+# GitHub Actions compute and storage economy
+
+Goal: minimize redundant runner work, not skip quality gates. The starter retains one manual workflow with separate Linux build and signing jobs, a single Gradle invocation with release tests, lint and assemble, no matrix, no scheduled/push builds. The same APK is used for every eligible store. Keep release approval and publication separate from compilation, using the UI/CLI outside a runner when possible.
+
+- Before dispatch, check for a successful matching commit and valid unexpired artifact or existing immutable GitHub Release. Monitor a pending run; never blindly rerun. Reuse the exact verified binary for metadata-only changes. Batch coherent source changes before dispatch. Investigate logs before any retry; stop on missing credentials, incompatible tooling or repeated failure.
+- Enable Gradle dependency and build caches for the reviewed default branch. The pinned setup-gradle action restores Gradle user-home state and `--build-cache` enables cacheable task outputs. Do not double-cache with setup-java. Never cache keys, credentials or signing intermediates. Do not give untrusted PRs write access to trusted caches. Treat cache data as potentially exposed to actors with repository read access; never cache sensitive data. For existing projects validate cache correctness, plugins and task inputs; opt out of affected tasks or caching if correctness/security is uncertain.
+- Use runner SDK components already installed if their exact required paths exist; install missing pinned platform/build-tools only. Do not silently change versions. Review JDK/SDK/tool compatibility. Keep Gradle configuration cache disabled until the graph guard is validated with it; no unconditional `clean`, no blanket dependency refresh.
+- Preserve all quality gates. Keep the timeout as a safety ceiling, not a promise of runtime. Retain the already-compressed APK artifact for seven days and disable outer artifact compression; promote successful builds to stable releases before expiry. Adjust retention for actual approval cadence. Cache storage and restore/save overhead are not free in every context.
+- Measure actual billed runner consumption, cache hit/restore/save durations, SDK install duration, Gradle task duration, total job duration and artifact size. Compare cold versus warm equivalent builds and report measured savings only. Do not run extra builds just to manufacture a benchmark; collect from needed runs. Public repositories using standard GitHub-hosted runners have free compute per GitHub billing guidance; private repositories depend on plan and quota. Do not change visibility just to save money. Consult GitHub billing, budgets and storage limits.
+- The starter isolates signing in a second fresh hosted runner and transfers only an encrypted CMS container. This adds runner startup and transfer cost but reduces secret exposure. Avoid extra build matrices and repeated dispatches; use measured durations from necessary runs. See operational-v4.md.
+
+Official references:
+- https://github.com/gradle/actions/blob/main/docs/setup-gradle.md
+- https://docs.gradle.org/current/userguide/github-actions.html
+- https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
+- https://docs.github.com/en/billing/concepts/product-billing/github-actions

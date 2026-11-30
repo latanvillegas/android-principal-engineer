@@ -1,0 +1,140 @@
+name: Android signed APK release
+on:
+  workflow_dispatch:
+    inputs:
+      expected_commit:
+        description: Reviewed default-branch commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: android-release-${{ github.repository }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      apk_sha256: ${{ steps.transfer.outputs.sha256 }}
+      artifact_id: ${{ steps.upload-transfer.outputs.artifact-id }}
+    steps:
+      - name: Reject stale dispatch
+        env:
+          EXPECTED_COMMIT: ${{ inputs.expected_commit }}
+        run: test "$EXPECTED_COMMIT" = "$GITHUB_SHA"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Preflight transport certificate and wrapper
+        run: |
+          set -euo pipefail
+          openssl x509 -in .github/release-tools/transport-cert.pem -checkend 0 -noout
+          if [[ -e gradle/wrapper/gradle-wrapper.jar || -e gradle/wrapper/gradle-wrapper.properties ]]; then
+            python3 .github/release-tools/check_wrapper.py .
+          fi
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
+        with:
+          gradle-version: '8.13'
+          cache-disabled: false
+          cache-read-only: false
+          dependency-graph: disabled
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:?Missing Android SDK}"
+          if [[ ! -f "$sdk/platforms/android-36/android.jar" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
+          fi
+          if [[ ! -x "$sdk/build-tools/35.0.0/apksigner" || ! -x "$sdk/build-tools/35.0.0/zipalign" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          fi
+      - name: Test, lint and assemble release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f gradle/wrapper/gradle-wrapper.jar ]]; then
+            java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon --build-cache --init-script .github/release-tools/release-only.init.gradle --init-script .github/release-tools/release-inventory.init.gradle :app:releaseDependencyInventory :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
+          else
+            gradle --no-daemon --build-cache --init-script .github/release-tools/release-only.init.gradle --init-script .github/release-tools/release-inventory.init.gradle :app:releaseDependencyInventory :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
+          fi
+      - name: Encrypt sole unsigned release intermediate
+        id: transfer
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, '.github/release-tools')
+          import release_apk
+          apk = release_apk.choose_apk(Path('app/build/outputs/apk/release'))
+          release_apk.inspect_zip(apk)
+          PYCODE
+          sha=$(python3 .github/release-tools/transfer.py encrypt app/build/outputs/apk/release/app-release-unsigned.apk .github/release-tools/transport-cert.pem "$RUNNER_TEMP/release-transfer.cms")
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        id: upload-transfer
+        with:
+          name: internal-encrypted-transfer
+          path: ${{ runner.temp }}/release-transfer.cms
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: android-release
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare signing tools
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:?Missing SDK}"
+          if [[ ! -x "$sdk/build-tools/35.0.0/apksigner" || ! -x "$sdk/build-tools/35.0.0/zipalign" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          fi
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/transfer
+      - name: Decrypt and verify transfer digest
+        env:
+          TRANSPORT_PRIVATE_KEY: ${{ secrets.ANDROID_TRANSPORT_PRIVATE_KEY }}
+          EXPECTED_SHA256: ${{ needs.build.outputs.apk_sha256 }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/unsigned"
+          python3 .github/release-tools/transfer.py decrypt "$RUNNER_TEMP/transfer/release-transfer.cms" .github/release-tools/transport-cert.pem "$RUNNER_TEMP/unsigned/app-release-unsigned.apk" --sha256 "$EXPECTED_SHA256"
+      - name: Sign and verify the release APK
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          EXPECTED_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          python3 .github/release-tools/release_apk.py --input-dir "$RUNNER_TEMP/unsigned" --output-dir "$RUNNER_TEMP/verified-apk" --sdk "$ANDROID_HOME" --application-id '__APP_ID__'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: app-release-apk
+          path: ${{ runner.temp }}/verified-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

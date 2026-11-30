@@ -1,0 +1,1 @@
+{"nodes":[{"id":"UI","label":"User interface"},{"id":"Domain","label":"Application logic"},{"id":"Data","label":"Data sources"}],"edges":[["UI","Domain"],["Domain","Data"]]}

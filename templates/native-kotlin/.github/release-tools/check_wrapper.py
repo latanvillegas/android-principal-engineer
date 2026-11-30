@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Check a reviewed Gradle 8.13 wrapper JAR and its distribution properties without execution."""
+import argparse, hashlib, re
+from pathlib import Path
+JAR='81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f'
+DIST='20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78'
+def verify(root):
+    folder=Path(root)/'gradle/wrapper'; jar=folder/'gradle-wrapper.jar'; prop=folder/'gradle-wrapper.properties'
+    if jar.is_symlink() or prop.is_symlink() or not jar.is_file() or not prop.is_file(): raise ValueError('Missing or unsafe wrapper files')
+    if hashlib.sha256(jar.read_bytes()).hexdigest()!=JAR: raise ValueError('Wrapper JAR digest mismatch for Gradle 8.13')
+    s=prop.read_text(); pairs={}
+    for line in s.splitlines():
+        if not line.strip() or line.lstrip().startswith(('#','!')): continue
+        if not re.fullmatch(r'[A-Za-z][A-Za-z0-9]*=[^\r\n]*',line) or line.endswith('\\'): raise ValueError('Unsupported wrapper property syntax')
+        k,v=line.split('=',1)
+        if k in pairs: raise ValueError('Duplicate wrapper property')
+        pairs[k]=v
+    allowed={'distributionBase','distributionPath','distributionUrl','distributionSha256Sum','networkTimeout','validateDistributionUrl','zipStoreBase','zipStorePath'}
+    if set(pairs)-allowed: raise ValueError('Unexpected wrapper properties')
+    for k in ('distributionBase','zipStoreBase'):
+        if pairs.get(k,'GRADLE_USER_HOME')!='GRADLE_USER_HOME': raise ValueError('Unexpected wrapper base')
+    for k in ('distributionPath','zipStorePath'):
+        if pairs.get(k,'wrapper/dists')!='wrapper/dists': raise ValueError('Unexpected wrapper path')
+    if pairs.get('validateDistributionUrl','true')!='true': raise ValueError('Distribution URL validation must remain enabled')
+    if not re.fullmatch(r'[0-9]{1,6}',pairs.get('networkTimeout','10000')): raise ValueError('Invalid network timeout')
+    if pairs.get('distributionUrl')!=r'https\://services.gradle.org/distributions/gradle-8.13-bin.zip' or pairs.get('distributionSha256Sum')!=DIST: raise ValueError('Distribution identity mismatch')
+    return 'Wrapper JAR and distribution identity match Gradle 8.13; separately review launch scripts and other properties.'
+if __name__=='__main__':
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('root',type=Path); a=p.parse_args()
+    try: print(verify(a.root))
+    except (OSError,ValueError) as e: p.exit(1,f'{e}\n')

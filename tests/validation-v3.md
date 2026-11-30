@@ -1,0 +1,13 @@
+# Validation report — 3.0.0
+
+Executed 67 Python unittest cases in the local environment, all passed. These include the 57 inherited tests (PNG fixtures upgraded to real PNGs) and 10 new tests covering project detection, clean Git fingerprint, exact-run classification, archive digest and single-entry validation, mocked GitHub API responses, metric comparison, Compose generation, synthetic ELF/ABI checks, supply chain records and missing wrapper rejection. The initial v3 RED log records a failing import before the new engine existed; this is a tooling baseline, not an independent agent behavior baseline. No claim of completed agent TDD evaluation is made.
+
+Additional actual checks: host GCC generated x86_64 shared libraries with 16 KiB and 4 KiB LOAD alignment; the parser accepted the former and rejected the latter. This is not an Android NDK compilation or device test. PyYAML BaseLoader parsed the workflow and assertions verified one manual release job, contents read permission and one artifact upload. The native Kotlin and Compose project generators are source-tested only; no Gradle or Android compilation was performed locally. No workflows were dispatched, and no external services were called by the new GitHub or OSV tools during tests.
+
+## Remaining gates
+- Real Android build, signing, installation/update, device behavior and store review are unverified. Compose dependency resolution and build are pending.
+- GitHub API and artifact download behavior were simulated; actual auth, digest availability and rate limits must be checked on the target repository. No empirical Actions savings or billing measurements are available. The starter retains the existing single-job cache and conditional SDK policy; the new read-only pre-dispatch planner is an explicit step, not an automatic workflow dispatch blocker.
+- Wrapper checksum validator is included; official wrapper JAR retrieval was unavailable and a wrapper is not bundled. The starter retains pinned setup-gradle provisioning. Cross-platform detection and guidance are provided; no Flutter/React Native scaffold or verified release workflow for those frameworks is included.
+- The SBOM is component-only from supplied Maven coordinates, not a complete resolved dependency graph. OSV queries are opt-in and untested live. License review, full dependency coverage and independent vulnerability validation remain necessary.
+- Performance comparisons require actual comparable measurements; no device benchmark has been run. ELF and PNG validation are structural, not proof of runtime correctness or store approval.
+- Twelve specialist profiles are instructions, not autonomous spawned agents. Independent agent evaluation is pending. No publication was performed or configured automatically.

@@ -1,0 +1,15 @@
+# Existing Android applications
+## Discovery and baseline
+Identify Git status, default branch, modules, build system, actual variant and application ID, language, architecture, SDK/NDK versions, dependencies, persistence and migration history. Read project conventions and existing ADRs. Do not run Gradle merely to discover the project locally. Do not overwrite dirty files, rebase shared branches, discard work, or synchronize upstream without a reason and authority. Preserve existing Git history and fork patches. Use the existing `github-fork-principal-engineer` skill for fork-specific workflows if installed; this skill's release-only and language contracts take precedence when stricter.
+
+Record current package ID, versionCode/versionName, expected signing certificate, storage schema, supported APIs/ABIs, features and known bugs. Obtain the previous signed APK and CI evidence where authorized. A previous APK can provide identity/size evidence, but not proof of current behavior. Capture an inventory into a directory outside the source tree:
+
+```sh
+python scripts/audit.py inventory /path/to/repo --output /path/to/reports/before.json
+```
+
+## Change strategy
+Choose the smallest vertical improvement: defect, feature, UI refresh, dependency migration, architecture refactor or performance fix. Keep upgrades independent from unrelated features. Preserve API compatibility and permissions, especially FileProvider authorities, deep links, background work and account state. When changing persistence, provide tested migrations and avoid destructive fallback. Keep the app ID and authorized signing identity unchanged for an in-place upgrade. If the signing identity is unavailable, do not promise install-over compatibility; stop and report alternatives. Increase versionCode for a distributed upgrade as required, retaining the existing version policy.
+
+## Validation
+After changes, capture a new inventory and compare it with the baseline using `audit.py compare`. Review changes outside the intended scope. Run relevant release tests, lint, APK generation and signing in a reviewed GitHub Actions workflow only. Adapt the provided starter workflow to the real modules and variants; do not overwrite an existing workflow or assume its build output names. Inspect the final merged manifest and verify the certificate, version, APK hash and release provenance. Test an upgrade from an authorized previous release with dummy data in an approved CI/device environment when possible; preserve data and verify migrations. Report missing tests explicitly. Do not use an unsigned, debug, split or AAB artifact as a fallback.

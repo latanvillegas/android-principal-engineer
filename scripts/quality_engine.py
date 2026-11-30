@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Android Principal Engineer v5 offline quality tools. No Android compilation or automatic mutation."""
+import argparse, json, sqlite3, subprocess, sys, zipfile
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from engines import design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
+from engines.common import read_json,json_text,require
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__); s=p.add_subparsers(dest='cmd',required=True)
+    for name in ('palette','icon','playground'):
+        a=s.add_parser(name); a.add_argument('seed'); a.add_argument('output',type=Path)
+    for name in ('contrast','motion','schedule','forecast','guard','frames'):
+        a=s.add_parser(name); a.add_argument('input',type=Path)
+        if name=='schedule': a.add_argument('--max-parallel',type=int,default=3)
+    for name in ('dashboard','architecture'):
+        a=s.add_parser(name); a.add_argument('input',type=Path); a.add_argument('output',type=Path)
+    a=s.add_parser('sqlite-plan'); a.add_argument('database',type=Path); a.add_argument('query',type=Path)
+    a=s.add_parser('sqlite-schema'); a.add_argument('database',type=Path)
+    a=s.add_parser('migration'); a.add_argument('before',type=Path); a.add_argument('after',type=Path)
+    a=s.add_parser('trace'); a.add_argument('spec',type=Path); a.add_argument('evidence_root',type=Path)
+    a=s.add_parser('evaluate'); a.add_argument('cases',type=Path); a.add_argument('records',type=Path); a.add_argument('evidence_root',type=Path)
+    a=s.add_parser('fingerprint'); a.add_argument('root',type=Path); a.add_argument('before'); a.add_argument('after'); a.add_argument('--certificate',required=True); a.add_argument('--toolchain',required=True); a.add_argument('--exclude-doc',action='append',default=[])
+    a=s.add_parser('diagnose'); a.add_argument('log',type=Path)
+    a=s.add_parser('apk-size'); a.add_argument('apk',type=Path)
+    a=s.add_parser('adb-frames'); a.add_argument('serial'); a.add_argument('package'); a.add_argument('--authorized-device',action='store_true')
+    a=p.parse_args()
+    try:
+        c=a.cmd
+        if c=='palette': out=design.export(a.seed,a.output)
+        elif c=='icon': out=design.icon(a.seed,a.output)
+        elif c=='playground': out=design.playground(a.seed,a.output)
+        elif c=='contrast': out=design.audit_pairs(read_json(a.input))
+        elif c=='motion': out=motion.audit(read_json(a.input))
+        elif c=='schedule': out=planning.schedule(read_json(a.input),a.max_parallel)
+        elif c=='forecast': out=ci_economy.forecast(read_json(a.input))
+        elif c=='guard': out=safety.assess(read_json(a.input)) # offline advisory, no CI flag trust
+        elif c=='frames': out=measurements.frames(read_json(a.input))
+        elif c=='dashboard': out=reporting.dashboard(read_json(a.input),a.output)
+        elif c=='architecture': out=reporting.architecture(read_json(a.input),a.output)
+        elif c=='sqlite-plan':
+            q=read_json(a.query); out=database.plan(a.database,q['sql'],q.get('params',[]))
+        elif c=='sqlite-schema': out=database.snapshot(a.database)
+        elif c=='migration': out=database.compare(database.snapshot(a.before),database.snapshot(a.after))
+        elif c=='trace': out=planning.trace(read_json(a.spec),a.evidence_root)
+        elif c=='evaluate': out=evaluation.evaluate(read_json(a.cases),read_json(a.records),a.evidence_root)
+        elif c=='fingerprint': out=ci_economy.candidate(a.root,a.before,a.after,a.certificate,a.toolchain,a.exclude_doc)
+        elif c=='diagnose':
+            require(a.log.is_file() and a.log.stat().st_size<=4*1024*1024,'Bounded log required'); out=diagnostics.classify(a.log.read_text(errors='replace'))
+        elif c=='apk-size': out=measurements.apk_sizes(a.apk)
+        else:
+            require(a.authorized_device,'Device access requires authorization'); out=measurements.sample_frames(a.serial,a.package)
+        print(json_text(out),end=''); return int(out.get('status') in ('FAIL','BLOCK','REVIEW','INCOMPLETE'))
+    except (ValueError,OSError,KeyError,TypeError,sqlite3.Error,subprocess.SubprocessError,zipfile.BadZipFile,ImportError,OverflowError,AttributeError):
+        print('Quality tool blocked: inspect input format, authorization, dependencies and documented limits.',file=sys.stderr); return 2
+if __name__=='__main__': raise SystemExit(main())

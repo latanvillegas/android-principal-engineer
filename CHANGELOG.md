@@ -1,0 +1,32 @@
+# Version 5.0.0
+
+- Added offline quality engine and shared modules for design tokens, icons, UI preview, motion, SQLite, task scheduling, evidence traceability, safety advisory, log diagnosis, conservative Git input comparison, duration forecasts, APK size/frame metrics, evaluation record review and HTML/Markdown reports.
+- Added examples, evaluation scenarios and regression tests. Preserved v4 release workflow and controller hard reservation; no automatic cross-commit reuse or new CI jobs.
+- Added English guidance and retained Spanish user communication, release-only Android policy and store preflight.
+
+# 4.0.0
+
+- Added explicit persistent task controller, retry reconciliation, exact-commit CI budget, static preflight and guarded authorized dispatch.
+- Isolated signing on a fresh runner using AES-256-GCM CMS transfer; only the signed APK is a distribution artifact.
+- Added runtime inventory task, wrapper verification, repeated-sample performance checks, authenticated store preflight, upgrade checks, stable-release identity checks and non-overwriting installer.
+- Added twelve targeted role profiles, operational docs and regression tests.
+- Retained native Kotlin and Compose scaffolds; other frameworks remain guided, not independently certified.
+
+# 3.0.0
+- Add conservative CI planning, exact-commit fingerprinting, GitHub artifact verification and read-only APK inspection.
+- Add optional Compose starter, project detection, native ELF gates, performance comparison and supply-chain tooling.
+- Decode PNG listing images; retain signed APK continuity and store preflight.
+- Add conditional role profiles, task contracts and evaluation scenarios. Preserve all release-only and language rules.
+
+# 2.1.0
+- Added multi-store distribution guidance, CI economy, offline listing and evidence preflight, and CI evidence JSON.
+- Enabled trusted-branch Gradle caching, conditional SDK setup and shorter artifact retention.
+- Preserved APK-only and GitHub Actions-only policy.
+
+# Changelog
+## 2.0.0
+- Renamed the skill to android-principal-engineer; retained the native Kotlin generator and release-only pipeline.
+- Added maintenance, APK intake, incremental delivery, performance and security review paths.
+- Added read-only source inventory, diff, structured audit validation, static APK inventory and engineering templates.
+- Added Gradle graph task-name guard to generated workflow.
+- Added documented upstream inspiration and 20 local tests; no Android build executed.

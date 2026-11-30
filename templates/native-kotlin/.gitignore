@@ -1,0 +1,14 @@
+.gradle/
+**/build/
+local.properties
+.idea/
+*.iml
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab
+.env
+# Transport private key is not application signing material; never commit it.
+**/transport-key.pem
+**/transport-private.pem

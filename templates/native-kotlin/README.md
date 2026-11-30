@@ -1,0 +1,8 @@
+# Native Kotlin Android application
+A functional persistent-counter starter. Replace sample features with requested product functionality. The starter needs no permissions or network access at runtime.
+
+Android compilation is allowed only in GitHub Actions. Do not build locally, create debug builds or generate AAB. Use a reviewed default-branch commit. Configure protected environment `android-release` and its secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_TRANSPORT_PRIVATE_KEY`, and variable `ANDROID_RELEASE_CERT_SHA256` (64 hex characters). For the transport key, use a distinct RSA key pair and commit only its public X.509 certificate at `.github/release-tools/transport-cert.pem`. Generate and store private material outside this repository. See the skill's `references/github-actions.md` for exact setup. The transport private key is not the Android signing key.
+
+Dispatch `Android signed APK release` with `expected_commit` set to the reviewed default-branch SHA. The first job builds, tests, lints and encrypts the sole unsigned release intermediate. The fresh signing job decrypts and verifies the transfer before signing. Download only `app-release-apk` (containing `app-release.apk`). The encrypted internal transfer expires after one day and is not a delivery artifact. Keep the signing key for upgrades. Validate actual device behavior.
+
+Gradle caching is enabled for the reviewed default branch. Reuse an authenticated matching APK before dispatching again. Final APK artifact retention is seven days. Publish the same approved APK through GitHub Releases for eligible stores; never rebuild for listing-only changes.
