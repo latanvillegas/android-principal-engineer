@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: Use when creating Android applications from scratch, extending or repairing existing Android projects, modernizing legacy code, improving UI or performance, reviewing APKs, auditing mobile security, or preparing Android release APKs and multi-store distribution.
 metadata:
-  version: "6.1.1"
+  version: "6.1.2"
   language: "en"
   user-facing-language: "es"
 ---
@@ -21,6 +21,9 @@ Apply [application documentation, attribution and community policy](policies/app
 
 ## Existing project compatibility
 Treat starter toolchain pins as defaults, not universal requirements. For existing projects run `python3 scripts/engine.py detect ROOT --details` and read [existing project compatibility](references/compatibility-patch.md). Preserve a reviewed compatible AGP/Gradle/JDK/SDK stack, including AGP 9.x and AI Studio exports, and adapt existing workflows deliberately. A static configuration report does not authorize dispatch or prove a build. The APK-only, release-only and isolated-signing contract remains mandatory.
+
+## Build once, sign once
+Do not dispatch Android CI for documentation, listing or redistribution-only work. Independently verify and reuse the authorized signed APK without re-signing. If a build completed but signing failed, the controller blocks a fresh full dispatch; review the retained encrypted transfer and consider an explicitly authorized sign-only recovery within budget. Never run Gradle, tests or Android compilation in the signing runner. Use trusted preinstalled signing tools where compatible. See [CI economy](references/ci-economy.md).
 
 ## Select the operating mode
 Route CREATE, MAINTAIN, ENHANCE, REPAIR, OPTIMIZE, REVERSE, AUDIT, MODERNIZE, RELEASE, STORE or RECOVER via the controller. Read only relevant roles. Runtime delegation is optional and must be evidenced; state transitions are explicit, not autonomous AI execution.

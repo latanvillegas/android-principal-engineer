@@ -9,7 +9,14 @@ Goal: minimize redundant runner work, not skip quality gates. The starter retain
 - Measure actual billed runner consumption, cache hit/restore/save durations, SDK install duration, Gradle task duration, total job duration and artifact size. Compare cold versus warm equivalent builds and report measured savings only. Do not run extra builds just to manufacture a benchmark; collect from needed runs. Public repositories using standard GitHub-hosted runners have free compute per GitHub billing guidance; private repositories depend on plan and quota. Do not change visibility just to save money. Consult GitHub billing, budgets and storage limits.
 - The starter isolates signing in a second fresh hosted runner and transfers only an encrypted CMS container. This adds runner startup and transfer cost but reduces secret exposure. Avoid extra build matrices and repeated dispatches; use measured durations from necessary runs. See operational-v4.md.
 
+## Build-once recovery
+A successful build job in a matching run blocks a new full dispatch through the controller, even if signing failed or the transfer expired. The existing VERIFY_EXISTING decision now also covers completed build recovery; the note identifies the runs, while successful_runs still means successful workflows. This is a conservative review hold, not proof of a usable CMS or signed APK. Inspect the original run, immutable transfer artifact ID, expiry, digest, exact commit, actual job graph and remaining budget. Correct the failure before requesting an authorized rerun of only the failed signing job (GitHub's job rerun keeps the original commit). Do not rerun all jobs. If recovery is unavailable, stop for separate review of a necessary rebuild, including why it cannot reuse existing bytes. Do not bypass claims or budgets. The signing runner reuses a compatible preinstalled Java 17 or falls back to pinned setup-java, installs only missing pinned Build Tools, and cleans its intermediate directories after upload. No Gradle or compilation is performed there. No measured savings are claimed.
+
+For listing/README-only work, use the previously verified APK with original commit/version/hash and authenticated provenance. Do not dispatch or change versionCode solely for documentation; never claim it was built from a newer commit. Cross-commit input comparison remains advisory.
+
 Official references:
+- https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs
+- https://github.com/actions/runner-images/blob/main/images/ubuntu/Ubuntu2404-Readme.md
 - https://github.com/gradle/actions/blob/main/docs/setup-gradle.md
 - https://docs.gradle.org/current/userguide/github-actions.html
 - https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching

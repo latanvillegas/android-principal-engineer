@@ -4,6 +4,13 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+## [6.1.2] - 2026-11-30
+
+### Fixed
+
+- Prevented redundant full CI dispatch after a successful build with incomplete or failed signing; require review of the encrypted handoff for authorized sign-only recovery.
+- Reuse compatible preinstalled signing JDK with pinned fallback, clean signing intermediates and document build-once delivery.
+
 ## [6.1.1] - 2026-11-29
 
 ### Fixed

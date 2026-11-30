@@ -1,0 +1,7 @@
+# Validation report — Android Principal Engineer 6.1.2
+
+- PATCH from 6.1.1: fixes redundant full dispatch after successful build with incomplete or failed signing. Existing planner fields and decision values remain; VERIFY_EXISTING is a review hold, never release approval. No state migration.
+- Local Python unittest suite: 146/146 passed (141 inherited + 5 new), using `python3 -m unittest discover -s tests -q`.
+- Regression fixtures check completed build recovery, failed build retry, earlier-attempt build success, dispatch suppression and signing workflow isolation/conditional Java/cleanup. API records are mocked; hosted execution is not proven.
+- Signing job keeps CMS, digest, isolated production credentials, alignment, signer, manifest and APK checks. The build job is unchanged. JDK 17 preinstalled selection and pinned fallback are statically checked; actual runner behavior and time savings remain unmeasured. Cleanup is best effort on a live runner, not secure erasure.
+- No Android compilation, GitHub Actions dispatch, real production signing, device test or store publication occurred. Failed-job recovery requires explicit authorization, valid retained transfer, job graph review and remaining budget; the controller does not rerun signing automatically. An expired or invalid transfer blocks fresh dispatch pending separate reviewed recovery/rebuild. See [CI economy](../references/ci-economy.md) and [6.1.1 validation](validation-v6.1.1.md).

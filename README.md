@@ -8,12 +8,12 @@
 
 A modular Agent Skill for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK through GitHub Actions.
 
-[![Version](https://img.shields.io/badge/version-6.1.1-2563eb?style=flat-square)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-6.1.2-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
 
-[![Local tests](https://img.shields.io/badge/v6.1.1%20local%20tests-141%2F141-15803d?style=flat-square)](tests/validation-v6.1.1.md)
+[![Local tests](https://img.shields.io/badge/v6.1.2%20local%20tests-146%2F146-15803d?style=flat-square)](tests/validation-v6.1.2.md)
 [![GitHub Actions](https://img.shields.io/badge/build-GitHub%20Actions%20only-2088FF?style=flat-square&logo=githubactions&logoColor=white)](references/github-actions.md)
 [![Language](https://img.shields.io/badge/instructions-English-475569?style=flat-square)](SKILL.md)
 [![Communication](https://img.shields.io/badge/user%20communication-Espa%C3%B1ol-475569?style=flat-square)](SKILL.md)
@@ -73,9 +73,9 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 </tr>
 </table>
 
-| **24** specialist profiles | **11** operating modes | **141/141** local tests at v6.1.1 validation |
+| **24** specialist profiles | **11** operating modes | **146/146** local tests at v6.1.2 validation |
 | :---: | :---: | :---: |
-| Contextual engineering guidance | From creation to recovery | [Recorded validation evidence](tests/validation-v6.1.1.md) |
+| Contextual engineering guidance | From creation to recovery | [Recorded validation evidence](tests/validation-v6.1.2.md) |
 
 > [!IMPORTANT]
 > **Release-only contract:** Android compilation runs exclusively in GitHub Actions. The only distributed Android binary is one signed and verified `app-release.apk`. No local Android compilation, debug builds, AAB, APKS, XAPK, debug signing keys or unauthorized publication. Internal instructions and new technical records are English; user-facing communication is Spanish.
@@ -228,7 +228,7 @@ Configure the protected `android-release` environment, production certificate an
 - Use manual, authorized dispatch and check active runs before starting another.
 - Reuse eligible verified artifacts without rebuilding for listing-only changes.
 - Preserve Gradle caches, conditional SDK provisioning and the hard CI reservation.
-- Diagnose failures before retrying; keep retries bounded.
+- Diagnose failures before retrying; keep retries bounded. If a build succeeded, the controller blocks a fresh full dispatch and requires review of the existing CMS for sign-only recovery. The signing runner never recompiles; reuse a verified APK without re-signing.
 - Treat cross-commit fingerprint matches as advisory, never as automatic release authorization.
 
 See [CI economy](references/ci-economy.md), [operational control](references/operational-v4.md) and [v5 quality tools](references/quality-v5.md). Real billing savings have not yet been measured.
@@ -348,9 +348,9 @@ android-principal-engineer/
 
 ## Validation & limits
 
-| Check | Recorded status for v6.1.1 |
+| Check | Recorded status for v6.1.2 |
 | --- | --- |
-| Local Python tooling tests | **141/141 passed** (133 inherited + 8 new) |
+| Local Python tooling tests | **146/146 passed** (141 inherited + 5 new) |
 | Git comparison and SQLite fixtures | Executed locally |
 | PNG/XML generation and HTML escaping | Executed locally |
 | Encrypted transfer fixture | Inherited OpenSSL tests passed |
@@ -363,9 +363,9 @@ android-principal-engineer/
 python3 -m unittest discover -s tests -v
 ```
 
-These are local tooling tests, not proof of Android execution, store approval or independent agent behavior. The guard is advisory; evidence hashes do not authenticate agent execution. The scheduler does not spawn agents. Device, migration and accessibility claims require actual release evidence. No Android build or GitHub Actions dispatch was performed during v6.1.1 local validation.
+These are local tooling tests, not proof of Android execution, store approval or independent agent behavior. The guard is advisory; evidence hashes do not authenticate agent execution. The scheduler does not spawn agents. Device, migration and accessibility claims require actual release evidence. No Android build or GitHub Actions dispatch was performed during v6.1.2 local validation.
 
-Read the [v6.1.1 validation report](tests/validation-v6.1.1.md) and [historical v5 report](tests/validation.md) for test coverage, limitations and design decisions.
+Read the [v6.1.2 validation report](tests/validation-v6.1.2.md) and [historical v5 report](tests/validation.md) for test coverage, limitations and design decisions.
 
 ## Documentation
 

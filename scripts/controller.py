@@ -71,7 +71,7 @@ def remote_plan(repo,sha,budget,api=None):
     # All active runs block dispatch, regardless of commit. Failed/unknown historical runs count toward the exact-commit budget.
     active=[r['id'] for r in runs if r.get('status')!='completed']; same=[r for r in runs if engine.matching_run(r,repo,sha)]
     good=[r['id'] for r in same if r.get('status')=='completed' and r.get('conclusion')=='success']
-    spent=0; attempts=0
+    spent=0; attempts=0; completed_builds=set()
     for r in same:
         if r.get('status')!='completed': continue
         count=r.get('run_attempt',1); require(type(count) is int and 1<=count<=3,'Unexpected rerun history')
@@ -79,8 +79,13 @@ def remote_plan(repo,sha,budget,api=None):
         for attempt in range(1,count+1):
             j=api(f'repos/{repo}/actions/runs/{r["id"]}/attempts/{attempt}/jobs?per_page=100'); require(j['total_count']<=100 and j['total_count']==len(j['jobs']),'Incomplete jobs history')
             spent+=job_minutes(j['jobs'])
-    decision='WAIT' if active else 'VERIFY_EXISTING' if good else 'STOP_BUDGET' if attempts>=3 or spent+55>budget else 'DISPATCH_CANDIDATE'
-    return {'decision':decision,'repository':repo.lower(),'commit':sha,'branch':branch,'active_runs':active,'successful_runs':good,'observed_runner_minutes':spent,'attempts':attempts,'reserved_max_minutes':55,'budget_minutes':budget,'note':'Estimate from completed job durations, not a billing statement. Exact commit only. Manual or cross-host dispatch can race.'}
+            if any(job.get('name')=='build' and job.get('status')=='completed' and job.get('conclusion')=='success' for job in j['jobs']):
+                completed_builds.add(r['id'])
+    # A successful build may already have a usable encrypted handoff. Block a full retry
+    # even if the transfer has expired: recovery or a new build needs separate review.
+    decision='WAIT' if active else 'VERIFY_EXISTING' if good or completed_builds else 'STOP_BUDGET' if attempts>=3 or spent+55>budget else 'DISPATCH_CANDIDATE'
+    recovery_note=' Review successful build jobs in runs '+','.join(map(str,sorted(completed_builds)))+' before any new dispatch; verify a retained CMS transfer and consider authorized sign-only recovery. This is not a signed APK or approval.' if completed_builds and not good else ''
+    return {'decision':decision,'repository':repo.lower(),'commit':sha,'branch':branch,'active_runs':active,'successful_runs':good,'observed_runner_minutes':spent,'attempts':attempts,'reserved_max_minutes':55,'budget_minutes':budget,'note':'Estimate from completed job durations, not a billing statement. Exact commit only. Manual or cross-host dispatch can race.'+recovery_note}
 
 def preflight(root,sha):
     root=Path(root).resolve(); require(root.is_dir(),'Missing checkout')

@@ -96,7 +96,21 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      - name: Select preinstalled signing JDK
+        id: signing-java
+        shell: bash
+        run: |
+          set -euo pipefail
+          jdk="${JAVA_HOME_17_X64:-}"
+          if [[ -n "$jdk" && -x "$jdk/bin/java" ]] && "$jdk/bin/java" -version 2>&1 | grep -E '^openjdk version "17([.]|")' >/dev/null; then
+            printf 'JAVA_HOME=%s\n' "$jdk" >> "$GITHUB_ENV"
+            printf '%s/bin\n' "$jdk" >> "$GITHUB_PATH"
+            echo 'setup=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'setup=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4
+        if: steps.signing-java.outputs.setup == 'true'
         with:
           distribution: temurin
           java-version: '17'
@@ -138,3 +152,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+      - name: Remove signing intermediates
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf -- "${RUNNER_TEMP:?}/unsigned" "$RUNNER_TEMP/transfer" "$RUNNER_TEMP/verified-apk"
