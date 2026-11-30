@@ -4,9 +4,11 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
-### Added
+## [6.0.1] - 2026-11-29
 
-- Documented the semantic versioning policy for the skill and Android applications, including separate version histories, monotonic versionCode, compatibility review and immutable releases.
+### Fixed
+
+- Corrected release governance by documenting the semantic versioning policy for the skill and Android applications, including separate version histories, monotonic versionCode, compatibility review and immutable releases.
 
 ## [6.0.0]
 
