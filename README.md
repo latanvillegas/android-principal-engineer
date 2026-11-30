@@ -1,48 +1,353 @@
-# Android Principal Engineer 5.0.0
+<div align="center">
 
-Independent Agent Skill for new Android applications, maintenance, modernization and defensive security review of existing applications. Use with a compatible agent runtime. Copy the complete `android-principal-engineer` directory into `~/.agents/skills/` (Codex) or `~/.claude/skills/` (Claude Code), according to runtime configuration. Keep references, scripts and templates together.
+# Android Principal Engineer
 
-## Generate a project (no compilation)
+### Design, Quality & Autonomous Engineering Framework
 
-```sh
-python3 scripts/create_project.py --output ./my-app --app-name 'My App' --application-id com.example.myapp
+**Create. Improve. Secure. Optimize. Ship.**
+
+A modular Agent Skill for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK through GitHub Actions.
+
+[![Version](https://img.shields.io/badge/version-5.0.0-2563eb?style=flat-square)](../../tree/v5.0.0)
+[![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
+
+[![Local tests](https://img.shields.io/badge/v5%20local%20tests-119%2F119-15803d?style=flat-square)](tests/validation.md)
+[![GitHub Actions](https://img.shields.io/badge/build-GitHub%20Actions%20only-2088FF?style=flat-square&logo=githubactions&logoColor=white)](references/github-actions.md)
+[![Language](https://img.shields.io/badge/instructions-English-475569?style=flat-square)](SKILL.md)
+[![Communication](https://img.shields.io/badge/user%20communication-Espa%C3%B1ol-475569?style=flat-square)](SKILL.md)
+
+[Quick start](#quick-start) · [Capabilities](#capabilities) · [Release pipeline](#release-pipeline) · [Toolbox](#engineering-toolbox) · [Validation](#validation--limits)
+
+</div>
+
+---
+
+## Engineering, from idea to release
+
+Android Principal Engineer is an independent Agent Skill, not an Android application or a standalone AI model. It combines reusable engineering instructions, project generators, offline analysis tools, specialist profiles and a persistent release controller.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### 🛠 Create & maintain
+- Generate native Kotlin or Jetpack Compose starters.
+- Extend features, repair bugs and modernize legacy code.
+- Preserve application identity, behavior, user data and localization.
+
+</td>
+<td width="50%" valign="top">
+
+### 🎨 Design & experience
+- Generate light/dark color tokens and sample adaptive icons.
+- Review contrast, motion and accessibility.
+- Preview UI concepts locally without compiling Android.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🛡 Security & quality
+- Review source, APK structure and dependencies.
+- Record audit coverage, findings and acceptance evidence.
+- Inspect SQLite plans, schema changes and performance metrics.
+
+</td>
+<td valign="top">
+
+### 🚀 Release & distribution
+- Avoid redundant builds with guarded CI planning.
+- Isolate production signing from compilation.
+- Prepare one verified APK for compatible stores.
+
+</td>
+</tr>
+</table>
+
+| **24** specialist profiles | **11** operating modes | **119/119** local tests at v5 release |
+| :---: | :---: | :---: |
+| Contextual engineering guidance | From creation to recovery | [Recorded validation evidence](tests/validation.md) |
+
+> [!IMPORTANT]
+> **Release-only contract:** Android compilation runs exclusively in GitHub Actions. The only distributed Android binary is one signed and verified `app-release.apk`. No local Android compilation, debug builds, AAB, APKS, XAPK, debug signing keys or unauthorized publication. Internal instructions and new technical records are English; user-facing communication is Spanish.
+
+## Quick start
+
+### 1. Clone the complete skill
+
+```bash
+git clone https://github.com/latanvillegas/android-principal-engineer.git
+cd android-principal-engineer
 ```
 
-The generator creates a complete native Kotlin sample with a persistent counter, localized resources and unit tests. It does not implement an unspecified product. Adapt it to the requested features before delivery. No Android SDK or network access is used by the generator. The starter pins AGP 8.13.2, Kotlin 2.2.21, Gradle 8.13, JDK 17 and API 36 (minimum 24), a compatibility baseline rather than a claim of latest versions. Gradle is provisioned by CI when a wrapper is absent. If a wrapper is committed, verify its JAR and distribution before running it. Review versions when required.
+Keep the references, scripts, engines and templates together. Use a trusted Python 3.11+ environment; install a current trusted Pillow version for icon/image checks and local tests. No Android SDK is needed for offline project generation or the Python tools.
 
-## Release
-Read `references/github-actions.md` and the generated project's README. Only a manually dispatched, reviewed default-branch GitHub Actions run may build Android. Its only delivered Android package is `app-release.apk`; a one-day encrypted CMS handoff transfers the unsigned bytes to a separate protected signing runner. No local Android build instructions are provided. User-facing communication is Spanish; source and skill documentation are English.
+### 2. Install in your agent runtime
 
-## Local tooling tests
+| Runtime | Installation |
+| --- | --- |
+| OpenAI Codex | `python3 scripts/installer.py codex --base "$HOME"` |
+| Claude Code | `python3 scripts/installer.py claude-code --base "$HOME"` |
+| GitHub Copilot | `python3 scripts/installer.py copilot --base /path/to/target-repo` |
+| Manus / compatible runtimes | Import the complete folder or ZIP if supported by the runtime. |
 
-```sh
-python3 -m unittest discover -s tests -v
+The installer refuses to overwrite existing installations. Back up and retire older versions before installing. See [runtime installation and compatibility](adapters/README.md). Tool execution and independent subagents depend on runtime capabilities; dedicated plugins/hooks for other runtimes are not bundled.
+
+### 3. Activate the skill
+
+Use the skill name `android-principal-engineer` in your agent's request. For example:
+
+> Use android-principal-engineer to create or improve my Android application. Preserve existing functionality, define acceptance criteria, review security and performance, and build only through GitHub Actions. Deliver one verified signed release APK. Communicate with me in Spanish.
+
+### 4. Generate a new project (optional)
+
+**Native Kotlin — lightweight default**
+
+```bash
+python3 scripts/create_project.py \
+  --output ./my-app \
+  --app-name "My App" \
+  --application-id com.example.myapp
 ```
 
-These tests cover generation and release validation logic, not Android execution. See `tests/validation.md`.
+**Jetpack Compose — declarative UI**
 
-## Maintain or audit an existing project (no Android compilation)
+```bash
+python3 scripts/create_project.py \
+  --output ./my-compose-app \
+  --app-name "My Compose App" \
+  --application-id com.example.mycomposeapp \
+  --ui compose
+```
 
-Use `references/existing-apps.md` and `references/security-audit.md`. Create a writable report directory outside the target tree, then run:
+These commands generate functional sample projects, not completed products. Implement the requested features and replace sample screens and tests before delivery. For existing apps, inspect the current project instead of regenerating it.
 
-```sh
+<details>
+<summary><strong>Starter toolchain baseline</strong></summary>
+
+| Component | Pinned baseline |
+| --- | --- |
+| Android Gradle Plugin | 8.13.2 |
+| Kotlin | 2.2.21 |
+| Gradle | 8.13 |
+| Java | JDK 17 |
+| Compile / target SDK | API 36 |
+| Minimum SDK | API 24 |
+
+This is a compatibility baseline, not a latest-version claim. CI provisions Gradle when a wrapper is absent; a committed wrapper must pass JAR and distribution verification. No wrapper binary is bundled.
+
+</details>
+
+## Capabilities
+
+| Domain | Included capabilities |
+| --- | --- |
+| Architecture & product | Requirements, vertical slices, acceptance criteria, architectural decisions and evidence tracing |
+| Android development | Native Kotlin/XML and Compose generation; Java and legacy maintenance |
+| UI & motion | Color tokens, contrast checks, adaptive/monochrome sample icons, HTML previews and motion configuration review |
+| Data & networking | SQLite query plans, schema inspection, migration review, storage and networking guidance |
+| Security & APK analysis | Defensive audit records, read-only APK inspection, signer and native binary verification |
+| Performance | APK size analysis, authorized ADB PSS/frame summaries, repeated metric comparisons |
+| CI economy | Persistent state, active-run checks, exact-commit budget, guarded dispatch, caching and forecast |
+| Release & stores | Isolated signing, release identity, update continuity and listing preflight |
+| Agent coordination | Role profiles, dependency waves, evidence scoring and recovery checkpoints |
+| Documentation | Escaped HTML dashboards, Mermaid architecture diagrams and engineering templates |
+
+### Operating modes
+
+| Mode | Purpose | Mode | Purpose |
+| --- | --- | --- | --- |
+| `CREATE` | Build from requirements | `MAINTAIN` | Preserve and improve |
+| `ENHANCE` | Extend features | `REPAIR` | Diagnose and fix |
+| `OPTIMIZE` | Measure and improve | `MODERNIZE` | Upgrade safely |
+| `REVERSE` | Authorized APK review | `AUDIT` | Defensive security review |
+| `RELEASE` | Verified signed APK | `STORE` | Distribution preflight |
+| `RECOVER` | Resume tracked tasks | | |
+
+<details>
+<summary><strong>24 specialist profiles and technology coverage</strong></summary>
+
+The [agent profiles](agents/) cover architecture, product, orchestration, Android, Kotlin/Java, Compose, Flutter, React Native, cross-platform, native systems, UI/UX, accessibility, databases, networking, performance, compatibility, security, supply chain, reverse engineering, QA, CI/CD, CI economy, store release and documentation.
+
+Select only the relevant profiles. The scheduler plans independent work but does not launch agents or enforce isolation.
+
+Native Kotlin and Compose have bundled generators. Flutter, React Native and Capacitor have detection/guidance only, not complete tested generators. Review [cross-platform guidance](references/cross-platform-v4.md) before choosing a different stack.
+
+</details>
+
+## Release pipeline
+
+```mermaid
+flowchart TD
+    A["Requirements / existing project"] --> B["Offline preflight and quality review"]
+    B --> C{"Verified release available?"}
+    C -->|Yes| H["Reuse original verified APK"]
+    C -->|No| D["Authorized GitHub Actions dispatch"]
+    D --> E["Runner 1: release tests, lint, build"]
+    E --> F["Encrypted CMS handoff"]
+    F --> G["Runner 2: protected signing and verification"]
+    G --> H
+    H --> I["app-release.apk"]
+    I --> J["Approved GitHub Release"]
+    J --> K["Compatible app stores"]
+```
+
+### Security by separation
+
+| Build runner | Protected signing runner |
+| --- | --- |
+| Runs release tests, lint and assembly | Runs no Gradle tasks |
+| Has no production signing secrets | Uses authorized production signer |
+| Encrypts unsigned intermediate with CMS AES-256-GCM | Verifies transfer, manifest, signer and APK |
+| Encrypted handoff retained for one day | Delivers only the verified signed APK |
+
+Configure the protected `android-release` environment, production certificate and separate transport key pair before running. Review the exact source commit, workflow, action pins and toolchain. See the [complete release setup](references/github-actions.md) and [release contract](policies/release-contract.md). Signing isolation reduces risk but does not make untrusted workflows safe.
+
+### Build less. Verify more.
+
+- Run inexpensive static checks, design previews and offline tooling first.
+- Use manual, authorized dispatch and check active runs before starting another.
+- Reuse eligible verified artifacts without rebuilding for listing-only changes.
+- Preserve Gradle caches, conditional SDK provisioning and the hard CI reservation.
+- Diagnose failures before retrying; keep retries bounded.
+- Treat cross-commit fingerprint matches as advisory, never as automatic release authorization.
+
+See [CI economy](references/ci-economy.md), [operational control](references/operational-v4.md) and [v5 quality tools](references/quality-v5.md). Real billing savings have not yet been measured.
+
+## Engineering toolbox
+
+Run commands from the skill directory. Start with the relevant CLI's `--help`.
+
+| Tool | Purpose |
+| --- | --- |
+| [`create_project.py`](scripts/create_project.py) | Native project scaffolding |
+| [`controller.py`](scripts/controller.py) | Persistent state, budget, guarded dispatch and reconciliation |
+| [`engine.py`](scripts/engine.py) | Project, CI and artifact verification |
+| [`quality_engine.py`](scripts/quality_engine.py) | Design, SQLite, motion, safety, planning and reports |
+| [`audit.py`](scripts/audit.py) | Source inventory, comparison and APK inspection |
+| [`performance.py`](scripts/performance.py) | Repeated measurements and authorized PSS collection |
+| [`dependency_graph.py`](scripts/dependency_graph.py) | Resolved CI runtime inventory |
+| [`supply_chain.py`](scripts/supply_chain.py) | Maven SBOM and optional OSV queries |
+| [`release_manager.py`](scripts/release_manager.py) | Signer, version, release and authenticated store preflight |
+| [`store_ready.py`](scripts/store_ready.py) | Offline listing and evidence checks |
+| [`check_wrapper.py`](scripts/check_wrapper.py) | Gradle Wrapper integrity verification |
+
+<details>
+<summary><strong>Offline design and quality examples</strong></summary>
+
+```bash
+python3 scripts/quality_engine.py --help
+python3 scripts/quality_engine.py palette '#356AC3' ./design-output
+python3 scripts/quality_engine.py icon '#356AC3' ./icon-output
+python3 scripts/quality_engine.py playground '#356AC3' ./preview.html
+python3 scripts/quality_engine.py contrast templates/quality/contrast.json
+python3 scripts/quality_engine.py motion templates/quality/motion.json
+python3 scripts/quality_engine.py schedule templates/quality/tasks.json --max-parallel 3
+python3 scripts/quality_engine.py forecast templates/quality/durations.json
+python3 scripts/quality_engine.py dashboard templates/quality/builds.json ./dashboard.html
+```
+
+Outputs must not already exist. Example inputs are fixtures, not production measurements. HTML previews are concepts, not screenshots of a compiled Android app. The palette is HSL-based, not a complete Material 3 theme. See [command contracts and limitations](references/quality-v5.md).
+
+</details>
+
+<details>
+<summary><strong>Maintain or audit an existing application</strong></summary>
+
+Use a writable reports directory outside the target checkout:
+
+```bash
 python3 scripts/audit.py inventory /path/to/repo --output /path/to/reports/before.json
 python3 scripts/audit.py inspect-apk /path/to/existing.apk
 ```
 
-After editing, generate a fresh inventory with a new output filename. Compare with `python3 scripts/audit.py compare BEFORE AFTER`. For a security audit, update the ledger coverage decisions and create the findings array using the documented record format; validate with `python3 scripts/audit.py validate LEDGER FINDINGS --root TARGET`. The Python tooling requires Python 3.11+ and reads a quiescent checkout; it is not a sandbox or automated vulnerability scanner. See `SOURCES.md` for upstream inspiration. Remove the previous APK Creator from active skill directories to avoid duplicate routing. The fork-specific Principal Engineer skill can coexist, with this skill handling Android creation and maintenance.
+After changes, create a fresh inventory and compare with `python3 scripts/audit.py compare BEFORE AFTER`. For structured security reviews, use `python3 scripts/audit.py validate LEDGER FINDINGS --root TARGET`. The inventory is not a behavioral test, sandbox or automated vulnerability scanner. Require authorization for deeper APK analysis.
 
-## Distribution and compute economy
-Read `references/distribution.md` and `references/ci-economy.md`. Use the listing template and `scripts/store_ready.py --help` to prepare a reviewed release without rebuilding. The starter enables Gradle caching, skips already-installed SDK components and uses seven-day APK artifact retention. No store is automatically contacted or published.
+Read [existing applications](references/existing-apps.md), [APK review](references/apk-review.md) and [security audit](references/security-audit.md).
 
-## Version 3 tools
+</details>
 
-Read `references/automation-v3.md`, `references/advanced-engineering.md` and `references/supply-chain.md` for exact commands and limits. The optional Compose starter is generated using `--ui compose`. `scripts/engine.py --help` lists read-only commands, including GitHub artifact verification, pre-dispatch planning and metric comparison. `scripts/supply_chain.py --help` explains Maven SBOM and opt-in OSV requests. Install a current trusted Pillow version in a local tooling virtual environment for store image checks and local tests; this is not an Android build. Agent role profiles and scenarios are under `agents/` and `evals/`. No independent agent run has been performed.
+## Multi-store distribution
 
-## Version 4 operational control
+**Build once, distribute the same verified APK where accepted.**
 
-Read [operational control](references/operational-v4.md) and [GitHub Actions release setup](references/github-actions.md). `scripts/controller.py` adds state recovery, exact-commit budget planning, authorized guarded dispatch, reconciliation, and combined APK verification. `scripts/release_manager.py` adds version/signer checks and authenticated store preflight; `scripts/performance.py` compares repeated samples and can read PSS of an already running app on an authorized device. `scripts/dependency_graph.py` consumes the actual release runtime inventory printed by CI. `scripts/installer.py` installs a complete skill without overwriting. The two-runner workflow needs a distinct transport certificate and secret before it can run. No private key is included. The templates remain native Kotlin and Compose. Cross-platform guides are provided but not full tested scaffolds.
+| Destination | Preparation strategy |
+| --- | --- |
+| GitHub Releases | Stable approved release asset |
+| Orion Store | Public app repository and supported submission; catalog approval required |
+| Uptodown / Aptoide | Signed APK and accurate listing |
+| Samsung Galaxy Store | Check device, seller and SDK requirements |
+| Amazon Appstore | Conditional Fire OS compatibility and eligibility |
+| F-Droid | Conditional source, license and store-side build requirements |
+| Google Play (new apps) | Excluded under the APK-only policy where AAB is required |
 
-## Version 5 offline quality tools
+This framework prepares applications for distribution; it is not itself an Android store app. No destination is automatically contacted or published. Verify current official store policies, distribution rights, privacy disclosures, actual screenshots, package identity, signer and version continuity.
 
-Run `python3 scripts/quality_engine.py --help`. See [quality engineering tools](references/quality-v5.md) for examples, input contracts and limits. It includes contrast-aware color token export, sample adaptive icons, offline interactive UI previews, motion review, SQLite plan/schema review, task DAG planning, evidence mapping, diagnostic classification, Git tree comparison, duration forecasts, APK size and frame summary analysis, agent-evaluation record scoring, Mermaid diagrams and an escaped local HTML dashboard. Use `templates/quality/` as example input only; replace values with actual requirements and measurements. The safety guard is advisory, the task scheduler does not spawn agents, and cross-commit fingerprints never override the existing controller. The protected two-runner release pipeline remains unchanged; no Android compilation occurs locally. See `tests/validation.md` for the verified scope.
+Read [multi-store release preparation](references/distribution.md) and use [the listing template](templates/engineering/store-listing.json) with actual release evidence.
+
+## Repository structure
+
+```text
+android-principal-engineer/
+├── SKILL.md       # Canonical agent instructions
+├── AGENTS.md      # Repository guidance
+├── agents/        # 24 role profiles
+├── adapters/      # Runtime installation
+├── engines/       # Shared offline quality modules
+├── policies/      # Release and operational controls
+├── prompts/       # Task contracts
+├── references/    # On-demand technical guidance
+├── scripts/       # Executable engineering tools
+├── templates/     # Native starters and example inputs
+├── benchmarks/    # Measurement guidance
+├── evals/         # Agent evaluation scenarios
+├── tests/         # Local tests and recorded evidence
+└── docs/          # Additional documentation
+```
+
+## Validation & limits
+
+| Check | Recorded status for v5.0.0 |
+| --- | --- |
+| Local Python tooling tests | **119/119 passed** (91 inherited + 28 new) |
+| Git comparison and SQLite fixtures | Executed locally |
+| PNG/XML generation and HTML escaping | Executed locally |
+| Encrypted transfer fixture | Inherited OpenSSL tests passed |
+| Android compilation on GitHub Actions | Pending real project validation |
+| Production signing and device tests | Pending |
+| Independent agent evaluations | Pending |
+| Store submission and approval | Pending |
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+These are local tooling tests, not proof of Android execution, store approval or independent agent behavior. The guard is advisory; evidence hashes do not authenticate agent execution. The scheduler does not spawn agents. Device, migration and accessibility claims require actual release evidence. No Android build or GitHub Actions dispatch was performed during v5 package validation.
+
+Read the [full validation report](tests/validation.md) for test coverage, limitations and design decisions.
+
+## Documentation
+
+| Start here | Deep dive |
+| --- | --- |
+| [SKILL.md](SKILL.md) | Agent contract and workflow |
+| [Quality engineering v5](references/quality-v5.md) | Offline tools and examples |
+| [Operational control v4](references/operational-v4.md) | State, budget and dispatch |
+| [GitHub Actions](references/github-actions.md) | Secure release pipeline |
+| [Engineering loop](references/engineering-loop.md) | Specifications, TDD and diagnosis |
+| [Security policy](SECURITY.md) | Security considerations |
+| [Sources](SOURCES.md) | Upstream inspiration and references |
+| [Changelog](CHANGELOG.md) | Version history |
+
+---
+
+<div align="center">
+
+**Engineering discipline. Evidence over assumptions. One verified release APK.**
+
+[Back to top](#android-principal-engineer) · [Source references](SOURCES.md) · [Version history](CHANGELOG.md)
+
+</div>
