@@ -13,3 +13,6 @@ Choose the smallest vertical improvement: defect, feature, UI refresh, dependenc
 
 ## Validation
 After changes, capture a new inventory and compare it with the baseline using `audit.py compare`. Review changes outside the intended scope. Run relevant release tests, lint, APK generation and signing in a reviewed GitHub Actions workflow only. Adapt the provided starter workflow to the real modules and variants; do not overwrite an existing workflow or assume its build output names. Inspect the final merged manifest and verify the certificate, version, APK hash and release provenance. Test an upgrade from an authorized previous release with dummy data in an approved CI/device environment when possible; preserve data and verify migrations. Report missing tests explicitly. Do not use an unsigned, debug, split or AAB artifact as a fallback.
+
+## Documentation and credits
+Apply [application documentation and attribution policy](../policies/app-documentation.md). Preserve original authors, contributor records, fork provenance, license notices and existing About/Credits UI. Improve README and public documentation without rebuilding. Integrate missing in-app credits into the existing UI only within authorized binary changes; defer them to the next authorized release when the task is documentation-only. Do not claim an APK was modified by a README edit.

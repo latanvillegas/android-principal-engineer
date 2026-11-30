@@ -369,6 +369,7 @@ Read the [v6.0.1 validation report](tests/validation-v6.0.1.md) and [historical 
 | [Engineering loop](references/engineering-loop.md) | Specifications, TDD and diagnosis |
 | [Security policy](SECURITY.md) | Security considerations |
 | [Versioning policy](policies/versioning.md) | SemVer, Android versionCode and immutable release rules |
+| [Application documentation policy](policies/app-documentation.md) | Professional app README, verified credits, community, About UI and license notices |
 | [Sources](SOURCES.md) | Upstream inspiration and references |
 | [Changelog](CHANGELOG.md) | Version history |
 

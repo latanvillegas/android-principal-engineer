@@ -16,6 +16,9 @@ Build complete Android applications and safely improve existing ones. All intern
 ## Versioning contract
 Follow [semantic versioning and release policy](policies/versioning.md) for every skill or Android app change. Classify actual compatibility impact before selecting MAJOR, MINOR or PATCH. Keep skill and app version histories independent; preserve monotonically increasing Android versionCode, application ID and signing identity. Never change a published tag or artifact. Document unreleased changes; synchronize release metadata only for a reviewed and authorized release.
 
+## Application documentation and attribution
+Apply [application documentation, attribution and community policy](policies/app-documentation.md) to every Android project. Prepare a professional product-specific README, verified owner/maintainer and contributor credits, upstream acknowledgements, license notices, support, security and release links. For new app deliverables include an accessible, localized About/Credits entry with actual installed version and authorized attribution; preserve existing credits and UI for maintained apps. Never copy skill authorship or badges into apps without evidence. Do not rebuild for documentation-only changes; report pending app UI and notice checks accurately.
+
 ## Select the operating mode
 Route CREATE, MAINTAIN, ENHANCE, REPAIR, OPTIMIZE, REVERSE, AUDIT, MODERNIZE, RELEASE, STORE or RECOVER via the controller. Read only relevant roles. Runtime delegation is optional and must be evidenced; state transitions are explicit, not autonomous AI execution.
 - **Create:** generate a starter only when needed, then implement the actual requirements.
