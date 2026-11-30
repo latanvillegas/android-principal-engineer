@@ -13,6 +13,9 @@ Build complete Android applications and safely improve existing ones. All intern
 
 **Android compilation takes place exclusively in GitHub Actions. The only delivered Android artifact is one signed, verified `app-release.apk`.** Do not compile locally, create debug builds, run debug tasks, generate AAB/APKS/XAPK, publish unsigned APKs or sign with debug keys. An unsigned release intermediate is permitted only inside CI. Transfer it as an authenticated encrypted CMS container to a separate protected signing runner; never upload an unsigned APK itself. The only delivered Android file is app-release.apk. Never bypass failing tests, signing or quality gates.
 
+## Versioning contract
+Follow [semantic versioning and release policy](policies/versioning.md) for every skill or Android app change. Classify actual compatibility impact before selecting MAJOR, MINOR or PATCH. Keep skill and app version histories independent; preserve monotonically increasing Android versionCode, application ID and signing identity. Never change a published tag or artifact. Document unreleased changes; synchronize release metadata only for a reviewed and authorized release.
+
 ## Select the operating mode
 Route CREATE, MAINTAIN, ENHANCE, REPAIR, OPTIMIZE, REVERSE, AUDIT, MODERNIZE, RELEASE, STORE or RECOVER via the controller. Read only relevant roles. Runtime delegation is optional and must be evidenced; state transitions are explicit, not autonomous AI execution.
 - **Create:** generate a starter only when needed, then implement the actual requirements.

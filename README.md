@@ -362,6 +362,7 @@ Read the [v6 validation report](tests/validation-v6.md) and [historical v5 repor
 | [GitHub Actions](references/github-actions.md) | Secure release pipeline |
 | [Engineering loop](references/engineering-loop.md) | Specifications, TDD and diagnosis |
 | [Security policy](SECURITY.md) | Security considerations |
+| [Versioning policy](policies/versioning.md) | SemVer, Android versionCode and immutable release rules |
 | [Sources](SOURCES.md) | Upstream inspiration and references |
 | [Changelog](CHANGELOG.md) | Version history |
 

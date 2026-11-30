@@ -4,3 +4,4 @@
 - Do not expose secrets or change application ID, production signing identity, database compatibility or existing behavior without authorization. Do not dispatch, publish, or alter credentials without permission.
 - Prefer reuse of authenticated exact-commit artifacts after independently verifying the APK; no rebuild solely for compatible stores. If trust or provenance is incomplete, stop and disclose the blocker.
 - Internal instructions and technical records are English; all user-facing replies, reports and progress are Spanish. Preserve app localization and original diagnostics.
+- Apply [versioning and release policy](versioning.md): separate skill and app histories, classify compatibility, verify the intended release version and monotonically increasing Android versionCode against published history, and preserve immutable tags and artifacts.

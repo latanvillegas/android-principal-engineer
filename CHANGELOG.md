@@ -1,15 +1,25 @@
-# Version 6.0.0
+# Changelog
+
+All notable changes are tracked here. New releases follow [SemVer 2.0.0](https://semver.org/) and [the versioning policy](policies/versioning.md). Historical entries are retained without renumbering or invented dates.
+
+## [Unreleased]
+
+### Added
+
+- Documented the semantic versioning policy for the skill and Android applications, including separate version histories, monotonic versionCode, compatibility review and immutable releases.
+
+## [6.0.0]
 
 - Added offline defensive candidate scanning for Android manifests, Kotlin/Java and workflow text, evidence summaries, regression comparison, bug records, tool inventory and advisory release review.
 - Added security guidance and regression tests; retained release-only policy and existing CI pipeline.
 
-# Version 5.0.0
+## [5.0.0]
 
 - Added offline quality engine and shared modules for design tokens, icons, UI preview, motion, SQLite, task scheduling, evidence traceability, safety advisory, log diagnosis, conservative Git input comparison, duration forecasts, APK size/frame metrics, evaluation record review and HTML/Markdown reports.
 - Added examples, evaluation scenarios and regression tests. Preserved v4 release workflow and controller hard reservation; no automatic cross-commit reuse or new CI jobs.
 - Added English guidance and retained Spanish user communication, release-only Android policy and store preflight.
 
-# 4.0.0
+## [4.0.0]
 
 - Added explicit persistent task controller, retry reconciliation, exact-commit CI budget, static preflight and guarded authorized dispatch.
 - Isolated signing on a fresh runner using AES-256-GCM CMS transfer; only the signed APK is a distribution artifact.
@@ -17,19 +27,18 @@
 - Added twelve targeted role profiles, operational docs and regression tests.
 - Retained native Kotlin and Compose scaffolds; other frameworks remain guided, not independently certified.
 
-# 3.0.0
+## [3.0.0]
 - Add conservative CI planning, exact-commit fingerprinting, GitHub artifact verification and read-only APK inspection.
 - Add optional Compose starter, project detection, native ELF gates, performance comparison and supply-chain tooling.
 - Decode PNG listing images; retain signed APK continuity and store preflight.
 - Add conditional role profiles, task contracts and evaluation scenarios. Preserve all release-only and language rules.
 
-# 2.1.0
+## [2.1.0]
 - Added multi-store distribution guidance, CI economy, offline listing and evidence preflight, and CI evidence JSON.
 - Enabled trusted-branch Gradle caching, conditional SDK setup and shorter artifact retention.
 - Preserved APK-only and GitHub Actions-only policy.
 
-# Changelog
-## 2.0.0
+## [2.0.0]
 - Renamed the skill to android-principal-engineer; retained the native Kotlin generator and release-only pipeline.
 - Added maintenance, APK intake, incremental delivery, performance and security review paths.
 - Added read-only source inventory, diff, structured audit validation, static APK inventory and engineering templates.
