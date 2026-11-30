@@ -18,7 +18,13 @@ A modular Agent Skill for building Android applications from scratch, improving 
 [![Language](https://img.shields.io/badge/instructions-English-475569?style=flat-square)](SKILL.md)
 [![Communication](https://img.shields.io/badge/user%20communication-Espa%C3%B1ol-475569?style=flat-square)](SKILL.md)
 
-[Quick start](#quick-start) · [Capabilities](#capabilities) · [Release pipeline](#release-pipeline) · [Toolbox](#engineering-toolbox) · [Validation](#validation--limits)
+[![Stars](https://img.shields.io/github/stars/latanvillegas/android-principal-engineer?style=flat-square&logo=github)](https://github.com/latanvillegas/android-principal-engineer/stargazers)
+[![Forks](https://img.shields.io/github/forks/latanvillegas/android-principal-engineer?style=flat-square&logo=github)](https://github.com/latanvillegas/android-principal-engineer/forks)
+[![Contributors](https://img.shields.io/github/contributors/latanvillegas/android-principal-engineer?style=flat-square)](https://github.com/latanvillegas/android-principal-engineer/graphs/contributors)
+[![Issues](https://img.shields.io/github/issues/latanvillegas/android-principal-engineer?style=flat-square)](https://github.com/latanvillegas/android-principal-engineer/issues)
+[![Latest release](https://img.shields.io/github/v/release/latanvillegas/android-principal-engineer?style=flat-square&label=latest%20release)](https://github.com/latanvillegas/android-principal-engineer/releases/latest)
+
+[Quick start](#quick-start) · [Capabilities](#capabilities) · [Release pipeline](#release-pipeline) · [Toolbox](#engineering-toolbox) · [Validation](#validation--limits) · [Contributors](#project-team--contributors) · [Contributing](#contributing) · [Releases](https://github.com/latanvillegas/android-principal-engineer/releases)
 
 </div>
 
@@ -366,12 +372,80 @@ Read the [v6.0.1 validation report](tests/validation-v6.0.1.md) and [historical 
 | [Sources](SOURCES.md) | Upstream inspiration and references |
 | [Changelog](CHANGELOG.md) | Version history |
 
+## Project team & contributors
+
+<table>
+<tr>
+<td align="center" width="140">
+<a href="https://github.com/latanvillegas"><img src="https://avatars.githubusercontent.com/u/103372022?v=4" width="96" alt="latanvillegas GitHub avatar"></a><br>
+<a href="https://github.com/latanvillegas"><strong>@latanvillegas</strong></a><br>
+<sub>Project owner & maintainer</sub>
+</td>
+<td valign="middle">
+
+Project direction, engineering requirements, architecture and release governance.
+
+The repository's [contributor graph](https://github.com/latanvillegas/android-principal-engineer/graphs/contributors) and [commit history](https://github.com/latanvillegas/android-principal-engineer/commits/main/) are the authoritative public records of contributions. The maintainer reviews proposed changes and controls release authorization.
+
+</td>
+</tr>
+</table>
+
+### Contributors & collaborators
+
+Contributions can include code, documentation, reproducible bug reports, tests, security review and design feedback. GitHub commit attribution reflects actual recorded work; collaborator access is a separate repository permission and is not inferred from contribution counts. External project authors are acknowledged separately below.
+
+[![Contributors](https://img.shields.io/github/contributors/latanvillegas/android-principal-engineer?style=for-the-badge)](https://github.com/latanvillegas/android-principal-engineer/graphs/contributors)
+[![Pull requests](https://img.shields.io/github/issues-pr/latanvillegas/android-principal-engineer?style=for-the-badge)](https://github.com/latanvillegas/android-principal-engineer/pulls)
+
+[View contributors](https://github.com/latanvillegas/android-principal-engineer/graphs/contributors) · [View commit history](https://github.com/latanvillegas/android-principal-engineer/commits/main/) · [View pull requests](https://github.com/latanvillegas/android-principal-engineer/pulls)
+
+## Contributing
+
+Proposals and feedback are welcome. Before submitting substantial changes, discuss the scope and compatibility impact through an issue. Respect the project's [versioning policy](policies/versioning.md), [release contract](policies/release-contract.md) and [security policy](SECURITY.md).
+
+1. Review [SKILL.md](SKILL.md) and [AGENTS.md](AGENTS.md).
+2. Describe the problem, expected behavior and proposed acceptance criteria.
+3. Use a focused branch and Conventional Commits; avoid unrelated changes.
+4. Run the local Python tooling tests and include reproducible evidence and any unexecuted checks.
+5. Submit a pull request with compatibility impact, test evidence and documentation changes for maintainer review.
+
+Do not submit credentials, private logs, signing keys, proprietary APKs or unauthorized third-party data. Android compilation remains GitHub Actions-only, with explicit authorization. Do not dispatch builds merely to validate documentation.
+
+## Acknowledgements & upstream inspiration
+
+Thank you to the authors and maintainers of the public engineering resources that informed this framework. These are design references, not claimed project contributors, affiliations, endorsements or bundled dependencies.
+
+| Area | Selected resources |
+| --- | --- |
+| Engineering workflows & TDD | [Matt Pocock — Skills](https://github.com/mattpocock/skills), [Superpowers](https://github.com/obra/superpowers), [Addy Osmani — Agent Skills](https://github.com/addyosmani/agent-skills) |
+| Security & bug intelligence | [Cloudflare Security Audit Skill](https://github.com/cloudflare/security-audit-skill), [Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter), [gstack](https://github.com/garrytan/gstack) |
+| Design, motion & assets | [Jezweb Claude Skills](https://github.com/jezweb/claude-skills), [Emil Kowalski — Skills](https://github.com/emilkowalski/skills), [Hyperframes](https://github.com/heygen-com/hyperframes) |
+| Agents & runtime patterns | [wshobson/agents](https://github.com/wshobson/agents), [Claude Cookbooks](https://github.com/anthropics/claude-cookbooks), [Claude Plugins](https://github.com/anthropics/claude-plugins-official), [Awesome Copilot](https://github.com/github/awesome-copilot) |
+| Data, documentation & experiments | [Knowledge Work Plugins](https://github.com/anthropics/knowledge-work-plugins), [Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills), [Hugging Face Skills](https://github.com/huggingface/skills), [OpenAI Agents JS](https://github.com/openai/openai-agents-js) |
+
+See [SOURCES.md](SOURCES.md) for the full attribution record and technical references. The framework's local tooling is independently authored; no upstream endorsement is implied.
+
+## Community & support
+
+| Channel | Purpose |
+| --- | --- |
+| [Issues](https://github.com/latanvillegas/android-principal-engineer/issues) | Bug reports, reproducible problems and feature proposals |
+| [Pull requests](https://github.com/latanvillegas/android-principal-engineer/pulls) | Reviewed improvements and documentation |
+| [Releases](https://github.com/latanvillegas/android-principal-engineer/releases) | Stable versioned skill packages and checksums |
+| [Security policy](SECURITY.md) | Report confirmed security issues privately to the maintainer |
+| [Stars](https://github.com/latanvillegas/android-principal-engineer/stargazers) / [Forks](https://github.com/latanvillegas/android-principal-engineer/forks) | Follow the project or explore its development history |
+
+### License and usage
+
+The repository is publicly visible, but no project license has been assigned yet. Public visibility does not itself grant permission to redistribute, modify or sublicense the code. Respect the applicable rights of the project owner and upstream authors; obtain permission where required. No license is inferred from the licenses of referenced projects.
+
 ---
 
 <div align="center">
 
 **Engineering discipline. Evidence over assumptions. One verified release APK.**
 
-[Back to top](#android-principal-engineer) · [Source references](SOURCES.md) · [Version history](CHANGELOG.md)
+[Back to top](#android-principal-engineer) · [Source references](SOURCES.md) · [Version history](CHANGELOG.md) · [Contributors](#project-team--contributors) · [Support](#community--support)
 
 </div>
