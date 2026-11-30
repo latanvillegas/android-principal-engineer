@@ -8,6 +8,9 @@ Record current package ID, versionCode/versionName, expected signing certificate
 python scripts/audit.py inventory /path/to/repo --output /path/to/reports/before.json
 ```
 
+## Toolchain and workflow compatibility
+Use [existing project compatibility](compatibility-patch.md) and `python3 scripts/engine.py detect ROOT --details` before choosing a build configuration. Starter pins are not mandatory for existing apps. Keep the actual compatible toolchain, distinguish Java source target from CI JDK, and review existing workflow policy conflicts before dispatch. Do not downgrade or replace the architecture simply to match a starter.
+
 ## Change strategy
 Choose the smallest vertical improvement: defect, feature, UI refresh, dependency migration, architecture refactor or performance fix. Keep upgrades independent from unrelated features. Preserve API compatibility and permissions, especially FileProvider authorities, deep links, background work and account state. When changing persistence, provide tested migrations and avoid destructive fallback. Keep the app ID and authorized signing identity unchanged for an in-place upgrade. If the signing identity is unavailable, do not promise install-over compatibility; stop and report alternatives. Increase versionCode for a distributed upgrade as required, retaining the existing version policy.
 

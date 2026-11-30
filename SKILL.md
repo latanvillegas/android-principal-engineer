@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: Use when creating Android applications from scratch, extending or repairing existing Android projects, modernizing legacy code, improving UI or performance, reviewing APKs, auditing mobile security, or preparing Android release APKs and multi-store distribution.
 metadata:
-  version: "6.1.0"
+  version: "6.1.1"
   language: "en"
   user-facing-language: "es"
 ---
@@ -18,6 +18,9 @@ Follow [semantic versioning and release policy](policies/versioning.md) for ever
 
 ## Application documentation and attribution
 Apply [application documentation, attribution and community policy](policies/app-documentation.md) to every Android project. Prepare a professional product-specific README, verified owner/maintainer and contributor credits, upstream acknowledgements, license notices, support, security and release links. For new app deliverables include an accessible, localized About/Credits entry with actual installed version and authorized attribution; preserve existing credits and UI for maintained apps. Never copy skill authorship or badges into apps without evidence. Do not rebuild for documentation-only changes; report pending app UI and notice checks accurately.
+
+## Existing project compatibility
+Treat starter toolchain pins as defaults, not universal requirements. For existing projects run `python3 scripts/engine.py detect ROOT --details` and read [existing project compatibility](references/compatibility-patch.md). Preserve a reviewed compatible AGP/Gradle/JDK/SDK stack, including AGP 9.x and AI Studio exports, and adapt existing workflows deliberately. A static configuration report does not authorize dispatch or prove a build. The APK-only, release-only and isolated-signing contract remains mandatory.
 
 ## Select the operating mode
 Route CREATE, MAINTAIN, ENHANCE, REPAIR, OPTIMIZE, REVERSE, AUDIT, MODERNIZE, RELEASE, STORE or RECOVER via the controller. Read only relevant roles. Runtime delegation is optional and must be evidenced; state transitions are explicit, not autonomous AI execution.

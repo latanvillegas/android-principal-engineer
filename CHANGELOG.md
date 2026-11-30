@@ -4,6 +4,14 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+## [6.1.1] - 2026-11-29
+
+### Fixed
+
+- Corrected existing-project compatibility guidance: starter pins are not universal constraints. Added opt-in static detail to existing project detection and clearer workflow preflight diagnostics.
+- Removed the hard-coded SDK inspection version for callers selecting reviewed Build Tools explicitly; retained the previous default, artifact checks and CI policy.
+- Added eight regression tests for compatibility and verification selection.
+
 ## [6.1.0] - 2026-11-29
 
 ### Added

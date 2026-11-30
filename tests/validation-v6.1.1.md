@@ -1,0 +1,7 @@
+# Validation report — Android Principal Engineer 6.1.1
+
+- PATCH from 6.1.0: corrects existing-project diagnostic and toolchain-selection limitations without changing the default detection schema, existing CLI invocations, release formats or workflow contract. Optional inspection arguments preserve old defaults. No migration required.
+- Baseline: 133/133 Python tests passed. Candidate: 141/141 tests passed (133 inherited + 8 new), using `python3 -m unittest discover -s tests -q`.
+- Synthetic fixtures cover AGP 9.1.1 catalog aliases, SDK 36.1 DSL, Gradle wrapper hints, CI JDK vs Java target, legacy Gradle declarations, workflow policy markers, invalid TOML/symlink handling, unchanged default detection, and explicit Build Tools selection/path rejection. SDK execution is mocked in the selection test; it is not cryptographic validation of an APK.
+- No real TodUno checkout, Android compilation, GitHub Actions dispatch, production signing, device test or independent agent evaluation was performed. The workflow templates, APK contract and controller budget remain unchanged. Static reports are advisory, not full Gradle/YAML semantics or a verified AGP 9 build.
+- Advanced Android engines (migration, alarms/widgets, scientific validation, visual regression and localization) remain future feature work. See [compatibility guidance](../references/compatibility-patch.md) and [6.1.0 validation](validation-v6.1.0.md).

@@ -22,14 +22,91 @@ def detect(root):
     root=Path(root); require(root.is_dir(),'Project directory is missing')
     kinds=[]
     if (root/'pubspec.yaml').is_file() and (root/'android').is_dir(): kinds.append('flutter')
-    if (root/'package.json').is_file():
-        data=json.loads((root/'package.json').read_text()); deps={**data.get('dependencies',{}),**data.get('devDependencies',{})}
+    package=root/'package.json'
+    if package.is_file():
+        require(not package.is_symlink() and package.stat().st_size<=512*1024,'Unsafe or oversized package manifest')
+        data=json.loads(package.read_text(encoding='utf-8')); deps={**data.get('dependencies',{}),**data.get('devDependencies',{})}
         if 'react-native' in deps: kinds.append('react-native')
         if '@capacitor/android' in deps: kinds.append('capacitor')
     for base in (root,root/'android'):
         if any((base/x).is_file() for x in ('settings.gradle','settings.gradle.kts')):
             kinds.append('android-gradle'); break
     return {'technologies':kinds,'note':'Marker-based hints only; inspect actual modules, plugins and build configuration.'}
+
+def configuration(root):
+    """Bounded static hints; never evaluates Gradle, YAML, scripts or credentials."""
+    import tomllib
+    root=Path(root).resolve(strict=True); require(root.is_dir(),'Project directory is missing')
+    rows=[]; skipped=[]; workflows=[]; bases=[root]
+    def read(path):
+        rel=path.relative_to(root).as_posix()
+        if any(p.is_symlink() for p in (path,*path.parents) if p!=root and p.is_relative_to(root)):
+            skipped.append(rel); return ''
+        if not path.exists(): return ''
+        try:
+            require(path.is_file() and path.stat().st_size<=512*1024,'Bounded text required')
+            flags=os.O_RDONLY|getattr(os,'O_NOFOLLOW',0)|getattr(os,'O_NONBLOCK',0)
+            import stat
+            with os.fdopen(os.open(path,flags),'rb') as f:
+                require(stat.S_ISREG(os.fstat(f.fileno()).st_mode),'Regular file required')
+                raw=f.read(512*1024+1); require(len(raw)<=512*1024,'Bounded text required')
+            return raw.decode('utf-8')
+        except (OSError,ValueError): skipped.append(rel); return ''
+    def children(path):
+        if any(p.is_symlink() for p in (path,*path.parents) if p!=root and p.is_relative_to(root)):
+            skipped.append(path.relative_to(root).as_posix()); return []
+        if not path.is_dir(): return []
+        with os.scandir(path) as entries:
+            result=[]
+            for item in entries:
+                if len(result)>=500:
+                    skipped.append(path.relative_to(root).as_posix()); return []
+                result.append(Path(item.path))
+        return sorted(result)
+    def record(path,key,value):
+        value=str(value)
+        if re.fullmatch(r'[0-9]+(?:\.[0-9]+){0,3}(?:[-+][A-Za-z0-9.-]{1,32})?',value):
+            rows.append({'path':path.relative_to(root).as_posix(),'key':key,'value':value})
+    if (root/'android').is_dir() and not (root/'android').is_symlink(): bases.append(root/'android')
+    for base in bases:
+        catalog=base/'gradle/libs.versions.toml'; raw=read(catalog)
+        if raw:
+            try:
+                data=tomllib.loads(raw); versions=data.get('versions',{})
+                for key in ('agp','kotlin','ksp','gradle','compileSdk','minSdk','targetSdk','buildTools'):
+                    if isinstance(versions.get(key),(str,int)): record(catalog,key,versions[key])
+                for plugin in data.get('plugins',{}).values():
+                    if not isinstance(plugin,dict): continue
+                    key={'com.android.application':'agp','com.android.library':'agp','org.jetbrains.kotlin.android':'kotlin','org.jetbrains.kotlin.plugin.compose':'kotlin','com.google.devtools.ksp':'ksp'}.get(plugin.get('id'))
+                    v=plugin.get('version')
+                    if isinstance(v,dict): v=versions.get(v.get('ref'))
+                    if key and isinstance(v,str): record(catalog,key,v)
+            except (ValueError,TypeError,AttributeError): skipped.append(catalog.relative_to(root).as_posix())
+        wrapper=base/'gradle/wrapper/gradle-wrapper.properties'
+        for v in re.findall(r'gradle-([0-9.]+(?:-[A-Za-z0-9.-]+)?)-(?:bin|all)\.zip',read(wrapper)): record(wrapper,'gradle',v)
+        modules=[base]+[p for p in children(base) if p.name not in ('android','build','gradle','node_modules') and not p.name.startswith('.') and p.is_dir() and not p.is_symlink()]
+        for module in modules:
+            for name in ('build.gradle','build.gradle.kts'):
+                path=module/name; raw=read(path)
+                for plugin,key in [('com.android.application','agp'),('com.android.library','agp'),('org.jetbrains.kotlin.android','kotlin'),('org.jetbrains.kotlin.plugin.compose','kotlin'),('com.google.devtools.ksp','ksp')]:
+                    for v in re.findall(r'id\s*\(?[\'"]'+re.escape(plugin)+r'[\'"]\)?\s*version\s*[\'"]([0-9][A-Za-z0-9.+-]*)',raw): record(path,key,v)
+                for v in re.findall(r'com\.android\.tools\.build:gradle:([0-9][A-Za-z0-9.+-]*)',raw): record(path,'agp',v)
+                for key in ('compileSdk','minSdk','targetSdk','versionCode','versionName','buildToolsVersion'):
+                    for value in re.findall(r'\b'+key+(r'(?:Version)?' if key in ('compileSdk','minSdk','targetSdk') else '')+r'\s*(?:=\s*|\s+)[\'"]?([0-9]+(?:\.[0-9]+){0,3}(?:[-+][A-Za-z0-9.-]+)?)',raw): record(path,key,value)
+                for major,minor in re.findall(r'\bcompileSdk\s*\{\s*version\s*=\s*release\s*\(\s*(\d+)\s*\)\s*\{\s*minorApiLevel\s*=\s*(\d+)',raw): record(path,'compileSdk',major+'.'+minor)
+                for v in re.findall(r'JavaVersion\.VERSION_(\d+)|jvmToolchain\s*\(\s*(\d+)\s*\)',raw): record(path,'java_target',v[0] or v[1])
+    for path in children(root/'.github/workflows'):
+        if path.suffix not in ('.yml','.yaml'): continue
+        raw=read(path)
+        if not raw: continue
+        for v in re.findall(r'\bjava-version\s*:\s*[\'"]?(\d+)',raw): record(path,'ci_jdk',v)
+        markers=[]
+        for key,pattern in [('debug_tasks',r'\b(?:test\w*Debug\w*|lint\w*Debug\w*|assemble\w*Debug\w*)\b'),('bundle_tasks',r'\bbundle(?:\w*Release)?\b'),('aab_paths',r'\.aab\b'),('automatic_events',r'\b(?:push|pull_request|pull_request_target)\s*:'),('manual_dispatch',r'\bworkflow_dispatch\b'),('expected_commit',r'\bexpected_commit\b'),('encrypted_transfer',r'\binternal-encrypted-transfer\b'),('signing_secret_reference',r'\b(?:ANDROID_KEYSTORE_BASE64|KEYSTORE_BASE64|ANDROID_TRANSPORT_PRIVATE_KEY)\b')]:
+            if re.search(pattern,raw): markers.append(key)
+        workflows.append({'path':path.relative_to(root).as_posix(),'markers':markers})
+    conflicts=sorted({m for w in workflows for m in w['markers'] if m in ('debug_tasks','bundle_tasks','aab_paths','automatic_events')})
+    unique={tuple(r.values()):r for r in rows}
+    return {'status':'REVIEW_REQUIRED','declarations':list(unique.values()),'workflows':workflows,'policy_review_markers':conflicts,'skipped':sorted(set(skipped)),'note':'Static literal hints only, including comments; not effective Gradle configuration or YAML semantics. Inspect nested modules, aliases, convention plugins, triggers, signing and actual artifacts. Never authorize dispatch or downgrade from this report.'}
 
 def fingerprint(root,cert,toolchain):
     root=Path(root).resolve(); cert=hexstr(cert,64)
@@ -85,13 +162,14 @@ def verify_remote(repo,sha,run_id,expected_sha):
     result=artifact_hash(archive); require(result['sha256']==expected_sha,'APK digest mismatch')
     return {**result,'status':'REMOTE_ARTIFACT_MATCHED','repository':repo,'commit':sha,'run_id':run_id,'artifact_id':a['id'],'note':'Run and bytes verified. Separately verify APK signature, manifest, version, reviewed workflow and current inputs.'}
 
-def verify_existing(apk,sdk,appid,cert):
+def verify_existing(apk,sdk,appid,cert,build_tools="35.0.0"):
     apk=Path(apk); sdk=Path(sdk); cert=hexstr(cert,64)
     require(apk.name=='app-release.apk' and apk.is_file() and not apk.is_symlink(),'Expected exact verified APK filename')
     path=Path(__file__).resolve().parents[1]/'templates/native-kotlin/.github/release-tools/release_apk.py'
     spec=importlib.util.spec_from_file_location('release_checks',path); release=importlib.util.module_from_spec(spec); spec.loader.exec_module(release)
+    require(isinstance(build_tools,str) and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',build_tools),'Explicit stable Build Tools version required')
     release.inspect_zip(apk)
-    tools=sdk/'build-tools/35.0.0'
+    tools=sdk/'build-tools'/build_tools
     release.run(tools/'zipalign','-c','-P','16','4',apk)
     release.verify_cert(release.run(tools/'apksigner','verify','--verbose','--print-certs',apk,capture=True),cert)
     code,name=release.verify_manifest(release.run(sdk/'cmdline-tools/latest/bin/apkanalyzer','manifest','print',apk,capture=True),appid)
@@ -111,19 +189,21 @@ def metrics(before,after,limit):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='cmd',required=True)
-    s=sub.add_parser('detect'); s.add_argument('root',type=Path)
+    s=sub.add_parser('detect'); s.add_argument('root',type=Path); s.add_argument('--details',action='store_true')
     s=sub.add_parser('fingerprint'); s.add_argument('root',type=Path); s.add_argument('--cert',required=True); s.add_argument('--toolchain',required=True)
     s=sub.add_parser('ci-plan'); s.add_argument('repo'); s.add_argument('commit')
     s=sub.add_parser('verify-remote'); s.add_argument('repo'); s.add_argument('commit'); s.add_argument('run_id',type=int); s.add_argument('sha256')
-    s=sub.add_parser('verify-existing'); s.add_argument('apk',type=Path); s.add_argument('--sdk',type=Path,required=True); s.add_argument('--application-id',required=True); s.add_argument('--cert',required=True)
+    s=sub.add_parser('verify-existing'); s.add_argument('apk',type=Path); s.add_argument('--sdk',type=Path,required=True); s.add_argument('--application-id',required=True); s.add_argument('--cert',required=True); s.add_argument('--build-tools',default='35.0.0')
     s=sub.add_parser('metrics'); s.add_argument('before',type=Path); s.add_argument('after',type=Path); s.add_argument('--limit',type=float,default=10)
     a=p.parse_args()
     try:
-        if a.cmd=='detect': out=detect(a.root)
+        if a.cmd=='detect':
+            out=detect(a.root)
+            if a.details: out['configuration']=configuration(a.root)
         elif a.cmd=='fingerprint': out=fingerprint(a.root,a.cert,a.toolchain)
         elif a.cmd=='ci-plan': out=plan(a.repo,a.commit)
         elif a.cmd=='verify-remote': out=verify_remote(a.repo,a.commit,a.run_id,a.sha256)
-        elif a.cmd=='verify-existing': out=verify_existing(a.apk,a.sdk,a.application_id,a.cert)
+        elif a.cmd=='verify-existing': out=verify_existing(a.apk,a.sdk,a.application_id,a.cert,a.build_tools)
         else: out=metrics(json.loads(a.before.read_text()),json.loads(a.after.read_text()),a.limit)
         print(json.dumps(out,indent=2)); return int(out.get('status')=='FAIL')
     except (ValueError,OSError,KeyError,TypeError,subprocess.SubprocessError,zipfile.BadZipFile) as e:

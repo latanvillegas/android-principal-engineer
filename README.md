@@ -8,12 +8,12 @@
 
 A modular Agent Skill for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK through GitHub Actions.
 
-[![Version](https://img.shields.io/badge/version-6.1.0-2563eb?style=flat-square)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-6.1.1-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
 
-[![Local tests](https://img.shields.io/badge/v6.1.0%20local%20tests-133%2F133-15803d?style=flat-square)](tests/validation-v6.1.0.md)
+[![Local tests](https://img.shields.io/badge/v6.1.1%20local%20tests-141%2F141-15803d?style=flat-square)](tests/validation-v6.1.1.md)
 [![GitHub Actions](https://img.shields.io/badge/build-GitHub%20Actions%20only-2088FF?style=flat-square&logo=githubactions&logoColor=white)](references/github-actions.md)
 [![Language](https://img.shields.io/badge/instructions-English-475569?style=flat-square)](SKILL.md)
 [![Communication](https://img.shields.io/badge/user%20communication-Espa%C3%B1ol-475569?style=flat-square)](SKILL.md)
@@ -73,9 +73,9 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 </tr>
 </table>
 
-| **24** specialist profiles | **11** operating modes | **133/133** local tests at v6.1.0 validation |
+| **24** specialist profiles | **11** operating modes | **141/141** local tests at v6.1.1 validation |
 | :---: | :---: | :---: |
-| Contextual engineering guidance | From creation to recovery | [Recorded validation evidence](tests/validation-v6.1.0.md) |
+| Contextual engineering guidance | From creation to recovery | [Recorded validation evidence](tests/validation-v6.1.1.md) |
 
 > [!IMPORTANT]
 > **Release-only contract:** Android compilation runs exclusively in GitHub Actions. The only distributed Android binary is one signed and verified `app-release.apk`. No local Android compilation, debug builds, AAB, APKS, XAPK, debug signing keys or unauthorized publication. Internal instructions and new technical records are English; user-facing communication is Spanish.
@@ -143,7 +143,7 @@ These commands generate functional sample projects, not completed products. Impl
 | Compile / target SDK | API 36 |
 | Minimum SDK | API 24 |
 
-This is a compatibility baseline, not a latest-version claim. CI provisions Gradle when a wrapper is absent; a committed wrapper must pass JAR and distribution verification. No wrapper binary is bundled.
+This is a starter compatibility baseline, not a universal requirement or latest-version claim. Preserve a compatible existing toolchain; see [existing project compatibility](references/compatibility-patch.md). CI provisions Gradle when a wrapper is absent; a committed wrapper must pass JAR and distribution verification. No wrapper binary is bundled.
 
 </details>
 
@@ -183,6 +183,16 @@ Select only the relevant profiles. The scheduler plans independent work but does
 Native Kotlin and Compose have bundled generators. Flutter, React Native and Capacitor have detection/guidance only, not complete tested generators. Review [cross-platform guidance](references/cross-platform-v4.md) before choosing a different stack.
 
 </details>
+
+## Existing project compatibility
+
+Inspect modern and legacy Gradle configurations before choosing a toolchain or adapting CI:
+
+```bash
+python3 scripts/engine.py detect /path/to/project --details
+```
+
+The opt-in report identifies literal versions and workflow review markers, not effective build logic or a successful build. AGP 9.x and AI Studio exports require project-specific review. Read [compatibility guidance](references/compatibility-patch.md). The single signed APK and existing release gates remain mandatory.
 
 ## Release pipeline
 
@@ -338,9 +348,9 @@ android-principal-engineer/
 
 ## Validation & limits
 
-| Check | Recorded status for v6.1.0 |
+| Check | Recorded status for v6.1.1 |
 | --- | --- |
-| Local Python tooling tests | **133/133 passed** (119 inherited + 14 new) |
+| Local Python tooling tests | **141/141 passed** (133 inherited + 8 new) |
 | Git comparison and SQLite fixtures | Executed locally |
 | PNG/XML generation and HTML escaping | Executed locally |
 | Encrypted transfer fixture | Inherited OpenSSL tests passed |
@@ -353,9 +363,9 @@ android-principal-engineer/
 python3 -m unittest discover -s tests -v
 ```
 
-These are local tooling tests, not proof of Android execution, store approval or independent agent behavior. The guard is advisory; evidence hashes do not authenticate agent execution. The scheduler does not spawn agents. Device, migration and accessibility claims require actual release evidence. No Android build or GitHub Actions dispatch was performed during v6.1.0 local validation.
+These are local tooling tests, not proof of Android execution, store approval or independent agent behavior. The guard is advisory; evidence hashes do not authenticate agent execution. The scheduler does not spawn agents. Device, migration and accessibility claims require actual release evidence. No Android build or GitHub Actions dispatch was performed during v6.1.1 local validation.
 
-Read the [v6.1.0 validation report](tests/validation-v6.1.0.md) and [historical v5 report](tests/validation.md) for test coverage, limitations and design decisions.
+Read the [v6.1.1 validation report](tests/validation-v6.1.1.md) and [historical v5 report](tests/validation.md) for test coverage, limitations and design decisions.
 
 ## Documentation
 

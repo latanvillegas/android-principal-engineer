@@ -89,9 +89,9 @@ def preflight(root,sha):
     require(not engine.git(root,'status','--porcelain=v1','--untracked-files=all','--ignore-submodules=none'),'Commit reviewed inputs before dispatch')
     workflow=root/engine.WORKFLOW; cert=root/'.github/release-tools/transport-cert.pem'
     for f in (workflow,cert):
-        require(f.is_file() and not f.is_symlink(),'Missing standard workflow or public transport certificate')
+        require(f.is_file() and not f.is_symlink(),'Missing standard workflow or public transport certificate; inspect existing project with engine.py detect ROOT --details before adapting')
         require(bool(engine.git(root,'ls-files','--',str(f.relative_to(root)))),'Release input is not tracked')
-    w=workflow.read_text(); require('expected_commit:' in w and 'internal-encrypted-transfer' in w and 'ANDROID_TRANSPORT_PRIVATE_KEY' in w,'Expected reviewed v4 release workflow')
+    w=workflow.read_text(); require('expected_commit:' in w and 'internal-encrypted-transfer' in w and 'ANDROID_TRANSPORT_PRIVATE_KEY' in w,'Expected reviewed v4 release workflow; review and adapt existing CI without weakening policy')
     require('PRIVATE KEY' not in cert.read_text(),'Transport private key must never be committed')
     subprocess.run(['openssl','x509','-in',str(cert),'-checkend','0','-noout'],check=True,timeout=15,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     if (root/'gradle/wrapper/gradle-wrapper.jar').exists() or (root/'gradle/wrapper/gradle-wrapper.properties').exists():
@@ -128,8 +128,8 @@ def reconcile(db,repo,sha,run_id,api=None):
         db.execute('DELETE FROM dispatches WHERE repository=? AND commit_sha=?',(repo,sha))
     return {'status':'FAILED_REQUEST_RECONCILED','run_id':run_id,'note':'Correct root cause before any authorized retry; a fresh plan still enforces budget.'}
 
-def quality(repo,sha,run_id,apk,sdk,app,cert):
-    local=engine.verify_existing(apk,sdk,app,cert)
+def quality(repo,sha,run_id,apk,sdk,app,cert,build_tools="35.0.0"):
+    local=engine.verify_existing(apk,sdk,app,cert,build_tools)
     remote=engine.verify_remote(repo,sha,run_id,local['sha256'])
     require(local['size_bytes']==remote['size_bytes'],'Remote size mismatch')
     return {'status':'ARTIFACT_CHECKS_PASSED','local':local,'remote':remote,'limitations':['Device tests, security review, store approval and external inputs require separate evidence.']}
@@ -145,12 +145,12 @@ def main():
             s.add_argument('--authorized',action='store_true'); s.add_argument('--root',type=Path,required=True)
     s=sub.add_parser('preflight'); s.add_argument('root',type=Path); s.add_argument('commit')
     s=sub.add_parser('reconcile'); s.add_argument('repo'); s.add_argument('commit'); s.add_argument('run_id',type=int)
-    s=sub.add_parser('quality'); s.add_argument('repo'); s.add_argument('commit'); s.add_argument('run_id',type=int); s.add_argument('apk',type=Path); s.add_argument('--sdk',type=Path,required=True); s.add_argument('--app',required=True); s.add_argument('--cert',required=True)
+    s=sub.add_parser('quality'); s.add_argument('repo'); s.add_argument('commit'); s.add_argument('run_id',type=int); s.add_argument('apk',type=Path); s.add_argument('--sdk',type=Path,required=True); s.add_argument('--app',required=True); s.add_argument('--cert',required=True); s.add_argument('--build-tools',default='35.0.0')
     a=p.parse_args(); db=None
     try:
         if a.cmd=='preflight': out=preflight(a.root,a.commit)
         elif a.cmd=='plan': out=remote_plan(a.repo,a.commit,a.budget)
-        elif a.cmd=='quality': out=quality(a.repo,a.commit,a.run_id,a.apk,a.sdk,a.app,a.cert)
+        elif a.cmd=='quality': out=quality(a.repo,a.commit,a.run_id,a.apk,a.sdk,a.app,a.cert,a.build_tools)
         else:
             require(a.db is not None,'State database required'); db=open_db(a.db)
             if a.cmd=='new': out=new_task(db,a.task,a.mode,a.repo,a.commit)
