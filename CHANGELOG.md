@@ -1,3 +1,8 @@
+# Version 6.0.0
+
+- Added offline defensive candidate scanning for Android manifests, Kotlin/Java and workflow text, evidence summaries, regression comparison, bug records, tool inventory and advisory release review.
+- Added security guidance and regression tests; retained release-only policy and existing CI pipeline.
+
 # Version 5.0.0
 
 - Added offline quality engine and shared modules for design tokens, icons, UI preview, motion, SQLite, task scheduling, evidence traceability, safety advisory, log diagnosis, conservative Git input comparison, duration forecasts, APK size/frame metrics, evaluation record review and HTML/Markdown reports.

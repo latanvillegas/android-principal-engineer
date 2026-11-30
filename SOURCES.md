@@ -75,3 +75,5 @@ The following user-supplied sources were identified in the preceding design revi
 - Optional ML: https://github.com/huggingface/skills
 - Optional JS tooling: https://github.com/openai/openai-agents-js/tree/main/.agents/skills/pnpm-upgrade
 - TDD: https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd
+
+- https://github.com/elementalsouls/Claude-BugHunter — v6 defensive triage, evidence hygiene and regression methodology; no upstream source imported.

@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: Use when creating Android applications from scratch, extending or repairing existing Android projects, modernizing legacy code, improving UI or performance, reviewing APKs, auditing mobile security, or preparing Android release APKs and multi-store distribution.
 metadata:
-  version: "5.0.0"
+  version: "6.0.0"
   language: "en"
   user-facing-language: "es"
 ---
@@ -29,6 +29,9 @@ Before any dispatch, use the persistent controller in [operational control](refe
 
 ## Offline quality tools (v5)
 Read [quality engineering tools](references/quality-v5.md) for command contracts and limits. Use `python3 scripts/quality_engine.py --help` for design tokens, sample icons, contrast, motion, HTML previews, read-only SQLite plans/schema checks, task dependency waves, evidence traceability, diagnostic hypotheses, Git input comparison, runner-duration forecasts, APK size/frame measurements, evaluation records and local reports. These tools do not compile Android, launch agents, enforce a sandbox, or authorize release reuse. Apply the guard before risky operations; REVIEW is not permission. Do not label a preview as a real screenshot or a schema check as a data migration test. Use real release device evidence for visual and performance claims. Keep controller hard reservations and exact-commit verification; equivalent-input candidates are review-only. Do not add builds for reports, design prototypes or each specialist.
+
+## Defensive security and bug intelligence (v6)
+For authorized security or repair tasks, read [security v6](references/security-v6.md) and use `python3 scripts/security_engine.py --help`. Scan before dispatch, review candidates in context, preserve private evidence, validate bug records and compare regressions. Use the existing audit ledger for confirmation; candidate counts and hashes are not proof. No new CI jobs or automatic fixes; the release controller remains authoritative.
 
 ## Workflow
 1. Identify requested functionality, intended users, data, permissions, offline behavior, UI and acceptance criteria. Resolve nonessential choices autonomously and disclose assumptions; ask only for indispensable missing requirements. Read [requirements and delivery slices](references/engineering-loop.md); record acceptance criteria, glossary and material architecture decisions. For new apps prefer native Kotlin; choose alternatives only when requirements warrant them and the release-only policy remains enforceable.

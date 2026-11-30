@@ -2,18 +2,18 @@
 
 # Android Principal Engineer
 
-### Design, Quality & Autonomous Engineering Framework
+### Design, Quality, Security & Autonomous Engineering Framework
 
 **Create. Improve. Secure. Optimize. Ship.**
 
 A modular Agent Skill for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK through GitHub Actions.
 
-[![Version](https://img.shields.io/badge/version-5.0.0-2563eb?style=flat-square)](../../tree/v5.0.0)
+[![Version](https://img.shields.io/badge/version-6.0.0-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
 
-[![Local tests](https://img.shields.io/badge/v5%20local%20tests-119%2F119-15803d?style=flat-square)](tests/validation.md)
+[![Local tests](https://img.shields.io/badge/v6%20local%20tests-133%2F133-15803d?style=flat-square)](tests/validation-v6.md)
 [![GitHub Actions](https://img.shields.io/badge/build-GitHub%20Actions%20only-2088FF?style=flat-square&logo=githubactions&logoColor=white)](references/github-actions.md)
 [![Language](https://img.shields.io/badge/instructions-English-475569?style=flat-square)](SKILL.md)
 [![Communication](https://img.shields.io/badge/user%20communication-Espa%C3%B1ol-475569?style=flat-square)](SKILL.md)
@@ -67,9 +67,9 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 </tr>
 </table>
 
-| **24** specialist profiles | **11** operating modes | **119/119** local tests at v5 release |
+| **24** specialist profiles | **11** operating modes | **133/133** local tests at v6 validation |
 | :---: | :---: | :---: |
-| Contextual engineering guidance | From creation to recovery | [Recorded validation evidence](tests/validation.md) |
+| Contextual engineering guidance | From creation to recovery | [Recorded validation evidence](tests/validation-v6.md) |
 
 > [!IMPORTANT]
 > **Release-only contract:** Android compilation runs exclusively in GitHub Actions. The only distributed Android binary is one signed and verified `app-release.apk`. No local Android compilation, debug builds, AAB, APKS, XAPK, debug signing keys or unauthorized publication. Internal instructions and new technical records are English; user-facing communication is Spanish.
@@ -217,6 +217,27 @@ Configure the protected `android-release` environment, production certificate an
 
 See [CI economy](references/ci-economy.md), [operational control](references/operational-v4.md) and [v5 quality tools](references/quality-v5.md). Real billing savings have not yet been measured.
 
+## Security & bug intelligence (v6)
+
+Defensive preflight for owned or authorized projects, without Android compilation or automatic remediation.
+
+| Command | Purpose |
+| --- | --- |
+| `scan` | Candidate detection in Android manifests, Kotlin/Java and workflow text |
+| `regression` | Compare candidate counts between source snapshots |
+| `evidence` | Summarize authorized logs without raw lines |
+| `bug` | Check reproduction, diagnosis, change and regression evidence digests |
+| `gate` | Review audit records and flag unresolved blockers |
+| `tools` | Detect optional security executables without running them |
+
+```bash
+python3 scripts/security_engine.py --help
+python3 scripts/security_engine.py scan /path/to/project
+python3 scripts/security_engine.py tools
+```
+
+Candidates are not confirmed vulnerabilities. Review context, coverage, reproducibility and independent evidence. The existing release controller remains authoritative. See [security v6](references/security-v6.md) for contracts and limitations.
+
 ## Engineering toolbox
 
 Run commands from the skill directory. Start with the relevant CLI's `--help`.
@@ -227,6 +248,7 @@ Run commands from the skill directory. Start with the relevant CLI's `--help`.
 | [`controller.py`](scripts/controller.py) | Persistent state, budget, guarded dispatch and reconciliation |
 | [`engine.py`](scripts/engine.py) | Project, CI and artifact verification |
 | [`quality_engine.py`](scripts/quality_engine.py) | Design, SQLite, motion, safety, planning and reports |
+| [`security_engine.py`](scripts/security_engine.py) | Defensive candidate scanning and bug evidence review |
 | [`audit.py`](scripts/audit.py) | Source inventory, comparison and APK inspection |
 | [`performance.py`](scripts/performance.py) | Repeated measurements and authorized PSS collection |
 | [`dependency_graph.py`](scripts/dependency_graph.py) | Resolved CI runtime inventory |
@@ -310,9 +332,9 @@ android-principal-engineer/
 
 ## Validation & limits
 
-| Check | Recorded status for v5.0.0 |
+| Check | Recorded status for v6.0.0 |
 | --- | --- |
-| Local Python tooling tests | **119/119 passed** (91 inherited + 28 new) |
+| Local Python tooling tests | **133/133 passed** (119 inherited + 14 new) |
 | Git comparison and SQLite fixtures | Executed locally |
 | PNG/XML generation and HTML escaping | Executed locally |
 | Encrypted transfer fixture | Inherited OpenSSL tests passed |
@@ -325,15 +347,16 @@ android-principal-engineer/
 python3 -m unittest discover -s tests -v
 ```
 
-These are local tooling tests, not proof of Android execution, store approval or independent agent behavior. The guard is advisory; evidence hashes do not authenticate agent execution. The scheduler does not spawn agents. Device, migration and accessibility claims require actual release evidence. No Android build or GitHub Actions dispatch was performed during v5 package validation.
+These are local tooling tests, not proof of Android execution, store approval or independent agent behavior. The guard is advisory; evidence hashes do not authenticate agent execution. The scheduler does not spawn agents. Device, migration and accessibility claims require actual release evidence. No Android build or GitHub Actions dispatch was performed during v6 local validation.
 
-Read the [full validation report](tests/validation.md) for test coverage, limitations and design decisions.
+Read the [v6 validation report](tests/validation-v6.md) and [historical v5 report](tests/validation.md) for test coverage, limitations and design decisions.
 
 ## Documentation
 
 | Start here | Deep dive |
 | --- | --- |
 | [SKILL.md](SKILL.md) | Agent contract and workflow |
+| [Security and bug intelligence v6](references/security-v6.md) | Defensive preflight and evidence review |
 | [Quality engineering v5](references/quality-v5.md) | Offline tools and examples |
 | [Operational control v4](references/operational-v4.md) | State, budget and dispatch |
 | [GitHub Actions](references/github-actions.md) | Secure release pipeline |
