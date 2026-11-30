@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: Use when creating Android applications from scratch, extending or repairing existing Android projects, modernizing legacy code, improving UI or performance, reviewing APKs, auditing mobile security, or preparing Android release APKs and multi-store distribution.
 metadata:
-  version: "6.0.1"
+  version: "6.1.0"
   language: "en"
   user-facing-language: "es"
 ---

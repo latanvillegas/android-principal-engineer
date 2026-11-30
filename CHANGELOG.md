@@ -4,6 +4,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+## [6.1.0] - 2026-11-29
+
 ### Added
 
 - Documented professional application README, verified attribution, contributor and community guidance, and About/Credits delivery requirements for Android projects; expanded the shared native/Compose starter README.
