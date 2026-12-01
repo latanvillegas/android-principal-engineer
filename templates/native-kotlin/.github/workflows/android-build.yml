@@ -1,4 +1,5 @@
 name: Android adaptive build
+run-name: Android ${{ inputs.format }} · ${{ github.sha }}
 on:
   workflow_dispatch:
     inputs:
@@ -62,7 +63,7 @@ jobs:
         run: python3 build_android.py --format debug --phase package
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: android-${{ inputs.format }}
+          name: ${{ inputs.format == 'release' && 'app-release-apk' || (inputs.format == 'debug' && 'app-debug-apk' || 'app-release-aab') }}
           path: dist/
           if-no-files-found: error
           retention-days: 7

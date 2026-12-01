@@ -13,6 +13,7 @@ def main():
     for name in ('contrast','motion','schedule','forecast','guard','frames'):
         a=s.add_parser(name); a.add_argument('input',type=Path)
         if name=='schedule': a.add_argument('--max-parallel',type=int,default=3)
+        if name=='guard': a.add_argument('--artifact',choices=('release','debug','aab'),default='release'); a.add_argument('--enterprise',action='store_true'); a.add_argument('--ci',action='store_true')
     for name in ('dashboard','architecture'):
         a=s.add_parser(name); a.add_argument('input',type=Path); a.add_argument('output',type=Path)
     a=s.add_parser('sqlite-plan'); a.add_argument('database',type=Path); a.add_argument('query',type=Path)
@@ -34,7 +35,7 @@ def main():
         elif c=='motion': out=motion.audit(read_json(a.input))
         elif c=='schedule': out=planning.schedule(read_json(a.input),a.max_parallel)
         elif c=='forecast': out=ci_economy.forecast(read_json(a.input))
-        elif c=='guard': out=safety.assess(read_json(a.input)) # offline advisory, no CI flag trust
+        elif c=='guard': out=safety.assess(read_json(a.input),ci=a.ci,artifact=a.artifact,enterprise=a.enterprise) # advisory only; flags do not confer authorization
         elif c=='frames': out=measurements.frames(read_json(a.input))
         elif c=='dashboard': out=reporting.dashboard(read_json(a.input),a.output)
         elif c=='architecture': out=reporting.architecture(read_json(a.input),a.output)

@@ -4,6 +4,7 @@ import argparse, hashlib, importlib.util, io, json, math, os, re, subprocess, sy
 from pathlib import Path
 
 WORKFLOW='.github/workflows/android-release.yml'
+ADAPTIVE_WORKFLOW='.github/workflows/android-build.yml'
 ARTIFACT='app-release-apk'
 MAX_APK=1024*1024*1024
 
@@ -117,12 +118,12 @@ def fingerprint(root,cert,toolchain):
     inputs={'commit':commit,'tree':tree,'signer':cert,'toolchain':toolchain,'policy':'apk-release-only-v3'}
     return {**inputs,'fingerprint':hashlib.sha256(json.dumps(inputs,sort_keys=True).encode()).hexdigest(),'limitations':['Exact commit only. Ignored files, external inputs, mutable dependencies and runner images are not proven by Git.']}
 
-def matching_run(run,repo,sha):
-    return (run.get('head_sha')==sha and run.get('event')=='workflow_dispatch' and run.get('path','').split('@')[0]==WORKFLOW and (run.get('head_repository') or {}).get('full_name','').lower()==repo.lower())
+def matching_run(run,repo,sha,workflow=WORKFLOW):
+    return (workflow in (WORKFLOW,ADAPTIVE_WORKFLOW) and run.get('head_sha')==sha and run.get('event')=='workflow_dispatch' and run.get('path','').split('@')[0]==workflow and (run.get('head_repository') or {}).get('full_name','').lower()==repo.lower() and (workflow==WORKFLOW or run.get('display_title')=='Android release · '+sha))
 
-def classify_runs(runs,repo,sha):
+def classify_runs(runs,repo,sha,workflow=WORKFLOW):
     repo_id(repo); sha=hexstr(sha,40)
-    matches=[r for r in runs if matching_run(r,repo,sha)]
+    matches=[r for r in runs if matching_run(r,repo,sha,workflow)]
     active=[r['id'] for r in matches if r.get('status')!='completed']
     good=[r['id'] for r in matches if r.get('status')=='completed' and r.get('conclusion')=='success']
     return {'decision':'WAIT_FOR_EXISTING_RUN' if active else 'CHECK_EXISTING_ARTIFACT' if good else 'BUILD_CANDIDATE','active_run_ids':active,'successful_run_ids':good,'note':'Never dispatch automatically. Verify artifact, signer, version and external inputs before reuse.'}
@@ -134,11 +135,18 @@ def gh_api(path, binary=False):
     if p.returncode: raise ValueError('GitHub API request failed; check authentication, permissions and rate limits')
     return p.stdout if binary else json.loads(p.stdout)
 
-def plan(repo,sha):
+def plan(repo,sha,profile='enterprise'):
     repo=repo_id(repo); sha=hexstr(sha,40)
-    result=gh_api(f'repos/{repo}/actions/workflows/android-release.yml/runs?head_sha={sha}&per_page=100')
-    require(result['total_count']<=100,'More than 100 matching runs; inspect pagination before deciding')
-    return classify_runs(result['workflow_runs'],repo,sha)
+    require(profile in ('enterprise','adaptive'),'Invalid CI profile')
+    workflow=WORKFLOW if profile=='enterprise' else ADAPTIVE_WORKFLOW
+    endpoint=f'repos/{repo}/actions/workflows/{workflow.rsplit("/",1)[-1]}/runs?head_sha={sha}&per_page=100'
+    result=gh_api(endpoint)
+    total=result['total_count']; rows=list(result['workflow_runs'])
+    require(total<=1000,'Large exact-commit history; review GitHub API search limit')
+    for page in range(2,(total+99)//100+1):
+        rows.extend(gh_api(endpoint+f'&page={page}')['workflow_runs'])
+    require(len(rows)==total and len({r['id'] for r in rows})==total,'Incomplete or changing run history; retry read-only plan')
+    return classify_runs(rows,repo,sha,workflow)
 
 def artifact_hash(data):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
@@ -151,10 +159,12 @@ def verify_remote(repo,sha,run_id,expected_sha):
     repo=repo_id(repo); sha=hexstr(sha,40); expected_sha=hexstr(expected_sha,64)
     require(type(run_id) is int and run_id>0,'Invalid run ID')
     run=gh_api(f'repos/{repo}/actions/runs/{run_id}')
-    require(matching_run(run,repo,sha) and run.get('status')=='completed' and run.get('conclusion')=='success','Run identity or result mismatch')
+    workflow=run.get('path','').split('@')[0]
+    require(matching_run(run,repo,sha,workflow) and run.get('status')=='completed' and run.get('conclusion')=='success','Run identity or result mismatch')
     data=gh_api(f'repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100')
     rows=data['artifacts']; names=[x.get('name') for x in rows]
     require(data['total_count']==len(rows) and names.count(ARTIFACT)==1 and names.count('internal-encrypted-transfer')<=1 and set(names)<={ARTIFACT,'internal-encrypted-transfer'},'Expected one final APK and at most one encrypted internal transfer')
+    if workflow==ADAPTIVE_WORKFLOW: require(names==[ARTIFACT],'Adaptive release must contain exactly one APK artifact')
     a=next(x for x in rows if x.get('name')==ARTIFACT); require(a.get('name')==ARTIFACT and a.get('expired') is False and type(a.get('id')) is int and 0<a.get('size_in_bytes',0)<=MAX_APK+65536,'Missing, expired or oversized release artifact')
     archive=gh_api(f"repos/{repo}/actions/artifacts/{a['id']}/zip",binary=True)
     server_digest=a.get('digest')
@@ -191,7 +201,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='cmd',required=True)
     s=sub.add_parser('detect'); s.add_argument('root',type=Path); s.add_argument('--details',action='store_true')
     s=sub.add_parser('fingerprint'); s.add_argument('root',type=Path); s.add_argument('--cert',required=True); s.add_argument('--toolchain',required=True)
-    s=sub.add_parser('ci-plan'); s.add_argument('repo'); s.add_argument('commit')
+    s=sub.add_parser('ci-plan'); s.add_argument('repo'); s.add_argument('commit'); s.add_argument('--profile',choices=('enterprise','adaptive'),default='enterprise')
     s=sub.add_parser('verify-remote'); s.add_argument('repo'); s.add_argument('commit'); s.add_argument('run_id',type=int); s.add_argument('sha256')
     s=sub.add_parser('verify-existing'); s.add_argument('apk',type=Path); s.add_argument('--sdk',type=Path,required=True); s.add_argument('--application-id',required=True); s.add_argument('--cert',required=True); s.add_argument('--build-tools',default='35.0.0')
     s=sub.add_parser('metrics'); s.add_argument('before',type=Path); s.add_argument('after',type=Path); s.add_argument('--limit',type=float,default=10)
@@ -201,7 +211,7 @@ def main():
             out=detect(a.root)
             if a.details: out['configuration']=configuration(a.root)
         elif a.cmd=='fingerprint': out=fingerprint(a.root,a.cert,a.toolchain)
-        elif a.cmd=='ci-plan': out=plan(a.repo,a.commit)
+        elif a.cmd=='ci-plan': out=plan(a.repo,a.commit,a.profile)
         elif a.cmd=='verify-remote': out=verify_remote(a.repo,a.commit,a.run_id,a.sha256)
         elif a.cmd=='verify-existing': out=verify_existing(a.apk,a.sdk,a.application_id,a.cert,a.build_tools)
         else: out=metrics(json.loads(a.before.read_text()),json.loads(a.after.read_text()),a.limit)

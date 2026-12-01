@@ -6,7 +6,7 @@
 
 **Create. Improve. Secure. Optimize. Ship.**
 
-A modular Agent Skill for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK through GitHub Actions.
+A modular Agent Skill for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
 [![Version](https://img.shields.io/badge/version-6.1.2-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
@@ -196,6 +196,8 @@ The opt-in report identifies literal versions and workflow review markers, not e
 
 ## Release pipeline
 
+The default adaptive path is `python3 build_android.py` locally or manual `android-build.yml` in authorized CI. The following protected CMS/controller pipeline is optional ENTERPRISE, not a prerequisite for ordinary builds.
+
 ```mermaid
 flowchart TD
     A["Requirements / existing project"] --> B["Offline preflight and quality review"]
@@ -227,8 +229,8 @@ Configure the protected `android-release` environment, production certificate an
 - Run inexpensive static checks, design previews and offline tooling first.
 - Use manual, authorized dispatch and check active runs before starting another.
 - Reuse eligible verified artifacts without rebuilding for listing-only changes.
-- Preserve Gradle caches, conditional SDK provisioning and the hard CI reservation.
-- Diagnose failures before retrying; keep retries bounded. If a build succeeded, the controller blocks a fresh full dispatch and requires review of the existing CMS for sign-only recovery. The signing runner never recompiles; reuse a verified APK without re-signing.
+- Preserve Gradle caches and conditional SDK provisioning; the hard CI reservation applies to ENTERPRISE.
+- Diagnose failures before retrying; keep retries bounded. In ENTERPRISE, if a build succeeded, the controller blocks a fresh full dispatch and requires review of the existing CMS for sign-only recovery. The signing runner never recompiles; reuse a verified APK without re-signing.
 - Treat cross-commit fingerprint matches as advisory, never as automatic release authorization.
 
 See [CI economy](references/ci-economy.md), [operational control](references/operational-v4.md) and [v5 quality tools](references/quality-v5.md). Real billing savings have not yet been measured.
@@ -252,7 +254,7 @@ python3 scripts/security_engine.py scan /path/to/project
 python3 scripts/security_engine.py tools
 ```
 
-Candidates are not confirmed vulnerabilities. Review context, coverage, reproducibility and independent evidence. The existing release controller remains authoritative. See [security v6](references/security-v6.md) for contracts and limitations.
+Candidates are not confirmed vulnerabilities. Review context, coverage, reproducibility and independent evidence. The protected release controller is authoritative for ENTERPRISE only. See [security v6](references/security-v6.md) for contracts and limitations.
 
 ## Engineering toolbox
 

@@ -59,7 +59,12 @@ class OfflineTests(unittest.TestCase):
         self.assertEqual(database.compare(a,dict(b,version=1))['status'],'REVIEW')
         self.assertEqual(database.compare(b,a)['status'],'REVIEW')
     def test_guard(self):
-        for cmd in (['./gradlew','assembleRelease'],['gradle','assembleDebug'],['gradlew','bundleRelease']): self.assertEqual(safety.assess(cmd)['status'],'BLOCK')
+        self.assertEqual(safety.assess(['./gradlew','assembleRelease'])['status'],'REVIEW')
+        for cmd in (['gradle','assembleDebug'],['gradlew','bundleRelease']): self.assertEqual(safety.assess(cmd)['status'],'BLOCK')
+        self.assertEqual(safety.assess(['gradlew','assembleDebug'],artifact='debug')['status'],'REVIEW')
+        self.assertEqual(safety.assess(['gradlew','bundleRelease'],artifact='aab')['status'],'REVIEW')
+        self.assertEqual(safety.assess(['gradlew','assembleRelease'],enterprise=True)['status'],'BLOCK')
+        self.assertEqual(safety.assess(['gradlew','assembleRelease'],enterprise=True,ci=True)['status'],'REVIEW')
         for cmd in (['git','reset','--hard'],['git','push','--force'],['bash','-c','rm -rf /'],['rm','-rf','/'],['gh','release','create','v1']): self.assertEqual(safety.assess(cmd)['status'],'REVIEW')
         self.assertEqual(safety.assess(['git','status'])['status'],'ALLOW_READ_ONLY')
     def task(self,id,reads=(),writes=(),deps=()): return {'id':id,'reads':list(reads),'writes':list(writes),'depends_on':list(deps),'acceptance':'Observable result'}

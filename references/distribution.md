@@ -1,6 +1,6 @@
 # Multi-store release preparation
 
-Use this procedure for new and maintained applications. Build once in the reviewed GitHub Actions workflow and distribute the exact verified APK whenever the destination accepts it. The sole Android binary is `app-release.apk`. Store listing material is documentation, not an extra Android binary. Never create an AAB or debug APK, sign with a different key, or rebuild merely to change a listing.
+Use this procedure for new and maintained applications. Build once using trusted local tooling or authorized CI and distribute the exact verified APK whenever the destination accepts it. For the default request, the sole Android binary is `app-release.apk`. Store listing material is documentation, not an extra Android binary. Do not generate alternate formats without explicit request, change signing identity, or rebuild merely to change a listing.
 
 ## Gate before publication
 1. Review distribution rights, license notices, source and asset authorship, privacy disclosures, data collection, account deletion where applicable, permissions, age/content rating, advertising and billing. Register developer identity and package ownership where required by Android developer verification. Check the live destination policy and account eligibility; requirements vary by region and product.
@@ -19,7 +19,7 @@ python3 scripts/store_ready.py --listing /path/to/listing.json --evidence /path/
 Review the [application documentation and attribution policy](../policies/app-documentation.md) before publishing. Confirm the actual developer/maintainer, contributor attribution, upstream and dependency notices, license and distribution rights, support/privacy links, product README, release notes and applicable in-app About/Credits. Preserve existing app identity and credits. Verify real store approval before adding store badges. Do not rebuild a verified APK merely to change README, credits documentation or listing text; app UI changes require the next authorized release with independent app versioning.
 
 ## Stable GitHub Release for Orion
-Orion resolves releases from public source repositories. A temporary Actions artifact is not the public stable APK URL. With explicit authorization and the exact successful run, create a **draft GitHub Release** associated with the verified commit/tag. Attach only the previously downloaded `app-release.apk` as the Android binary. Include release notes and the SHA-256 in the text. Check the downloaded asset hash, confirm the tag points at the tested commit, and publish after review. Prefer immutable releases; never silently overwrite an existing release or move its tag. Ensure the public repository and release asset can be accessed without credentials. Do not expose a private repository without authorization. The GitHub UI or CLI can create the release without another Actions build. Check other configured workflows for release/tag triggers before publishing to avoid accidental rebuilds.
+Orion resolves releases from public source repositories. A temporary Actions artifact is not the public stable APK URL. With explicit authorization and verified build provenance, create a **draft GitHub Release** associated with the verified commit/tag. Attach only the previously downloaded `app-release.apk` as the Android binary. Include release notes and the SHA-256 in the text. Check the downloaded asset hash, confirm the tag points at the tested commit, and publish after review. Prefer immutable releases; never silently overwrite an existing release or move its tag. Ensure the public repository and release asset can be accessed without credentials. Do not expose a private repository without authorization. The GitHub UI or CLI can create the release without another Actions build. Check other configured workflows for release/tag triggers before publishing to avoid accidental rebuilds.
 
 Submit the public repository through the official Orion client or repository submission form. Wait for actual catalog approval before adding Orion's developer badge. Orbit source tracking and catalog approval are different. Do not invent submission endpoints or send automatically.
 
@@ -33,7 +33,7 @@ Submit the public repository through the official Orion client or repository sub
 | Samsung Galaxy Store | APK supported; check device, seller, SDK and distribution rules. |
 | Amazon Appstore | APK accepted for Fire OS; check device/platform and account eligibility. |
 | F-Droid official catalog | Source and license review and store-side builds usually required; conditional, not guaranteed by one upstream APK. |
-| Google Play new apps | Blocked under this skill's APK-only policy; requires AAB. Do not bypass. |
+| Google Play new apps | Requires AAB; generate only when explicitly requested, through a separate authorized flow. |
 | Other stores | Verify current official format, signing and account requirements before offering support. |
 
 Sources (reviewed 2026-11-29):
