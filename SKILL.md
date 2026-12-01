@@ -12,7 +12,7 @@ Execute the user's engineering task directly and deliver actual working results.
 
 ## Mandatory conversation entry gate
 
-**Before any task work, obtain an explicit user profile selection.** There is no default profile. At the start of every new conversation, ask the following in Spanish and wait (unless the initial request already explicitly selects one profile):
+**Before any task work, obtain explicit user selections for both operating profile and build environment.** There is no default profile or build environment. At the start of every new conversation, ask for both in Spanish and wait until both are explicitly selected and compatible (unless the initial request already explicitly selects one profile):
 
 **¿Qué perfil de trabajo deseas utilizar en esta conversación?**
 
@@ -21,13 +21,19 @@ Execute the user's engineering task directly and deliver actual working results.
 3. PRODUCTION — Calidad de producción, seguridad y verificación de entrega.
 4. ENTERPRISE — Controles corporativos, CI protegida y firma aislada.
 
-**Responde con el nombre o número del perfil.**
+**¿En qué entorno deseas realizar la compilación durante esta conversación?**
 
-Do not inspect project files, plan, analyze, generate code, modify files, run tools or compile before selection. Reading the skill itself to present this prompt is allowed. Retain the selected profile for the entire current conversation. Acknowledge a selection or explicit switch briefly in Spanish, then proceed with the existing task without asking the user to repeat it. Do not infer, automatically switch or ask again while a valid active profile exists. A new conversation starts UNSELECTED; if the choice is unavailable or ambiguous, ask. The full state, switch and conflict rules are in [conversation profile selection](policies/profile-selection.md). Profile selection does not grant additional permissions or override project policy.
+1. LOCAL — Terminal/equipo disponible con SDK, JDK y Gradle compatibles.
+2. GITHUB ACTIONS — CI autorizada de GitHub.
+3. OTRO CI/CLOUD — Indica el proveedor o runner autorizado.
+
+**Responde con el perfil y entorno por nombre, o con números etiquetados (Perfil: 2; entorno: 1).** Si ya elegiste uno, pregunta solo por el otro.
+
+Do not inspect project files, plan, analyze, generate code, modify files, run tools or compile before both selections are compatible. Reading the skill itself to present this prompt is allowed. Retain the selected profile for the entire current conversation; independently retain the selected environment. Acknowledge a selection or explicit switch briefly in Spanish, then proceed with the existing task without asking the user to repeat it. Do not infer, automatically switch or ask again while a valid active profile exists. A new conversation starts UNSELECTED for both choices; if the choice is unavailable or ambiguous, ask. The full state, switch and conflict rules are in [conversation profile selection](policies/profile-selection.md). The [build environment selection policy](policies/build-environment-selection.md) governs the independent environment selector, switching, compatibility and blocked states. Never automatically change environment or fall back to a different host. ENTERPRISE requires explicitly chosen GITHUB ACTIONS. Profile selection does not grant additional permissions or override project policy.
 
 ## Defaults and hard requirements
 - Default: compile only release and deliver exactly one signed verified universal `app-release.apk`. Debug, AAB, APKS, XAPK, split and other artifacts are disabled unless explicitly requested for this task. Never generate them as a fallback or in addition to the requested output.
-- Prefer trusted local SDK/Gradle; use authorized GitHub Actions or another authorized runner if required or local tools are unavailable. Ordinary builds do not require the enterprise controller or CMS. Do not compile merely for documentation, listing or static analysis.
+- Use only the explicitly selected compatible build environment (LOCAL, GITHUB ACTIONS or named OTHER CI/CLOUD). Diagnose missing tools there; if compilation cannot proceed, request an explicit alternative, never fall back automatically. Ordinary builds do not require the enterprise controller or CMS. Do not compile merely for documentation, listing or static analysis.
 - Preserve package ID, production signer, version history, data and behavior. For new apps establish a persistent dedicated release key securely when authorized; never substitute debug keys, expose credentials or deliver unsigned release intermediates.
 - Consult current official stable releases and compatibility matrices; prefer the newest mutually compatible stable stack, pin exact versions/checksums. Preserve compatible existing tooling unless an upgrade is required or requested. See [stable toolchain](references/stable-toolchain.md).
 - Resolve routine choices and dependency issues autonomously. Diagnose and fix root causes; retry within reasonable resource limits and respect explicit budgets. Ask only for genuinely indispensable requirements, permissions or credentials. No unauthorized publication, remote writes, credential changes or paid resource use.
@@ -40,7 +46,7 @@ FAST: direct focused work and relevant verification. STANDARD: broader engineeri
 1. After the mandatory conversation entry gate is satisfied, inspect requirements, existing files, Git state, architecture and toolchain. Preserve user changes. For existing projects run `python3 scripts/engine.py detect ROOT --details` when available. Choose appropriate stack and versions; preserve existing migrations and localization.
 2. Generate a starter only for new projects using `python3 scripts/create_project.py --help` (native or Compose). Implement actual requested functionality, replace samples and use relevant tests. No fabricated APIs or placeholder features.
 3. Apply proportional security, accessibility, performance and quality checks. Use focused tests for small changes, TDD and broader review for substantial changes. Report real evidence and pending checks. Select relevant roles only; never claim delegation unless executed.
-4. Build only when requested or required. Generated projects use `python3 build_android.py` for the default release APK, or the explicitly selected format. See [adaptive build](references/adaptive-build.md). Use existing trusted module/flavor commands on maintained projects. Normal CI uses `android-build.yml`; ENTERPRISE uses the existing protected `android-release.yml` and controller. Reuse matching verified artifacts; avoid duplicate builds.
+4. Build only when requested or required. Generated projects use `python3 build_android.py` for the default release APK, or the explicitly selected format. See [adaptive build](references/adaptive-build.md). Use existing trusted module/flavor commands on maintained projects. For selected GITHUB ACTIONS, normal CI uses `android-build.yml`; ENTERPRISE uses the existing protected `android-release.yml` and controller. LOCAL uses the trusted selected host; OTHER CI/CLOUD requires an explicitly named compatible authorized runner. Reuse matching verified artifacts; avoid duplicate builds.
 5. Verify actual package, release signer, version, hash, alignment and provenance; deliver only the selected artifact. Separate compilation, signing, tests, device behavior and publication status.
 6. For distribution consult current store rules, apply `scripts/store_ready.py` to relevant APK destinations with actual evidence, obtain publication authorization. Never generate AAB merely because a store requires it. Preserve immutable releases and separate skill/app version histories per [versioning](policies/versioning.md).
 7. For new apps prepare relevant documentation, accurate credits and legal notices; apply [app documentation](policies/app-documentation.md) for distribution. Do not block simple repair or local build on unrelated documentation.

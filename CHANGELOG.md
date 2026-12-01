@@ -7,6 +7,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Require independent explicit conversation-scoped compilation environment selection (LOCAL, GITHUB ACTIONS or named OTHER CI/CLOUD); no automatic fallback, preserve profile and artifact rules.
+
 - Require explicit profile selection at the beginning of each new conversation; retain the selected profile until the user explicitly changes it. No default profile or automatic escalation.
 - Adaptive release-first builds: local or authorized CI; one signed APK by default, alternate formats explicitly opt-in.
 - Preserve enterprise isolated CMS workflow and controller as optional policy.

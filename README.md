@@ -95,6 +95,10 @@ Each new conversation starts without an active profile. Before beginning the req
 
 There is no default profile. Your choice stays active for the entire conversation and applies to follow-up tasks. Say `Cambia a PRODUCTION` (or any other profile) to switch immediately. A new conversation asks again. The default deliverable remains one signed release APK in every profile; choosing a profile never enables debug or AAB implicitly. See the [conversation profile contract](policies/profile-selection.md).
 
+### Choose the compilation environment
+
+The same initial selector asks which environment to use: **LOCAL**, **GITHUB ACTIONS**, or **OTHER CI/CLOUD** (name the provider or runner). No environment is preselected. Both choices must be explicit and compatible before task work. For example: `Perfil: STANDARD; entorno: LOCAL`. Change either independently during the conversation; no automatic local-to-CI fallback. ENTERPRISE requires explicitly selected GitHub Actions with protected signing. Other remote environments require compatible tooling and authorization; no dedicated generator is promised. See the [build environment policy](policies/build-environment-selection.md).
+
 ### 1. Clone the complete skill
 
 ```bash
@@ -209,7 +213,7 @@ The opt-in report identifies literal versions and workflow review markers, not e
 
 ## Release pipeline
 
-For explicitly selected FAST, STANDARD or PRODUCTION, the adaptive path is `python3 build_android.py` locally or manual `android-build.yml` in authorized CI. The following protected CMS/controller pipeline is optional ENTERPRISE, not a prerequisite for ordinary builds.
+For explicitly selected FAST, STANDARD or PRODUCTION and a compatible selected environment, the adaptive path is `python3 build_android.py` on LOCAL or manual `android-build.yml` on GITHUB ACTIONS; named OTHER CI/CLOUD requires compatible authorized tooling. The following protected CMS/controller pipeline is optional ENTERPRISE, not a prerequisite for ordinary builds.
 
 ```mermaid
 flowchart TD

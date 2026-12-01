@@ -29,3 +29,21 @@ class ContractTests(unittest.TestCase):
         self.assertNotIn('FAST (default)',skill)
         self.assertNotIn('FAST (default)',release)
         self.assertIn('app-release.apk',release)
+
+    def test_build_environment_selection_contract(self):
+        skill=(ROOT/'SKILL.md').read_text()
+        policy=(ROOT/'policies/build-environment-selection.md').read_text()
+        release=(ROOT/'policies/release-contract.md').read_text()
+        profile=(ROOT/'policies/profile-selection.md').read_text()
+        for name in ('LOCAL','GITHUB ACTIONS','CI/CLOUD'):
+            self.assertIn(name,skill)
+            self.assertIn(name,policy)
+        self.assertIn('No build environment is selected by default',policy)
+        self.assertIn('before both selections are compatible',skill)
+        self.assertIn('Never automatically change environment',skill)
+        self.assertIn('Retain the last explicitly chosen environment',policy)
+        self.assertIn('Reset both choices in each new conversation',policy)
+        self.assertIn('ENTERPRISE does not implicitly select GitHub Actions',policy)
+        self.assertIn('no automatic fallback between local and CI',release)
+        self.assertIn('Both choices are mandatory before task work',profile)
+        self.assertIn('Debug, AAB and other formats require separate explicit per-task requests',policy)
