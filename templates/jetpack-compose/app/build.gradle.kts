@@ -1,13 +1,13 @@
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose") }
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose") }
 android {
     buildFeatures { compose = true }
     namespace = "__APP_ID__"
-    compileSdk = 36
-    buildToolsVersion = "35.0.0"
+    compileSdk = 37
+    buildToolsVersion = "36.0.0"
     defaultConfig {
         applicationId = "__APP_ID__"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
     }
@@ -23,12 +23,15 @@ android {
     lint { abortOnError = true; checkReleaseBuilds = true }
 }
 androidComponents {
-    beforeVariants(selector().all()) { variant -> if (variant.buildType != "release") variant.enable = false }
+    val selected = providers.gradleProperty("apeArtifact").orElse("release").get()
+    require(selected in setOf("release", "debug", "aab")) { "Unsupported apeArtifact" }
+    beforeVariants(selector().all()) { variant ->
+        if (variant.buildType != (if (selected == "debug") "debug" else "release")) variant.enable = false
+    }
 }
-kotlin { jvmToolchain(17) }
 dependencies {
-    implementation(platform("androidx.compose:compose-bom:2025.10.01"))
-    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
+    implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.compose.material3:material3")
     testImplementation("junit:junit:4.13.2")
 }

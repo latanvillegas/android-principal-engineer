@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Check a reviewed Gradle 8.13 wrapper JAR and its distribution properties without execution."""
+"""Check a reviewed Gradle wrapper JAR and its distribution properties without execution."""
 import argparse, hashlib, re
 from pathlib import Path
 JAR='81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f'
 DIST='20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78'
+# Keep existing legacy wrapper support, and verify the new starter against official hashes.
+PINS = {
+    '8.13': (JAR, DIST),
+    '9.7.0': ('7a9ce74cff467ca1bf60a4fcd9f05185acceda4d0f382434d393e17864262c5d', '84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae'),
+}
 def verify(root):
     folder=Path(root)/'gradle/wrapper'; jar=folder/'gradle-wrapper.jar'; prop=folder/'gradle-wrapper.properties'
     if jar.is_symlink() or prop.is_symlink() or not jar.is_file() or not prop.is_file(): raise ValueError('Missing or unsafe wrapper files')
-    if hashlib.sha256(jar.read_bytes()).hexdigest()!=JAR: raise ValueError('Wrapper JAR digest mismatch for Gradle 8.13')
     s=prop.read_text(); pairs={}
     for line in s.splitlines():
         if not line.strip() or line.lstrip().startswith(('#','!')): continue
@@ -23,8 +27,13 @@ def verify(root):
         if pairs.get(k,'wrapper/dists')!='wrapper/dists': raise ValueError('Unexpected wrapper path')
     if pairs.get('validateDistributionUrl','true')!='true': raise ValueError('Distribution URL validation must remain enabled')
     if not re.fullmatch(r'[0-9]{1,6}',pairs.get('networkTimeout','10000')): raise ValueError('Invalid network timeout')
-    if pairs.get('distributionUrl')!=r'https\://services.gradle.org/distributions/gradle-8.13-bin.zip' or pairs.get('distributionSha256Sum')!=DIST: raise ValueError('Distribution identity mismatch')
-    return 'Wrapper JAR and distribution identity match Gradle 8.13; separately review launch scripts and other properties.'
+    for version, (jar_digest, dist_digest) in PINS.items():
+        expected_url = r'https\://services.gradle.org/distributions/gradle-' + version + '-bin.zip'
+        if pairs.get('distributionUrl') == expected_url and pairs.get('distributionSha256Sum') == dist_digest:
+            if hashlib.sha256(jar.read_bytes()).hexdigest() != jar_digest:
+                raise ValueError('Wrapper JAR digest mismatch')
+            return 'Wrapper JAR and distribution identity match Gradle ' + version + '; separately review launch scripts and other properties.'
+    raise ValueError('Distribution identity mismatch; review official stable checksums before use')
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__); p.add_argument('root',type=Path); a=p.parse_args()
     try: print(verify(a.root))

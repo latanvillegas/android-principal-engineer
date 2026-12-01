@@ -40,7 +40,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
         with:
-          gradle-version: '8.13'
+          gradle-version: '9.7.0'
           cache-disabled: false
           cache-read-only: false
           dependency-graph: disabled
@@ -49,11 +49,11 @@ jobs:
         run: |
           set -euo pipefail
           sdk="${ANDROID_HOME:?Missing Android SDK}"
-          if [[ ! -f "$sdk/platforms/android-36/android.jar" ]]; then
-            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
+          if [[ ! -f "$sdk/platforms/android-37/android.jar" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37'
           fi
-          if [[ ! -x "$sdk/build-tools/35.0.0/apksigner" || ! -x "$sdk/build-tools/35.0.0/zipalign" ]]; then
-            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          if [[ ! -x "$sdk/build-tools/36.0.0/apksigner" || ! -x "$sdk/build-tools/36.0.0/zipalign" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
           fi
       - name: Test, lint and assemble release
         shell: bash
@@ -118,8 +118,8 @@ jobs:
         run: |
           set -euo pipefail
           sdk="${ANDROID_HOME:?Missing SDK}"
-          if [[ ! -x "$sdk/build-tools/35.0.0/apksigner" || ! -x "$sdk/build-tools/35.0.0/zipalign" ]]; then
-            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          if [[ ! -x "$sdk/build-tools/36.0.0/apksigner" || ! -x "$sdk/build-tools/36.0.0/zipalign" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
           fi
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -144,7 +144,7 @@ jobs:
           EXPECTED_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
         run: |
           set -euo pipefail
-          python3 .github/release-tools/release_apk.py --input-dir "$RUNNER_TEMP/unsigned" --output-dir "$RUNNER_TEMP/verified-apk" --sdk "$ANDROID_HOME" --application-id '__APP_ID__'
+          python3 .github/release-tools/release_apk.py --input-dir "$RUNNER_TEMP/unsigned" --output-dir "$RUNNER_TEMP/verified-apk" --sdk "$ANDROID_HOME" --application-id '__APP_ID__' --build-tools 36.0.0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: app-release-apk

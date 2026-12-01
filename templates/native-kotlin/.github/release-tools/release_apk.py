@@ -102,17 +102,31 @@ def run(*args, capture=False, env=None):
     return result.stdout
 
 
+def executable(path):
+    if path.is_file() or os.name != 'nt':
+        return path
+    for suffix in ('.exe', '.bat'):
+        candidate = path.with_suffix(suffix)
+        if candidate.is_file():
+            return candidate
+    return path
+
+
 def release(a):
-    require_ci(os.environ)
+    if not getattr(a, 'local', False):
+        require_ci(os.environ)
     expected = fingerprint(os.environ.get('EXPECTED_CERT_SHA256',''))
     required = ('ANDROID_KEYSTORE_BASE64','ANDROID_KEYSTORE_PASSWORD','ANDROID_KEY_ALIAS','ANDROID_KEY_PASSWORD')
     if any(not os.environ.get(k) for k in required):
         raise ValueError('Missing release signing secrets')
     source = choose_apk(a.input_dir)
     inspect_zip(source)
-    tools = a.sdk / 'build-tools/35.0.0'
-    align, signer = tools/'zipalign', tools/'apksigner'
-    analyzer = a.sdk/'cmdline-tools/latest/bin/apkanalyzer'
+    build_tools = getattr(a, 'build_tools', '36.0.0')
+    if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', build_tools):
+        raise ValueError('Explicit stable Build Tools version required')
+    tools = a.sdk / 'build-tools' / build_tools
+    align, signer = executable(tools/'zipalign'), executable(tools/'apksigner')
+    analyzer = executable(a.sdk/'cmdline-tools/latest/bin/apkanalyzer')
     if a.output_dir.exists() or a.output_dir.is_symlink():
         raise ValueError('Output directory must not exist')
     clean_env = {k:v for k,v in os.environ.items() if k not in required}
@@ -148,6 +162,8 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--input-dir', type=Path, required=True); p.add_argument('--output-dir', type=Path, required=True)
     p.add_argument('--sdk', type=Path, required=True); p.add_argument('--application-id', required=True)
+    p.add_argument('--local', action='store_true', help='Explicit trusted local signing')
+    p.add_argument('--build-tools', default='36.0.0')
     try: release(p.parse_args())
     except (ValueError,OSError,subprocess.SubprocessError,ET.ParseError,zipfile.BadZipFile) as e:
         # Do not echo subprocess arguments, credential values or untrusted output.
