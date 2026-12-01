@@ -48,3 +48,5 @@ Sources (reviewed 2026-11-29):
 - https://support.google.com/googleplay/android-developer/answer/9844279
 - https://developer.android.com/developer-verification/guides/faq
 - https://developer.android.com/guide/practices/page-sizes
+
+For requested listing optimization, market research and factual content review, see [product lifecycle](product-lifecycle.md). No mandatory analytics or additional Android builds for listing changes. Verify current channel billing policy with [payments](payments.md).

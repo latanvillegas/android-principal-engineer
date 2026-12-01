@@ -1,0 +1,22 @@
+[
+  {
+    "synthetic": true,
+    "id": "EventA",
+    "subscription": "Sub",
+    "owner": "Fixture",
+    "provider": "stripe",
+    "revision": 1,
+    "state": "active",
+    "auto_renew": true
+  },
+  {
+    "synthetic": true,
+    "id": "EventB",
+    "subscription": "Sub",
+    "owner": "Fixture",
+    "provider": "stripe",
+    "revision": 2,
+    "state": "active",
+    "auto_renew": false
+  }
+]

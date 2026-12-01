@@ -1,0 +1,19 @@
+{
+  "channel": "google-play",
+  "goods": "digital",
+  "provider": "google-play",
+  "checks": {
+    "server_verification": false,
+    "idempotency": false,
+    "ownership_check": false,
+    "no_client_secrets": false,
+    "refund_and_revocation": false,
+    "restore_and_reconcile": false,
+    "isolated_test_environment": false,
+    "server_authoritative_entitlements": false,
+    "verify_purchase_token": false,
+    "acknowledge_when_required": false,
+    "handle_rtdn": false,
+    "reconcile_play_api": false
+  }
+}

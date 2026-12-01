@@ -89,5 +89,54 @@
     "adaptation": "verified raster batch exports and retained output routing",
     "kind": "user-supplied-archive",
     "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Agent Reach",
+    "source": "https://github.com/Panniantong/Agent-Reach/tree/main/agent_reach/skill",
+    "adaptation": "read-only research routing evidence and restricted access stops",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "AI SEO",
+    "source": "https://github.com/coreyhaines31/marketingskills/tree/main/skills/ai-seo",
+    "adaptation": "public content discovery SEO ASO AEO claim evidence",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Copy Editing",
+    "source": "https://github.com/coreyhaines31/marketingskills/tree/main/skills/copy-editing",
+    "adaptation": "editorial review and Android resource localization",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Stripe Best Practices",
+    "source": "https://github.com/stripe/ai/tree/main/skills/stripe-best-practices",
+    "adaptation": "provider policy payment security and synthetic reconciliation",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "I Have ADHD",
+    "source": "https://github.com/ayghri/i-have-adhd/tree/main/skills/i-have-adhd",
+    "adaptation": "optional action-oriented communication without health assumptions",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Churn Prevention",
+    "source": "https://github.com/coreyhaines31/marketingskills/tree/main/skills/churn-prevention",
+    "adaptation": "aggregate retention metrics and transparent cancellation",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Keyword Research",
+    "source": "keyword-research.zip",
+    "adaptation": "region-scoped keyword metrics provenance and safe exports",
+    "kind": "user-supplied-archive",
+    "reviewed": "2026-12-01"
   }
 ]

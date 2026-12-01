@@ -15,7 +15,7 @@ jobs:
       - name: Prepare isolated Python test environment
         run: |
           python3 -m venv "$RUNNER_TEMP/skill-venv"
-          "$RUNNER_TEMP/skill-venv/bin/python" -m pip install --only-binary=:all: Pillow==13.0.0 PyYAML==6.0.4
+          "$RUNNER_TEMP/skill-venv/bin/python" -m pip install --only-binary=:all: Pillow==13.0.0 PyYAML==6.0.4 openpyxl==3.1.5
       - name: Run skill tests (no Android compilation)
         run: |
           "$RUNNER_TEMP/skill-venv/bin/python" -m unittest discover -s tests -v

@@ -35,3 +35,5 @@ Before release, review actual app metadata, README, release notes, versionName/v
 Trusted local tooling and authorized CI may compile Android. Keep the release-first contract, signed APK verification, versioning and distribution policies authoritative. Enterprise controller requirements are conditional. A README-only, attribution-documentation-only or listing-only correction does not itself require a new Android binary, versionCode or CI run. An actual app binary change follows the independent app's semantic versioning and monotonically increasing versionCode policy. Never replace or relabel an existing published APK or move its tag.
 
 This is a documentation and delivery policy, not an automatic app UI generator or license scanner. A generated starter is not a finished product. Implement and verify any required app UI within the actual product scope before delivery.
+
+For relevant documentation and localization edits, use ../references/product-lifecycle.md. Preserve factual claims, formatting and requested scope; no unrelated publication or build gate.

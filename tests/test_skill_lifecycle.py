@@ -14,7 +14,7 @@ class SkillLifecycleTests(unittest.TestCase):
         self.assertEqual(skill.validate(ROOT)['name'],'android-principal-engineer')
         r=skill.catalog_search(ROOT/'references/skill-catalog.json','diagram')
         self.assertGreaterEqual(len(r['matches']),3)
-        self.assertEqual(len(json.loads((ROOT/'references/skill-catalog.json').read_text())),13)
+        self.assertEqual(len(json.loads((ROOT/'references/skill-catalog.json').read_text())),20)
 
     def test_invalid_metadata(self):
         with self.assertRaises(ValueError):

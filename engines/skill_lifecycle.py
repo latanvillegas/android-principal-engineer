@@ -24,6 +24,7 @@ ONLINE_REPOS = {
     'google-labs-code/stitch-skills','wshobson/agents','emilkowalski/skills',
     'dominikmartn/nothing-design-skill','github/awesome-copilot',
     'K-Dense-AI/scientific-agent-skills','heygen-com/hyperframes',
+    'Panniantong/Agent-Reach','coreyhaines31/marketingskills','stripe/ai','ayghri/i-have-adhd',
 }
 
 

@@ -485,3 +485,7 @@ The repository is publicly visible, but no project license has been assigned yet
 [Back to top](#android-principal-engineer) · [Source references](SOURCES.md) · [Version history](CHANGELOG.md) · [Contributors](#project-team--contributors) · [Support](#community--support)
 
 </div>
+
+## Product lifecycle toolkit (optional)
+
+[Product research, copy, SEO/ASO/AEO and keyword analysis](references/product-lifecycle.md), [payment architecture](references/payments.md) and [subscriptions](references/subscriptions.md) are available across all four profiles. Offline review and synthetic simulation do not make live API calls. Keyword reports export JSON/CSV by default and XLSX only with explicit --xlsx and installed openpyxl. No Android dependency, tracking, account connection or extra build gate is introduced.

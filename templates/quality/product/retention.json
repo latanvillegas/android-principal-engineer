@@ -1,0 +1,13 @@
+{
+  "aggregate_only": true,
+  "start": "2026-11-01",
+  "end": "2026-12-01",
+  "source": "https://example.org/fixture",
+  "starting_customers": 100,
+  "voluntary_lost": 3,
+  "involuntary_lost": 2,
+  "failed_payment_customers": 10,
+  "recovered_customers": 4,
+  "offers_shown": 10,
+  "offers_accepted": 2
+}
