@@ -77,3 +77,8 @@ The following user-supplied sources were identified in the preceding design revi
 - TDD: https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd
 
 - https://github.com/elementalsouls/Claude-BugHunter — v6 defensive triage, evidence hygiene and regression methodology; no upstream source imported.
+
+## Unreleased v7 UI/UX and brand references
+Reviewed the user-supplied skill instructions and UI mockup script. Independently authored Android-specific adaptations; no upstream code, Acme brand, iOS layout presets or MuAPI/Flux dependency imported.
+- https://github.com/SamurAIGPT/Generative-Media-Skills/tree/main/library/visual/ui-design — component hierarchy, visual tokens and optional mockups.
+- https://github.com/anthropics/claude-cookbooks/tree/main/skills/custom_skills/applying-brand-guidelines — approved brand roles, consistent typography and explicit compliance review.

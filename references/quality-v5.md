@@ -72,3 +72,6 @@ python3 scripts/quality_engine.py architecture templates/quality/architecture.js
 Replace example records with actual reviewed data before use. The local dashboard filters escaped records and marks missing measurements unknown; digests are declared, not authenticated by HTML. The Mermaid generator accepts bounded plain labels and explicit edges and produces portable Markdown. Keep diagrams and records proportionate to the change. Generate store descriptions and documentation from actual app behavior. No separate CI jobs or builds for reports.
 
 If an app genuinely needs AI, evaluate model license, privacy, device/network budget, inference latency, memory, offline behavior, and fallback. A Gradio proof of concept is not an Android app or a production dependency by default; no external uploads or model downloads without permission. For JS-based projects, verify pinned package manager/lockfile/runtime compatibility and dependency integrity; do not upgrade pnpm or install dependencies merely for static analysis. Flutter/React Native/Capacitor remain guidance-only for new scaffolds. See `references/cross-platform-v4.md`.
+
+## Profile-aware brand design (unreleased v7)
+See [UI/UX and brand design](brand-ui-design.md) for the optional design-system and brand-audit commands, explicit operating profile, token schema, output and limitations.

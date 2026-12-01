@@ -42,6 +42,8 @@ Do not inspect project files, plan, analyze, generate code, modify files, run to
 ## Profiles
 FAST: direct focused work and relevant verification. STANDARD: broader engineering tests and review. PRODUCTION: release quality, signer, version, hash and provenance checks. ENTERPRISE: equivalent protected build and signing isolation, verified provenance and bounded execution in LOCAL, GITHUB ACTIONS or named OTHER CI/CLOUD. The active profile is explicitly selected by the user and persists in the current conversation; no profile is default. All profiles default to release APK; other formats are separate per-task explicit requests, not persistent permission. Never bypass a target project's mandatory controls.
 
+For relevant UI/UX work, apply [profile-aware Android design and brand guidance](references/brand-ui-design.md). FAST uses essential design checks; STANDARD adds reusable tokens/components; PRODUCTION adds brand compliance and visual/device evidence; ENTERPRISE adds applicable versioned approvals and traceability. Do not add a selector, compulsory mockup, external image service or unrelated compilation gate.
+
 ## Workflow
 1. After the mandatory conversation entry gate is satisfied, inspect requirements, existing files, Git state, architecture and toolchain. Preserve user changes. For existing projects run `python3 scripts/engine.py detect ROOT --details` when available. Choose appropriate stack and versions; preserve existing migrations and localization.
 2. Generate a starter only for new projects using `python3 scripts/create_project.py --help` (native or Compose). Implement actual requested functionality, replace samples and use relevant tests. No fabricated APIs or placeholder features.
@@ -58,7 +60,7 @@ Read only relevant files. Legacy GitHub-specific CI-only and controller rules de
 | Existing maintenance | [existing applications](references/existing-apps.md), [compatibility](references/compatibility-patch.md) |
 | APK without source | [APK review](references/apk-review.md); authorized deeper analysis only |
 | Requirements and repair | [engineering loop](references/engineering-loop.md), [quality](references/quality.md) |
-| Architecture and UI | [architecture](references/architecture.md), [UI/data](references/ui-data.md), [advanced engineering](references/advanced-engineering.md) |
+| Architecture and UI | [architecture](references/architecture.md), [UI/data](references/ui-data.md), [UI/UX and brand by profile](references/brand-ui-design.md), [advanced engineering](references/advanced-engineering.md) |
 | Local and normal CI | [adaptive build](references/adaptive-build.md), [stable toolchain](references/stable-toolchain.md) |
 | Enterprise (all environments) | [portable enterprise release](references/enterprise-portable.md), [GitHub Actions](references/github-actions.md), [operational control](references/operational-v4.md), [CI economy](references/ci-economy.md), [automation](references/automation-v3.md) |
 | Security | [security audit](references/security-audit.md), [security](references/security.md), [security v6](references/security-v6.md), [supply chain](references/supply-chain.md) |

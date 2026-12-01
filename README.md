@@ -298,6 +298,8 @@ Run commands from the skill directory. Start with the relevant CLI's `--help`.
 ```bash
 python3 scripts/quality_engine.py --help
 python3 scripts/quality_engine.py palette '#356AC3' ./design-output
+python3 scripts/quality_engine.py design-system templates/quality/brand.json ./brand-output --profile STANDARD
+python3 scripts/quality_engine.py brand-audit templates/quality/brand.json ./brand-output/brand-tokens.json --profile STANDARD
 python3 scripts/quality_engine.py icon '#356AC3' ./icon-output
 python3 scripts/quality_engine.py playground '#356AC3' ./preview.html
 python3 scripts/quality_engine.py contrast templates/quality/contrast.json
@@ -307,7 +309,7 @@ python3 scripts/quality_engine.py forecast templates/quality/durations.json
 python3 scripts/quality_engine.py dashboard templates/quality/builds.json ./dashboard.html
 ```
 
-Outputs must not already exist. Example inputs are fixtures, not production measurements. HTML previews are concepts, not screenshots of a compiled Android app. The palette is HSL-based, not a complete Material 3 theme. See [command contracts and limitations](references/quality-v5.md).
+[Profile-aware UI/UX and brand design](references/brand-ui-design.md) scales from FAST essential checks to STANDARD design systems, PRODUCTION visual validation and ENTERPRISE traceable brand review. Offline token export and declared-value audit are optional; no new build dependency. Outputs must not already exist. Example inputs are fixtures, not production measurements. HTML previews are concepts, not screenshots of a compiled Android app. The palette is HSL-based, not a complete Material 3 theme. See [command contracts and limitations](references/quality-v5.md).
 
 </details>
 

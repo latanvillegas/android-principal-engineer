@@ -3,13 +3,15 @@
 import argparse, json, sqlite3, subprocess, sys, zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from engines import design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
+from engines import brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
 from engines.common import read_json,json_text,require
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); s=p.add_subparsers(dest='cmd',required=True)
     for name in ('palette','icon','playground'):
         a=s.add_parser(name); a.add_argument('seed'); a.add_argument('output',type=Path)
+    a=s.add_parser('design-system'); a.add_argument('input',type=Path); a.add_argument('output',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    a=s.add_parser('brand-audit'); a.add_argument('approved',type=Path); a.add_argument('observed',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
     for name in ('contrast','motion','schedule','forecast','guard','frames'):
         a=s.add_parser(name); a.add_argument('input',type=Path)
         if name=='schedule': a.add_argument('--max-parallel',type=int,default=3)
@@ -31,6 +33,8 @@ def main():
         if c=='palette': out=design.export(a.seed,a.output)
         elif c=='icon': out=design.icon(a.seed,a.output)
         elif c=='playground': out=design.playground(a.seed,a.output)
+        elif c=='design-system': out=brand.export(read_json(a.input),a.output,a.profile)
+        elif c=='brand-audit': out=brand.audit(read_json(a.approved),read_json(a.observed),a.profile)
         elif c=='contrast': out=design.audit_pairs(read_json(a.input))
         elif c=='motion': out=motion.audit(read_json(a.input))
         elif c=='schedule': out=planning.schedule(read_json(a.input),a.max_parallel)

@@ -33,7 +33,7 @@ If the user already explicitly selects one profile in their initial request, hon
 | PRODUCTION | Production-level verification, release signer, manifest, version, alignment, hash, provenance and risk-based security/performance checks. Trusted local or authorized CI, with required target controls. |
 | ENTERPRISE | Protected local or authorized remote build with isolated signing/CMS, reviewed source identity, evidence, budgets and authorization gates. GitHub Actions uses its protected controller; other environments use equivalent controls. |
 
-All profiles retain exactly one signed verified release APK as the default deliverable. Debug, AAB and other formats require a separate explicit per-task request; choosing a profile is not such a request. The protected enterprise APK workflow remains release-only; any alternate request needs a separate authorized compatible path, never an implicit downgrade.
+For relevant UI tasks, follow [profile-aware UI/UX and brand design](../references/brand-ui-design.md); the active profile controls review depth without changing the environment or artifact selection. All profiles retain exactly one signed verified release APK as the default deliverable. Debug, AAB and other formats require a separate explicit per-task request; choosing a profile is not such a request. The protected enterprise APK workflow remains release-only; any alternate request needs a separate authorized compatible path, never an implicit downgrade.
 
 ## Examples
 - New conversation, "Crea una app Android": ask the selector and wait.

@@ -1,0 +1,25 @@
+{
+  "brand": "Example project (fixture)",
+  "revision": "1.0",
+  "seed": "#356AC3",
+  "themes": {
+    "light": {
+      "primary": "#174EA6",
+      "on_primary": "#FFFFFF"
+    },
+    "dark": {
+      "primary": "#A8C7FA",
+      "on_primary": "#000000"
+    }
+  },
+  "typography_sp": {
+    "title": 26,
+    "body": 16
+  },
+  "spacing_dp": {
+    "md": 16
+  },
+  "shape_dp": {
+    "medium": 12
+  }
+}
