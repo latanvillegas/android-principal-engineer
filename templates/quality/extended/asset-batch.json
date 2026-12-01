@@ -1,0 +1,10 @@
+[
+  {
+    "source": "icon.png",
+    "name": "icon-mdpi",
+    "format": "png",
+    "width": 48,
+    "height": 48,
+    "fit": "contain"
+  }
+]

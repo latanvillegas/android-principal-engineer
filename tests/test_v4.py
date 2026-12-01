@@ -33,22 +33,22 @@ class ControllerTests(unittest.TestCase):
     def test_stale_transition(self):
         C.new_task(self.db,'one','CREATE','o/r',SHA); C.advance(self.db,'one','NEW','PLANNED',CERT)
         with self.assertRaises(ValueError): C.advance(self.db,'one','NEW','BLOCKED',CERT)
-    def test_budget(self): self.assertEqual(C.remote_plan('o/r',SHA,54,api_for())['decision'],'STOP_BUDGET')
-    def test_candidate(self): self.assertEqual(C.remote_plan('o/r',SHA,55,api_for())['decision'],'DISPATCH_CANDIDATE')
-    def test_active_other_commit(self): self.assertEqual(C.remote_plan('o/r',SHA,55,api_for([dict(run('queued'),head_sha='c'*40)]))['decision'],'WAIT')
-    def test_success_blocks(self): self.assertEqual(C.remote_plan('o/r',SHA,55,api_for([run(conclusion='success')]))['decision'],'VERIFY_EXISTING')
+    def test_budget(self): self.assertEqual(C.remote_plan('o/r',SHA,57,api_for())['decision'],'STOP_BUDGET')
+    def test_candidate(self): self.assertEqual(C.remote_plan('o/r',SHA,58,api_for())['decision'],'DISPATCH_CANDIDATE')
+    def test_active_other_commit(self): self.assertEqual(C.remote_plan('o/r',SHA,58,api_for([dict(run('queued'),head_sha='c'*40)]))['decision'],'WAIT')
+    def test_success_blocks(self): self.assertEqual(C.remote_plan('o/r',SHA,58,api_for([run(conclusion='success')]))['decision'],'VERIFY_EXISTING')
     def test_minutes_rounding(self):
         jobs=[{'status':'completed','conclusion':'success','started_at':'2026-01-01T00:00:00Z','completed_at':'2026-01-01T00:01:01Z'}]
-        self.assertEqual(C.job_minutes(jobs),2); self.assertEqual(C.remote_plan('o/r',SHA,56,api_for([run()],jobs))['decision'],'STOP_BUDGET')
+        self.assertEqual(C.job_minutes(jobs),2); self.assertEqual(C.remote_plan('o/r',SHA,59,api_for([run()],jobs))['decision'],'STOP_BUDGET')
     def test_requires_authorization(self):
-        with self.assertRaises(ValueError): C.dispatch(self.db,'o/r',SHA,55,False,api_for(),lambda: self.fail())
+        with self.assertRaises(ValueError): C.dispatch(self.db,'o/r',SHA,58,False,api_for(),lambda: self.fail())
     def test_duplicate_dispatch(self):
-        sent=[]; C.dispatch(self.db,'o/r',SHA,55,True,api_for(),lambda: sent.append(1))
-        with self.assertRaises(sqlite3.IntegrityError): C.dispatch(self.db,'o/r',SHA,55,True,api_for(),lambda: sent.append(2))
+        sent=[]; C.dispatch(self.db,'o/r',SHA,58,True,api_for(),lambda: sent.append(1))
+        with self.assertRaises(sqlite3.IntegrityError): C.dispatch(self.db,'o/r',SHA,58,True,api_for(),lambda: sent.append(2))
         self.assertEqual(sent,[1])
     def test_unknown_dispatch_retained(self):
         def fail(): raise OSError('unknown')
-        with self.assertRaises(OSError): C.dispatch(self.db,'o/r',SHA,55,True,api_for(),fail)
+        with self.assertRaises(OSError): C.dispatch(self.db,'o/r',SHA,58,True,api_for(),fail)
         self.assertEqual(self.db.execute('SELECT status FROM dispatches').fetchone()[0],'PENDING_OR_UNKNOWN')
     def test_quality_joins_checks(self):
         with patch.object(C.engine,'verify_existing',return_value={'sha256':CERT,'size_bytes':8}),patch.object(C.engine,'verify_remote',return_value={'size_bytes':9}):
@@ -68,7 +68,7 @@ class ControllerTests(unittest.TestCase):
     def test_workflow_isolation(self):
         import yaml
         w=yaml.load((ROOT/'templates/native-kotlin/.github/workflows/android-release.yml').read_text(),Loader=yaml.BaseLoader)
-        self.assertEqual(set(w['jobs']),{'build','sign'}); self.assertNotIn('environment',w['jobs']['build']); self.assertEqual(w['jobs']['sign']['needs'],'build')
+        self.assertEqual(set(w['jobs']),{'build','sign','cleanup'}); self.assertNotIn('environment',w['jobs']['build']); self.assertEqual(w['jobs']['sign']['needs'],'build')
         self.assertNotIn('secrets.',str(w['jobs']['build'])); self.assertNotIn('assembleRelease',str(w['jobs']['sign']))
         self.assertIn('release-transfer.cms',str(w['jobs']['build'])); self.assertIn('releaseDependencyInventory',str(w['jobs']['build']))
 @unittest.skipUnless(shutil.which('openssl'),'OpenSSL required')
@@ -82,4 +82,20 @@ class TransferTests(unittest.TestCase):
             b=bytearray(cipher.read_bytes()); b[-1]^=1; cipher.write_bytes(b)
             with self.assertRaises((subprocess.CalledProcessError,ValueError)): T.decrypt(cipher,cert,key,p/'tampered',sha)
             self.assertFalse((p/'tampered').exists())
+    def test_portable_cli_roundtrip(self):
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d); key=p/'key'; cert=p/'cert'; src=p/'input'; src.write_bytes(b'portable transfer fixture')
+            subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-keyout',str(key),'-out',str(cert),'-subj','/CN=Portable','-days','1'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            env={k:v for k,v in os.environ.items() if k not in ('CI','GITHUB_ACTIONS','TRANSPORT_PRIVATE_KEY')}
+            cmd=[sys.executable,str(Path(T.__file__))]
+            cipher=p/'cipher'; out=p/'output'
+            enc=cmd+['encrypt',str(src),str(cert),str(cipher)]
+            self.assertNotEqual(subprocess.run(enc,env=env,capture_output=True).returncode,0)
+            sha=subprocess.check_output(enc+['--portable'],env=env,text=True).strip()
+            self.assertNotIn(src.read_bytes(),cipher.read_bytes())
+            dec=cmd+['decrypt',str(cipher),str(cert),str(out),'--sha256',sha,'--portable']
+            self.assertNotEqual(subprocess.run(dec,env=env,capture_output=True).returncode,0)
+            subprocess.run(dec,env=dict(env,TRANSPORT_PRIVATE_KEY=key.read_text()),check=True,capture_output=True)
+            self.assertEqual(out.read_bytes(),src.read_bytes())
 if __name__=='__main__': unittest.main()

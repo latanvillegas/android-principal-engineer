@@ -83,9 +83,9 @@ def remote_plan(repo,sha,budget,api=None):
                 completed_builds.add(r['id'])
     # A successful build may already have a usable encrypted handoff. Block a full retry
     # even if the transfer has expired: recovery or a new build needs separate review.
-    decision='WAIT' if active else 'VERIFY_EXISTING' if good or completed_builds else 'STOP_BUDGET' if attempts>=3 or spent+55>budget else 'DISPATCH_CANDIDATE'
-    recovery_note=' Review successful build jobs in runs '+','.join(map(str,sorted(completed_builds)))+' before any new dispatch; verify a retained CMS transfer and consider authorized sign-only recovery. This is not a signed APK or approval.' if completed_builds and not good else ''
-    return {'decision':decision,'repository':repo.lower(),'commit':sha,'branch':branch,'active_runs':active,'successful_runs':good,'observed_runner_minutes':spent,'attempts':attempts,'reserved_max_minutes':55,'budget_minutes':budget,'note':'Estimate from completed job durations, not a billing statement. Exact commit only. Manual or cross-host dispatch can race.'+recovery_note}
+    decision='WAIT' if active else 'VERIFY_EXISTING' if good or completed_builds else 'STOP_BUDGET' if attempts>=3 or spent+58>budget else 'DISPATCH_CANDIDATE'
+    recovery_note=' Review successful build jobs in runs '+','.join(map(str,sorted(completed_builds)))+' before any new dispatch; verify a retained CMS transfer and consider authorized sign-only recovery, or cleanup-only recovery when signing/upload succeeded. This is not a signed APK or approval.' if completed_builds and not good else ''
+    return {'decision':decision,'repository':repo.lower(),'commit':sha,'branch':branch,'active_runs':active,'successful_runs':good,'observed_runner_minutes':spent,'attempts':attempts,'reserved_max_minutes':58,'budget_minutes':budget,'note':'Estimate from completed job durations, not a billing statement. Exact commit only. Manual or cross-host dispatch can race.'+recovery_note}
 
 def preflight(root,sha):
     root=Path(root).resolve(); require(root.is_dir(),'Missing checkout')

@@ -34,4 +34,4 @@ class DistributionTests(unittest.TestCase):
     def test_workflow_economy(self):
         w=(ROOT/'templates/native-kotlin/.github/workflows/android-release.yml').read_text()
         self.assertIn('cache-disabled: false',w); self.assertIn('--build-cache',w); self.assertIn('compression-level: 0',w)
-        self.assertIn('retention-days: 7',w); self.assertIn('if [[ ! -f',w)
+        self.assertIn('retention-days: 0',w); self.assertIn('retention-days: 1',w); self.assertNotIn('retention-days: 7',w); self.assertIn('if [[ ! -f',w)

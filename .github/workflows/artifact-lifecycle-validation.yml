@@ -1,0 +1,54 @@
+name: Real artifact lifecycle validation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/artifact-lifecycle-validation.yml'
+      - 'templates/native-kotlin/.github/release-tools/finalize_artifacts.py'
+      - 'templates/native-kotlin/.github/workflows/android-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  upload-probes:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      transfer: ${{ steps.transfer.outputs.artifact-id }}
+      final: ${{ steps.final.outputs.artifact-id }}
+    steps:
+      - name: Prepare disposable non-APK files
+        run: |
+          printf 'Disposable artifact transfer probe\n' > "$RUNNER_TEMP/transfer-probe.txt"
+          printf 'Disposable final artifact probe\n' > "$RUNNER_TEMP/final-probe.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: transfer
+        with:
+          name: artifact-cleanup-probe-transfer
+          path: ${{ runner.temp }}/transfer-probe.txt
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: final
+        with:
+          name: artifact-cleanup-probe-final
+          path: ${{ runner.temp }}/final-probe.txt
+          if-no-files-found: error
+          retention-days: 0
+  cleanup-probes:
+    needs: upload-probes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify real current-run deletion and single-artifact invariant
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRANSFER_ARTIFACT_ID: ${{ needs.upload-probes.outputs.transfer }}
+          FINAL_ARTIFACT_ID: ${{ needs.upload-probes.outputs.final }}
+        run: python3 templates/native-kotlin/.github/release-tools/finalize_artifacts.py --probe

@@ -3,16 +3,36 @@
 import argparse, json, sqlite3, subprocess, sys, zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from engines import design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
+from engines import billing,retention,market_research,discovery,research,copy_review,dispatch,design_handoff,diagrams,assets,design_extract,interaction,brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
 from engines.common import read_json,json_text,require
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); s=p.add_subparsers(dest='cmd',required=True)
     for name in ('palette','icon','playground'):
         a=s.add_parser(name); a.add_argument('seed'); a.add_argument('output',type=Path)
+    a=s.add_parser('design-system'); a.add_argument('input',type=Path); a.add_argument('output',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    a=s.add_parser('brand-audit'); a.add_argument('approved',type=Path); a.add_argument('observed',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    a=s.add_parser('extract-design'); a.add_argument('root',type=Path); a.add_argument('output',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    a=s.add_parser('interaction-review'); a.add_argument('input',type=Path)
+    a=s.add_parser('diagram'); a.add_argument('input',type=Path); a.add_argument('output',type=Path); a.add_argument('--format',choices=diagrams.FORMATS,required=True)
+    a=s.add_parser('asset-batch'); a.add_argument('root',type=Path); a.add_argument('input',type=Path); a.add_argument('output',type=Path)
+    a=s.add_parser('design-preset'); a.add_argument('name',choices=design_handoff.PRESETS); a.add_argument('brand'); a.add_argument('revision'); a.add_argument('output',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    a=s.add_parser('token-hierarchy'); a.add_argument('input',type=Path); a.add_argument('components',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    a=s.add_parser('prototype'); a.add_argument('input',type=Path); a.add_argument('output',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    a=s.add_parser('dispatch-plan'); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True); a.add_argument('--max-parallel',type=int,default=3)
+    a=s.add_parser('dispatch-review'); a.add_argument('input',type=Path); a.add_argument('results',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True); a.add_argument('--max-parallel',type=int,default=3)
+    for name in ('research-route','research-evidence','copy-review'):
+        a=s.add_parser(name); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+        if name=='copy-review': a.add_argument('localized',type=Path)
+    a=s.add_parser('market-research'); a.add_argument('input',type=Path); a.add_argument('output',type=Path); a.add_argument('--xlsx',action='store_true'); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    for name in ('discovery-audit','claim-review'):
+        a=s.add_parser(name); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    for name in ('billing-review','billing-simulate','retention-metrics','cancel-review'):
+        a=s.add_parser(name); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
     for name in ('contrast','motion','schedule','forecast','guard','frames'):
         a=s.add_parser(name); a.add_argument('input',type=Path)
         if name=='schedule': a.add_argument('--max-parallel',type=int,default=3)
+        if name=='guard': a.add_argument('--artifact',choices=('release','debug','aab'),default='release'); a.add_argument('--enterprise',action='store_true'); a.add_argument('--ci',action='store_true')
     for name in ('dashboard','architecture'):
         a=s.add_parser(name); a.add_argument('input',type=Path); a.add_argument('output',type=Path)
     a=s.add_parser('sqlite-plan'); a.add_argument('database',type=Path); a.add_argument('query',type=Path)
@@ -30,11 +50,34 @@ def main():
         if c=='palette': out=design.export(a.seed,a.output)
         elif c=='icon': out=design.icon(a.seed,a.output)
         elif c=='playground': out=design.playground(a.seed,a.output)
+        elif c=='design-system': out=brand.export(read_json(a.input),a.output,a.profile)
+        elif c=='brand-audit': out=brand.audit(read_json(a.approved),read_json(a.observed),a.profile)
+        elif c=='extract-design': out=design_extract.export(a.root,a.output,a.profile)
+        elif c=='interaction-review': out=interaction.review(read_json(a.input))
+        elif c=='diagram': out=diagrams.export(read_json(a.input),a.output,a.format)
+        elif c=='asset-batch': out=assets.batch(a.root,read_json(a.input),a.output)
+        elif c=='design-preset':
+            from engines.common import write_new
+            out=design_handoff.preset(a.name,a.brand,a.revision,a.profile); write_new(a.output,json_text(out))
+        elif c=='token-hierarchy': out=design_handoff.hierarchy(read_json(a.input),read_json(a.components),a.profile)
+        elif c=='prototype': out=design_handoff.prototype(read_json(a.input),a.output,a.profile)
+        elif c=='dispatch-plan': out=dispatch.prepare(read_json(a.input),a.profile,a.max_parallel)
+        elif c=='dispatch-review': out=dispatch.review(read_json(a.input),read_json(a.results),a.profile,a.max_parallel)
+        elif c=='research-route': out=research.route(read_json(a.input),a.profile)
+        elif c=='research-evidence': out=research.evidence(read_json(a.input),a.profile)
+        elif c=='copy-review': out=copy_review.compare(a.input,a.localized,a.profile)
+        elif c=='market-research': out=market_research.export(read_json(a.input),a.output,a.profile,a.xlsx)
+        elif c=='discovery-audit': out=discovery.audit(a.input,a.profile)
+        elif c=='claim-review': out=discovery.claims(read_json(a.input),a.profile)
+        elif c=='billing-review': out=billing.review(read_json(a.input),a.profile)
+        elif c=='billing-simulate': out=billing.simulate(read_json(a.input),a.profile)
+        elif c=='retention-metrics': out=retention.metrics(read_json(a.input),a.profile)
+        elif c=='cancel-review': out=retention.review(read_json(a.input),a.profile)
         elif c=='contrast': out=design.audit_pairs(read_json(a.input))
         elif c=='motion': out=motion.audit(read_json(a.input))
         elif c=='schedule': out=planning.schedule(read_json(a.input),a.max_parallel)
         elif c=='forecast': out=ci_economy.forecast(read_json(a.input))
-        elif c=='guard': out=safety.assess(read_json(a.input)) # offline advisory, no CI flag trust
+        elif c=='guard': out=safety.assess(read_json(a.input),ci=a.ci,artifact=a.artifact,enterprise=a.enterprise) # advisory only; flags do not confer authorization
         elif c=='frames': out=measurements.frames(read_json(a.input))
         elif c=='dashboard': out=reporting.dashboard(read_json(a.input),a.output)
         elif c=='architecture': out=reporting.architecture(read_json(a.input),a.output)

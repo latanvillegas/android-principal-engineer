@@ -52,9 +52,10 @@ class GeneratorTests(unittest.TestCase):
     def test_invalid_name(self):
         for n in ('','  ','a\nb','x'*81):
             with self.assertRaises(ValueError): G.validate_name(n)
-    def test_no_local_build(self):
-        self.assertIn('GITHUB_ACTIONS',(ROOT/'templates/native-kotlin/settings.gradle.kts').read_text())
+    def test_local_build_and_release_default(self):
+        self.assertNotIn('GITHUB_ACTIONS',(ROOT/'templates/native-kotlin/settings.gradle.kts').read_text())
         self.assertIn('variant.enable = false',(ROOT/'templates/native-kotlin/app/build.gradle.kts').read_text())
+        self.assertIn('orElse("release")',(ROOT/'templates/native-kotlin/app/build.gradle.kts').read_text())
     def test_workflow_contract(self):
         s=(ROOT/'templates/native-kotlin/.github/workflows/android-release.yml').read_text()
         self.assertIn(':app:assembleRelease',s); self.assertIn(':app:testReleaseUnitTest',s); self.assertIn(':app:lintRelease',s)

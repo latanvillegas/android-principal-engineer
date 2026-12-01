@@ -1,8 +1,8 @@
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+plugins { id("com.android.application") }
 android {
     namespace = "__APP_ID__"
     compileSdk = 36
-    buildToolsVersion = "35.0.0"
+    buildToolsVersion = "36.0.0"
     defaultConfig {
         applicationId = "__APP_ID__"
         minSdk = 24
@@ -22,7 +22,10 @@ android {
     lint { abortOnError = true; checkReleaseBuilds = true }
 }
 androidComponents {
-    beforeVariants(selector().all()) { variant -> if (variant.buildType != "release") variant.enable = false }
+    val selected = providers.gradleProperty("apeArtifact").orElse("release").get()
+    require(selected in setOf("release", "debug", "aab")) { "Unsupported apeArtifact" }
+    beforeVariants(selector().all()) { variant ->
+        if (variant.buildType != (if (selected == "debug") "debug" else "release")) variant.enable = false
+    }
 }
-kotlin { jvmToolchain(17) }
 dependencies { testImplementation("junit:junit:4.13.2") }

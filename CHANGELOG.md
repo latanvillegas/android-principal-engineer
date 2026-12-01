@@ -4,6 +4,38 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+
+### Changed — proposed 7.0.0
+
+- Retain exactly one final APK artifact on successful protected CI runs; remove the current run's encrypted CMS by immutable ID only after verified final upload, with cleanup-only recovery. Inherit repository retention for final artifacts and upload only the selected file in normal CI. Use reviewed Node.js 24 action pins; reserve three additional minutes in the protected controller for the separate cleanup job.
+
+- Remove emulator provisioning, creation, boot and automated runtime smoke execution. Keep portable isolated release validation manual-only; no emulator prerequisite or additional distributable in any profile or build environment.
+
+- Respond to real validation failures: prioritize GitLab root files, accept documented Forgejo contents responses without a mode field while retaining type/path/blob verification, respect Codeberg rate limiting, and revise the starter SDK pin to API 36 after API 37 was unavailable in the actual SDK manager.
+
+- Correct invalid adaptive Gradle action commit pin; use verified stable Node 24 action commits. Add separate real public API and release APK smoke validation with explicit evidence scope.
+
+- Generalize research beyond skills with intent-based resource selection, 33 potential source routes, unrestricted general repository search, pinned text-resource discovery/inspection and task-aware candidate ranking.
+
+- Expand dynamic skill discovery to 18 potential sources with six public metadata APIs, fixed forge source inspection, scoped web/authorized routes, multilingual routing, bounded search, deduplication and explicit metadata cache.
+
+- Add bounded, task-aware public skill discovery in GitHub Topics and GitLab, including immutable source inspection beyond the reviewed catalog; no automatic installation or execution.
+
+- Adapt seven reviewed product sources into optional research routing/evidence, localized copy review, discoverability, scoped keyword exports, billing design review, synthetic subscription replay, aggregate retention and concise communication guidance. Preserve all profile/environment/artifact rules.
+
+- Extend all operating profiles with static design extraction, hierarchical tokens, optional original monochrome style, interaction review, editable diagram and prototype sources, verified raster exports, parallel task handoffs and skill lifecycle/discovery. No new Android build dependency or default artifact.
+
+- Integrate Android-specific UI/UX and branding across FAST, STANDARD, PRODUCTION and ENTERPRISE with optional offline token export, concept preview and declared brand compliance audit.
+
+- Support ENTERPRISE on LOCAL, GITHUB ACTIONS and named OTHER CI/CLOUD with portable encrypted APK handoff, dependency inventory and equivalent isolated signing controls; remove CI-only advisory restriction.
+
+- Require independent explicit conversation-scoped compilation environment selection (LOCAL, GITHUB ACTIONS or named OTHER CI/CLOUD); no automatic fallback, preserve profile and artifact rules.
+
+- Require explicit profile selection at the beginning of each new conversation; retain the selected profile until the user explicitly changes it. No default profile or automatic escalation.
+- Adaptive release-first builds: local or authorized CI; one signed APK by default, alternate formats explicitly opt-in.
+- Preserve enterprise isolated CMS workflow and controller as optional policy.
+- Recent compatible stable starter toolchain and regression coverage; full validation pending.
+
 ## [6.1.2] - 2026-11-30
 
 ### Fixed

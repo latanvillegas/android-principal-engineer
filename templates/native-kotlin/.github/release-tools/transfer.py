@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Encrypted handoff between fresh hosted runners; never execute the payload."""
+"""Encrypted handoff between isolated build and signing identities; never execute the payload."""
 import argparse, hashlib, os, re, subprocess, tempfile
 from pathlib import Path
 MAX=1024**3
@@ -28,9 +28,9 @@ def decrypt(source, cert, private_key, dest, expected):
         os.replace(p,dest)
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('mode',choices=('encrypt','decrypt')); p.add_argument('source',type=Path); p.add_argument('cert',type=Path); p.add_argument('dest',type=Path); p.add_argument('--sha256'); a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument('mode',choices=('encrypt','decrypt')); p.add_argument('source',type=Path); p.add_argument('cert',type=Path); p.add_argument('dest',type=Path); p.add_argument('--sha256'); p.add_argument('--portable', action='store_true', help='Explicit trusted non-GitHub isolated handoff'); a=p.parse_args()
     try:
-        if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('CI')!='true': raise ValueError('CI only')
+        if not a.portable and (os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('CI')!='true'): raise ValueError('Explicit portable mode required outside GitHub Actions')
         if a.mode=='encrypt': print(encrypt(a.source,a.cert,a.dest))
         else:
             key=os.environ.pop('TRANSPORT_PRIVATE_KEY','')

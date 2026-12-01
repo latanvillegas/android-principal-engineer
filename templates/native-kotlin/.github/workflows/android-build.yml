@@ -1,0 +1,69 @@
+name: Android adaptive build
+run-name: Android ${{ inputs.format }} · ${{ github.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: Requested artifact (release APK is the default)
+        type: choice
+        required: true
+        default: release
+        options:
+          - release
+          - debug
+          - aab
+permissions:
+  contents: read
+concurrency:
+  group: android-adaptive-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: '9.7.0'
+          dependency-graph: disabled
+      - name: Provision missing stable SDK components
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:?Missing Android SDK}"
+          if [[ ! -f "$sdk/platforms/android-36/android.jar" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
+          fi
+          if [[ ! -x "$sdk/build-tools/36.0.0/apksigner" || ! -x "$sdk/build-tools/36.0.0/zipalign" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          fi
+      - name: Compile exactly the requested artifact
+        env:
+          REQUESTED_FORMAT: ${{ inputs.format }}
+        run: python3 build_android.py --format "$REQUESTED_FORMAT" --phase build
+      - name: Sign and verify selected release artifact
+        if: inputs.format != 'debug'
+        env:
+          REQUESTED_FORMAT: ${{ inputs.format }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          EXPECTED_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+        run: python3 build_android.py --format "$REQUESTED_FORMAT" --phase package
+      - name: Verify explicitly requested debug APK
+        if: inputs.format == 'debug'
+        run: python3 build_android.py --format debug --phase package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.format == 'release' && 'app-release-apk' || (inputs.format == 'debug' && 'app-debug-apk' || 'app-release-aab') }}
+          path: ${{ inputs.format == 'release' && 'dist/app-release.apk' || (inputs.format == 'debug' && 'dist/app-debug.apk' || 'dist/app-release.aab') }}
+          if-no-files-found: error
+          retention-days: 0

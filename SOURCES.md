@@ -77,3 +77,42 @@ The following user-supplied sources were identified in the preceding design revi
 - TDD: https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd
 
 - https://github.com/elementalsouls/Claude-BugHunter — v6 defensive triage, evidence hygiene and regression methodology; no upstream source imported.
+
+## Unreleased v7 UI/UX and brand references
+Reviewed the user-supplied skill instructions and UI mockup script. Independently authored Android-specific adaptations; no upstream code, Acme brand, iOS layout presets or MuAPI/Flux dependency imported.
+- https://github.com/SamurAIGPT/Generative-Media-Skills/tree/main/library/visual/ui-design — component hierarchy, visual tokens and optional mockups.
+- https://github.com/anthropics/claude-cookbooks/tree/main/skills/custom_skills/applying-brand-guidelines — approved brand roles, consistent typography and explicit compliance review.
+
+## Extended v7 capabilities — 13 reviewed sources
+The reviewed sources and adaptation scope are recorded in references/skill-catalog.json (10 GitHub skill references and three user-supplied archives: skill-creator (1).zip, internet-skill-finder.zip, photoshop-playbooks.zip). The individual Manus web skill was not verified and is excluded. Implementations are independently authored and scoped to Android engineering; no upstream scripts, proprietary brand assets, external API accounts or licenses are imported. Review source licenses before any future code reuse. See references/extended-capabilities.md for actual features and limits.
+
+## Unreleased v7 product lifecycle — seven additional sources
+Independently authored adaptations; no upstream scripts or browser credentials imported. Reviewed Agent Reach (read-only fallback and session limits), marketing skills ai-seo, copy-editing and churn-prevention, Stripe official best-practices (payments/security/billing), i-have-adhd (optional concrete presentation only, no medical assumptions), and user-provided keyword-research.zip (scope-aware schema and export). Copy-editing duplicate counted once. See references/skill-catalog.json. Official Google Play payment policy and PyPI openpyxl 3.1.5 verified 2026-12-01; consult live provider docs before implementation. No live provider integration or endorsement claimed.
+
+## Public skill discovery sources
+- https://github.com/topics/skills — repository discovery, not vetted skill certification.
+- https://docs.github.com/en/rest/search — repository search API.
+- https://docs.gitlab.com/user/duo_agent_platform/customize/agent_skills/ — Agent Skills compatibility and runtime guidance.
+- https://docs.gitlab.com/api/projects/ and https://docs.gitlab.com/api/repositories/ — public project and tree discovery.
+- https://docs.gitlab.com/api/repository_files/ — pinned source inspection.
+Reviewed on 2026-12-01. No external implementation is vendored.
+
+## Universal discovery references
+- https://skills.sh/ and https://gitverse.ru/marketplace/skills — specialized catalogs.
+- https://docs.gitea.com/api/operations/repo-search/ — repository search; https://docs.gitea.com/api/operations/get-tree/ — tree API; https://docs.gitea.com/api/operations/repo-get-single-commit/ — commit API; https://docs.gitea.com/api/operations/repo-get-contents/ — source API.
+- https://forgejo.org/docs/latest/user/api/usage/ — Forgejo instance API; Codeberg uses Forgejo. Fixed public instances are not guaranteed reachable.
+- https://gitee.com/api/v5/swagger and https://gitee.com/openeuler/go-gitee/blob/3284d947aa89e38815cb6ffd3cdfe40566e512aa/docs/SearchApi.md — Gitee repository search documentation; anonymous live access not established.
+- https://sourcecraft.dev/, https://gitflic.ru/, https://gitcode.com/, https://atomgit.com/, https://sourceforge.net/ — public research routes, not bundled HTTP adapters.
+- https://azure.microsoft.com/products/devops, https://bitbucket.org/, https://help.aliyun.com/en/yunxiao/, https://coding.net/ — authorized workspace routes; no bundled authenticated adapter.
+Reviewed documentation and registry routes on 2026-12-01. No external code imported or private account access claimed.
+
+## General technical research routes
+Additional scoped web destinations: https://developer.android.com/, https://kotlinlang.org/docs/, https://docs.gradle.org/, https://central.sonatype.com/, https://maven.google.com/, https://www.npmjs.com/, https://pypi.org/, https://docs.flutter.dev/, https://pub.dev/, https://reactnative.dev/, https://f-droid.org/, https://stackoverflow.com/, https://developer.mozilla.org/, https://www.w3.org/, https://issuetracker.google.com/. These are potential public research routes; no live connectivity or package integration asserted.
+
+## CI action provenance (2026-12-01)
+Verified release tags and commit objects through the public GitHub API: actions/checkout v7.0.1 3d3c42e5aac5ba805825da76410c181273ba90b1; actions/setup-java v6.3.0 d1374f8ac74474200d16ef8ecee22c7ae7a51880; gradle/actions/setup-gradle v6.4.1 8da46b539cd8fe6ab27ca75128919a18d757604c; actions/upload-artifact v7.0.2 cf430e030ddbb5b0abf93d22962f4752f3646cd9; actions/download-artifact v8.0.2 9000827ccba6bdab643e8b6fd33ac0654aef8333. Node 24 actions replace older pins. Actual CI execution is independently verified by workflow logs.
+
+## Artifact lifecycle
+- https://docs.github.com/en/rest/actions/artifacts — list artifacts by run and delete by ID, Actions write permission and HTTP 204.
+- https://github.com/actions/upload-artifact/blob/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml — pinned Node.js 24 action; repository-default retention (0).
+Actual lifecycle probe run 46690885960 passed on 2026-12-01; no production signature claimed.

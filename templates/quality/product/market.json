@@ -1,0 +1,26 @@
+{
+  "platform": "google-play",
+  "regions": [
+    "PE",
+    "US"
+  ],
+  "currency": "USD",
+  "keywords": [
+    {
+      "keyword": "example app",
+      "cluster": "Example",
+      "intent": "commercial",
+      "priority": "high",
+      "volumes": {
+        "PE": null,
+        "US": null
+      }
+    }
+  ],
+  "competitors": [],
+  "gaps": [],
+  "findings": [
+    "Synthetic fixture; no market measurements."
+  ],
+  "recommendations": []
+}

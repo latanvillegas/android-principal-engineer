@@ -1,6 +1,6 @@
 # Android application documentation, attribution and community policy
 
-Apply this policy to every Android application created, maintained, repaired, modernized or prepared for distribution with this skill, including native Kotlin, Compose and existing cross-platform projects. A binary-only intake must first establish source access and authorization; do not modify or re-sign an existing APK merely to add documentation.
+Apply relevant parts proportionally; apply the full distribution documentation policy to Android applications prepared for distribution with this skill, including native Kotlin, Compose and existing cross-platform projects. A binary-only intake must first establish source access and authorization; do not modify or re-sign an existing APK merely to add documentation.
 
 ## Repository documentation
 
@@ -12,7 +12,7 @@ Include, as applicable:
 - Current released version and a stable download link to the exact approved release. Distinguish pending work from published versions. Display version, build and test badges only when their claims and destinations are verified.
 - Installation and upgrade instructions for the single signed app-release.apk, including identity and SHA-256 verification guidance.
 - Authentic screenshots from the actual release when available; label concepts or prototypes clearly. Do not fabricate screenshots, store approval badges or performance results.
-- Architecture, repository structure, build and signing guidance, GitHub Actions-only release process, verification results and limitations.
+- Architecture, repository structure, build and signing guidance, actual local or authorized CI release process, verification results and limitations.
 - Project owner, maintainers and direct contributors based on verified project records and permission to disclose identities. Include collaborators only as confirmed, publicly shareable roles; repository permissions are not inferred from contributions.
 - Contribution instructions, issue reporting, support, security reporting, releases and changelog links. For private or proprietary apps use authorized channels instead of public links. Do not promise services or community channels that are unavailable.
 - Acknowledgements, upstream projects, third-party assets, libraries and legally required attribution or notices. Distinguish inspiration, dependency authors, direct contributors and maintainers. Preserve fork attribution and original licenses.
@@ -32,6 +32,8 @@ Do not present upstream authors, AI assistants, role profiles or the skill maint
 
 Before release, review actual app metadata, README, release notes, versionName/versionCode, project and dependency licenses, credits, store listing, support and privacy disclosures for consistency. Verify applicable rights and preserve original upstream notices; SBOM and dependency inventory are inputs, not proof of license compliance. Check actual signed release behavior and accessibility of the About/Credits UI when it has changed. Record missing evidence rather than mark it passed.
 
-Only an authorized GitHub Actions run may compile Android. Keep the existing release controller, signed APK, versioning and store policies authoritative. A README-only, attribution-documentation-only or listing-only correction does not itself require a new Android binary, versionCode or CI run. An actual app binary change follows the independent app's semantic versioning and monotonically increasing versionCode policy. Never replace or relabel an existing published APK or move its tag.
+Trusted local tooling and authorized CI may compile Android. Keep the release-first contract, signed APK verification, versioning and distribution policies authoritative. Enterprise controller requirements are conditional. A README-only, attribution-documentation-only or listing-only correction does not itself require a new Android binary, versionCode or CI run. An actual app binary change follows the independent app's semantic versioning and monotonically increasing versionCode policy. Never replace or relabel an existing published APK or move its tag.
 
 This is a documentation and delivery policy, not an automatic app UI generator or license scanner. A generated starter is not a finished product. Implement and verify any required app UI within the actual product scope before delivery.
+
+For relevant documentation and localization edits, use ../references/product-lifecycle.md. Preserve factual claims, formatting and requested scope; no unrelated publication or build gate.

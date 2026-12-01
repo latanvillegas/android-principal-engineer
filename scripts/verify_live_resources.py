@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Real read-only API probes. Never inject mock responses or use authenticated sessions."""
+import argparse
+import datetime
+import json
+import sys
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from engines import universal_discovery as u, resource_discovery as r
+
+PROBES={
+    'github':('chrisbanes','chrisbanes/skills'),
+    'gitlab':('gitlab cli','gitlab-org/cli'),
+    'gitee':('android',None),
+    'gitea':('tea','gitea/tea'),
+    'forgejo':('forgejo','forgejo/forgejo'),
+    'codeberg':('forgejo',None),
+}
+
+def failure(exc):
+    if isinstance(exc,HTTPError):
+        return {'error':'HTTPError','http_status':exc.code}
+    if isinstance(exc,URLError):
+        return {'error':'URLError','reason':type(exc.reason).__name__}
+    return {'error':type(exc).__name__,'reason':str(exc)[:160] if isinstance(exc,ValueError) else None}
+
+def verify(provider):
+    query,selected=PROBES[provider]
+    row={'provider':provider,'query':query,'mode':'LIVE_HTTP','status':'UNVERIFIED','checks':{}}
+    try:
+        def real_fetch(p,route):
+            data=u.fetch_json(p,route)
+            if p=='gitee' and isinstance(data,list):
+                row['checks']['response_shape']={'raw_rows':len(data),'visibility_fields':[{k:x[k] for k in ('private','public','visibility','internal','fork','archived') if k in x} for x in data[:5]]}
+            return data
+        result=r.search(provider,query,limit=5,fetch=real_fetch)
+        candidates=result['candidates']
+        if not candidates:
+            row['checks']['search']={'status':'EMPTY','candidate_count':0}
+            return row
+        row['checks']['search']={'status':'PASS','candidate_count':len(candidates),'repositories':[x['repository'] for x in candidates]}
+        if provider=='gitee':
+            row['status']='VERIFIED_METADATA_ONLY'
+            return row
+        repo=selected or candidates[0]['repository']
+        row['repository']=repo
+        found=u.scan(provider,repo,'README',resource_kind='documentation')
+        matches=found['matches']
+        row['checks']['tree']={'status':'PASS' if matches else 'EMPTY','commit':found['commit'],'matches':len(matches),'partial':found['partial']}
+        if not matches: return row
+        item=min(matches,key=lambda x:(x['path'].count('/'),len(x['path']),x['path']))
+        result=u.inspect(provider,repo,item['commit'],item['path'],item['blob_sha'],resource=True)
+        if result['status']!='SOURCE_ONLY' or not result.get('content'):
+            row['checks']['content']={'status':'UNVERIFIED'}
+            return row
+        row['checks']['content']={'status':'PASS','commit':result['commit'],'path':result['path'],
+                                  'blob_sha':result['blob_sha'],'sha256':result['sha256'],'bytes':len(result['content'].encode('utf-8'))}
+        row['status']='VERIFIED_SEARCH_AND_SOURCE'
+    except (ValueError,OSError,KeyError,TypeError,AttributeError,UnicodeError) as exc:
+        row['failure']=failure(exc)
+    return row
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--provider',choices=tuple(PROBES),action='append')
+    p.add_argument('--output',type=Path)
+    a=p.parse_args()
+    selected=list(dict.fromkeys(a.provider or ['github','gitlab','gitea','forgejo']))
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        rows=list(pool.map(verify,selected))
+    report={'not_checked':[p for p in PROBES if p not in selected],'mode':'LIVE_HTTP','checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            'providers':rows,'status':('PASS_SELECTED' if set(selected)!=set(PROBES) else 'PASS') if all(x['status'].startswith('VERIFIED_') for x in rows) else 'INCOMPLETE',
+            'note':'Real public requests only. Verification limited to these operations, repositories, time and runner. Unverified does not mean nonexistent.'}
+    content=json.dumps(report,indent=2,ensure_ascii=True)+'\n'
+    print(content,end='')
+    if a.output:
+        with a.output.open('x',encoding='utf-8') as handle: handle.write(content)
+    return int(report['status'] not in ('PASS','PASS_SELECTED'))
+
+if __name__=='__main__': raise SystemExit(main())

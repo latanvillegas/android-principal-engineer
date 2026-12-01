@@ -40,7 +40,7 @@ class RecoveryPatch(unittest.TestCase):
         import yaml
         w=yaml.load((ROOT/'templates/native-kotlin/.github/workflows/android-release.yml').read_text(),Loader=yaml.BaseLoader)
         sign=w['jobs']['sign']; steps=sign['steps']; actions=[s for s in steps if 'uses' in s]
-        self.assertEqual(set(w['jobs']),{'build','sign'})
+        self.assertEqual(set(w['jobs']),{'build','sign','cleanup'})
         self.assertEqual(sign['needs'],'build')
         self.assertNotIn('gradle',str(sign).lower())
         self.assertNotIn('assembleRelease',str(sign))

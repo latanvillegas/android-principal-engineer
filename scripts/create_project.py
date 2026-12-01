@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a new project without compiling Android or accessing the network."""
+"""Generate a new release-first project; generation itself does not compile or access the network."""
 import argparse
 from pathlib import Path
 import re

@@ -12,3 +12,8 @@ local.properties
 # Transport private key is not application signing material; never commit it.
 **/transport-key.pem
 **/transport-private.pem
+
+# Selected verified delivery only
+/dist/
+/dist-debug/
+/dist-aab/

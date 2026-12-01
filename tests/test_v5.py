@@ -59,9 +59,30 @@ class OfflineTests(unittest.TestCase):
         self.assertEqual(database.compare(a,dict(b,version=1))['status'],'REVIEW')
         self.assertEqual(database.compare(b,a)['status'],'REVIEW')
     def test_guard(self):
-        for cmd in (['./gradlew','assembleRelease'],['gradle','assembleDebug'],['gradlew','bundleRelease']): self.assertEqual(safety.assess(cmd)['status'],'BLOCK')
+        self.assertEqual(safety.assess(['./gradlew','assembleRelease'])['status'],'REVIEW')
+        for cmd in (['gradle','assembleDebug'],['gradlew','bundleRelease']): self.assertEqual(safety.assess(cmd)['status'],'BLOCK')
+        self.assertEqual(safety.assess(['gradlew','assembleDebug'],artifact='debug')['status'],'REVIEW')
+        self.assertEqual(safety.assess(['gradlew','bundleRelease'],artifact='aab')['status'],'REVIEW')
+        self.assertEqual(safety.assess(['gradlew','assembleRelease'],enterprise=True)['status'],'REVIEW')
+        self.assertEqual(safety.assess(['gradlew','assembleRelease'],enterprise=True,ci=True)['status'],'REVIEW')
         for cmd in (['git','reset','--hard'],['git','push','--force'],['bash','-c','rm -rf /'],['rm','-rf','/'],['gh','release','create','v1']): self.assertEqual(safety.assess(cmd)['status'],'REVIEW')
         self.assertEqual(safety.assess(['git','status'])['status'],'ALLOW_READ_ONLY')
+    def test_guard_artifact_conflicts(self):
+        for artifact, tasks in (
+            ('release', ['assembleDebug']),
+            ('release', ['bundleRelease']),
+            ('debug', ['assembleDebug', ':app:assembleRelease']),
+            ('aab', ['bundleRelease', ':app:packageRelease']),
+            ('aab', ['assembleDebug', 'bundleRelease']),
+            ('release', ['-PapeArtifact=debug', 'assembleRelease']),
+            ('debug', ['-PapeArtifact=release', 'assembleDebug']),
+        ):
+            with self.subTest(artifact=artifact, tasks=tasks):
+                self.assertEqual(safety.assess(['gradlew', *tasks], artifact=artifact)['status'], 'BLOCK')
+        for artifact, task in (('release', 'assembleRelease'), ('debug', 'assembleDebug'), ('aab', 'bundleRelease')):
+            with self.subTest(artifact=artifact):
+                self.assertEqual(safety.assess(['gradlew', '-PapeArtifact='+artifact, task], artifact=artifact)['status'], 'REVIEW')
+        self.assertEqual(safety.assess(['gradlew', 'assembleDebug'], artifact='debug', enterprise=True, ci=True)['status'], 'BLOCK')
     def task(self,id,reads=(),writes=(),deps=()): return {'id':id,'reads':list(reads),'writes':list(writes),'depends_on':list(deps),'acceptance':'Observable result'}
     def test_schedule_conflict(self):
         a=self.task('A',writes=['app/src']); b=self.task('B',reads=['app/src/Main.kt']); c=self.task('C',writes=['docs']); d=self.task('D',deps=['A','B','C'])
