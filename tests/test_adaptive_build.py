@@ -72,3 +72,10 @@ class AdaptiveBuildTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         builder.signing_inputs(new_key=True)
                     create.assert_not_called()
+
+
+class ReleaseUnitTestConfiguration(unittest.TestCase):
+    def test_agp9_release_unit_tests_enabled(self):
+        root=Path(__file__).resolve().parents[1]
+        for template in ('native-kotlin','jetpack-compose'):
+            self.assertIn('android.onlyEnableUnitTestForTheTestedBuildType=false', (root/'templates'/template/'gradle.properties').read_text())
