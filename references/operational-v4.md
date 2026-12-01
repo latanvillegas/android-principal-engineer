@@ -1,4 +1,6 @@
 # V4 operational control and recovery
+
+> **Scope (unreleased v7):** This describes the optional ENTERPRISE protected APK workflow/controller. Ordinary builds may use [adaptive build](adaptive-build.md); do not apply these hard requirements universally. Enterprise remains release-only.
 Python 3.11+, Git and OpenSSL are required for preflight. GitHub CLI authenticated to GitHub.com is required only for GitHub operations. Run commands from the skill root; do not run Android compilation locally. Use an existing private state directory outside the target repository. State SQLite stores only identifiers, hashes, state and timestamps; never put tokens, passwords, prompts or raw logs in it. Protect access and back it up securely.
 
 ## Mode routing and state

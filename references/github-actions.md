@@ -1,5 +1,7 @@
 # GitHub Actions release setup (v4)
 
+> **Scope (unreleased v7):** This describes the optional ENTERPRISE protected APK workflow/controller. Ordinary builds may use [adaptive build](adaptive-build.md); do not apply these hard requirements universally. Enterprise remains release-only.
+
 Use only `.github/workflows/android-release.yml` on a reviewed default-branch commit. Create protected environment `android-release`, restrict it to that branch, and require approval where supported. Configure environment secrets (not broad repository secrets): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_TRANSPORT_PRIVATE_KEY`. Set environment variable `ANDROID_RELEASE_CERT_SHA256` to the authorized production signing certificate SHA-256, 64 hexadecimal characters. Preserve the production signing key across updates; do not generate, rotate or disclose it without authorization.
 
 ## Encrypted internal handoff
@@ -23,7 +25,7 @@ Separate fresh GitHub-hosted runners reduce exposure but do not make malicious t
 ## Dispatch
 Run static preflight and CI planning via `scripts/controller.py` from the installed skill. With authorization, dispatch the standard workflow on the reviewed default branch and supply `expected_commit` equal to its full 40-character SHA. The CLI controller supplies this input. Manual UI dispatch is possible but bypasses local claims and budget checks; use the same controls manually. Never retry an uncertain dispatch. The build timeout is 40 minutes, sign timeout 15 minutes. These are ceilings, not measured consumption. A signing-only transient failure may be eligible for GitHub's authorized failed-job rerun while the encrypted transfer remains valid; verify original commit, artifacts, budget, current run state and failure cause first. Never rebuild merely for publication.
 
-The starter pins JDK 17, Gradle 8.13, API 36 and build-tools 35.0.0. When a committed wrapper is present, its JAR and distribution checksum/properties are validated before invocation. No wrapper binary is bundled. The task graph guard is a defense in depth, not a sandbox. Configuration cache stays disabled for this guard. The runtime inventory covers `:app:releaseRuntimeClasspath`, not every plugin, test, local file or native component. Review missing coverage.
+The starter pins JDK 17, Gradle 9.7.0, API 37 and build-tools 36.0.0. When a committed wrapper is present, its JAR and distribution checksum/properties are validated before invocation. No wrapper binary is bundled. The task graph guard is a defense in depth, not a sandbox. Configuration cache stays disabled for this guard. The runtime inventory covers `:app:releaseRuntimeClasspath`, not every plugin, test, local file or native component. Review missing coverage.
 
 No automatic publication is configured. Copy successful evidence and promote the verified APK to a stable approved release without recompiling; follow [distribution](distribution.md). Refer to [operational control](operational-v4.md) and [CI economy](ci-economy.md).
 

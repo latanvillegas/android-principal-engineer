@@ -13,8 +13,8 @@ A modular Agent Skill for building Android applications from scratch, improving 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
 
-[![Local tests](https://img.shields.io/badge/v6.1.2%20local%20tests-146%2F146-15803d?style=flat-square)](tests/validation-v6.1.2.md)
-[![GitHub Actions](https://img.shields.io/badge/build-GitHub%20Actions%20only-2088FF?style=flat-square&logo=githubactions&logoColor=white)](references/github-actions.md)
+[![Validation](https://img.shields.io/badge/v7%20validation-pending-yellow?style=flat-square)](tests/validation-v7-draft.md)
+[![Build](https://img.shields.io/badge/build-local%20or%20authorized%20CI-2088FF?style=flat-square)](references/adaptive-build.md)
 [![Language](https://img.shields.io/badge/instructions-English-475569?style=flat-square)](SKILL.md)
 [![Communication](https://img.shields.io/badge/user%20communication-Espa%C3%B1ol-475569?style=flat-square)](SKILL.md)
 
@@ -78,7 +78,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 | Contextual engineering guidance | From creation to recovery | [Recorded validation evidence](tests/validation-v6.1.2.md) |
 
 > [!IMPORTANT]
-> **Release-only contract:** Android compilation runs exclusively in GitHub Actions. The only distributed Android binary is one signed and verified `app-release.apk`. No local Android compilation, debug builds, AAB, APKS, XAPK, debug signing keys or unauthorized publication. Internal instructions and new technical records are English; user-facing communication is Spanish.
+> **Adaptive release-first contract (unreleased v7):** Default output is one signed verified `app-release.apk`. Trusted local Gradle/SDK or authorized CI is allowed. Debug, AAB and other formats require explicit per-task selection. Protected CMS/controller remain available for ENTERPRISE. See [adaptive build](references/adaptive-build.md) and [stable toolchain](references/stable-toolchain.md).
 
 ## Quick start
 
@@ -106,7 +106,7 @@ The installer refuses to overwrite existing installations. Back up and retire ol
 
 Use the skill name `android-principal-engineer` in your agent's request. For example:
 
-> Use android-principal-engineer to create or improve my Android application. Preserve existing functionality, define acceptance criteria, review security and performance, and build only through GitHub Actions. Deliver one verified signed release APK. Communicate with me in Spanish.
+> Use android-principal-engineer to create or improve my Android application. Preserve existing functionality, define acceptance criteria, review security and performance, and build using trusted local tooling or authorized GitHub Actions. Deliver one verified signed release APK. Communicate with me in Spanish.
 
 ### 4. Generate a new project (optional)
 
@@ -136,14 +136,14 @@ These commands generate functional sample projects, not completed products. Impl
 
 | Component | Pinned baseline |
 | --- | --- |
-| Android Gradle Plugin | 8.13.2 |
-| Kotlin | 2.2.21 |
-| Gradle | 8.13 |
+| Android Gradle Plugin | 9.3.1 |
+| Kotlin | 2.4.21 (built-in) |
+| Gradle | 9.7.0 |
 | Java | JDK 17 |
-| Compile / target SDK | API 36 |
+| Compile / target SDK | 37 |
 | Minimum SDK | API 24 |
 
-This is a starter compatibility baseline, not a universal requirement or latest-version claim. Preserve a compatible existing toolchain; see [existing project compatibility](references/compatibility-patch.md). CI provisions Gradle when a wrapper is absent; a committed wrapper must pass JAR and distribution verification. No wrapper binary is bundled.
+This is a recent stable documentation-checked baseline, pending real build validation; see [stable toolchain](references/stable-toolchain.md). Preserve a compatible existing toolchain; see [existing project compatibility](references/compatibility-patch.md). CI provisions Gradle when a wrapper is absent; a committed wrapper must pass JAR and distribution verification. No wrapper binary is bundled.
 
 </details>
 
@@ -320,7 +320,7 @@ Read [existing applications](references/existing-apps.md), [APK review](referenc
 | Samsung Galaxy Store | Check device, seller and SDK requirements |
 | Amazon Appstore | Conditional Fire OS compatibility and eligibility |
 | F-Droid | Conditional source, license and store-side build requirements |
-| Google Play (new apps) | Excluded under the APK-only policy where AAB is required |
+| Google Play (new apps) | AAB only if explicitly requested and destination requirements are verified |
 
 This framework prepares applications for distribution; it is not itself an Android store app. No destination is automatically contacted or published. Verify current official store policies, distribution rights, privacy disclosures, actual screenshots, package identity, signer and version continuity.
 
@@ -421,7 +421,7 @@ Proposals and feedback are welcome. Before submitting substantial changes, discu
 4. Run the local Python tooling tests and include reproducible evidence and any unexecuted checks.
 5. Submit a pull request with compatibility impact, test evidence and documentation changes for maintainer review.
 
-Do not submit credentials, private logs, signing keys, proprietary APKs or unauthorized third-party data. Android compilation remains GitHub Actions-only, with explicit authorization. Do not dispatch builds merely to validate documentation.
+Do not submit credentials, private logs, signing keys, proprietary APKs or unauthorized third-party data. Use trusted local compilation or authorized CI; enterprise controls are conditional. Do not dispatch builds merely to validate documentation.
 
 ## Acknowledgements & upstream inspiration
 

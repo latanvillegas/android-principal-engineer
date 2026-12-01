@@ -4,6 +4,13 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+
+### Changed — proposed 7.0.0
+
+- Adaptive release-first builds: local or authorized CI; one signed APK by default, alternate formats explicitly opt-in.
+- Preserve enterprise isolated CMS workflow and controller as optional policy.
+- Recent compatible stable starter toolchain and regression coverage; full validation pending.
+
 ## [6.1.2] - 2026-11-30
 
 ### Fixed

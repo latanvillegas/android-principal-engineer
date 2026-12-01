@@ -1,4 +1,6 @@
 # Automation and evidence
+
+> **Scope (unreleased v7):** This describes the optional ENTERPRISE protected APK workflow/controller. Ordinary builds may use [adaptive build](adaptive-build.md); do not apply these hard requirements universally. Enterprise remains release-only.
 All commands below are read-only against the target and do not compile Android. Run from the installed skill directory. Python 3.11+ is required. For GitHub calls, install GitHub CLI and use an authorized authenticated session with read-only Actions access. The script never dispatches or publishes.
 
 - `python scripts/engine.py detect ROOT` detects project markers. Add `--details` for bounded static configuration and workflow review hints; see [existing project compatibility](compatibility-patch.md).
