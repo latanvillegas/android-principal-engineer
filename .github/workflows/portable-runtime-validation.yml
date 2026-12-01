@@ -1,0 +1,66 @@
+name: Portable release and emulator validation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/portable-runtime-validation.yml'
+      - 'scripts/verify_portable_release.sh'
+      - 'scripts/verify_release_runtime.py'
+      - 'scripts/create_project.py'
+      - 'templates/native-kotlin/**'
+      - 'templates/jetpack-compose/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: portable-runtime-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  portable-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        ui: [native, compose]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          gradle-version: '9.7.0'
+          cache-disabled: true
+          dependency-graph: disabled
+      - name: Provision stable build SDK and runtime emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:?}"
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools' 'emulator' 'system-images;android-36;google_apis;x86_64'
+      - name: Compile and sign with real isolated Linux users
+        env:
+          UI: ${{ matrix.ui }}
+        run: bash scripts/verify_portable_release.sh "$UI" "$RUNNER_TEMP/portable-release.apk"
+      - name: Boot real emulator and exercise the signed APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name ape-release --package 'system-images;android-36;google_apis;x86_64' --force
+          emulator -avd ape-release -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader -accel on > "$RUNNER_TEMP/ape-emulator.log" 2>&1 &
+          pid=$!
+          trap 'adb -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$pid" 2>/dev/null || true' EXIT
+          if ! python3 scripts/verify_release_runtime.py "$RUNNER_TEMP/portable-release.apk"; then
+            tail -n 80 "$RUNNER_TEMP/ape-emulator.log" || true
+            exit 1
+          fi
+      - name: Delete disposable APK and emulator files
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/portable-release.apk" "$RUNNER_TEMP/ape-emulator.log"
