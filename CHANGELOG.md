@@ -7,6 +7,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Correct invalid adaptive Gradle action commit pin; use verified stable Node 24 action commits. Add separate real public API and release APK smoke validation with explicit evidence scope.
+
 - Generalize research beyond skills with intent-based resource selection, 33 potential source routes, unrestricted general repository search, pinned text-resource discovery/inspection and task-aware candidate ranking.
 
 - Expand dynamic skill discovery to 18 potential sources with six public metadata APIs, fixed forge source inspection, scoped web/authorized routes, multilingual routing, bounded search, deduplication and explicit metadata cache.

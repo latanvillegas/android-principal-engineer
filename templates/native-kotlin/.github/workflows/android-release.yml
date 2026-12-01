@@ -24,7 +24,7 @@ jobs:
         env:
           EXPECTED_COMMIT: ${{ inputs.expected_commit }}
         run: test "$EXPECTED_COMMIT" = "$GITHUB_SHA"
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Preflight transport certificate and wrapper
@@ -34,11 +34,11 @@ jobs:
           if [[ -e gradle/wrapper/gradle-wrapper.jar || -e gradle/wrapper/gradle-wrapper.properties ]]; then
             python3 .github/release-tools/check_wrapper.py .
           fi
-      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@017a9effdb900e5b5b2fddfb590a105619dca3c3 # v4.4.2
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           gradle-version: '9.7.0'
           cache-disabled: false
@@ -79,7 +79,7 @@ jobs:
           PYCODE
           sha=$(python3 .github/release-tools/transfer.py encrypt app/build/outputs/apk/release/app-release-unsigned.apk .github/release-tools/transport-cert.pem "$RUNNER_TEMP/release-transfer.cms")
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: upload-transfer
         with:
           name: internal-encrypted-transfer
@@ -93,7 +93,7 @@ jobs:
     timeout-minutes: 15
     environment: android-release
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Select preinstalled signing JDK
@@ -109,7 +109,7 @@ jobs:
           else
             echo 'setup=true' >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         if: steps.signing-java.outputs.setup == 'true'
         with:
           distribution: temurin
@@ -121,7 +121,7 @@ jobs:
           if [[ ! -x "$sdk/build-tools/36.0.0/apksigner" || ! -x "$sdk/build-tools/36.0.0/zipalign" ]]; then
             "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
           fi
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           artifact-ids: ${{ needs.build.outputs.artifact_id }}
           merge-multiple: true
@@ -145,7 +145,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 .github/release-tools/release_apk.py --input-dir "$RUNNER_TEMP/unsigned" --output-dir "$RUNNER_TEMP/verified-apk" --sdk "$ANDROID_HOME" --application-id '__APP_ID__' --build-tools 36.0.0
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-release-apk
           path: ${{ runner.temp }}/verified-apk/app-release.apk

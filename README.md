@@ -501,3 +501,7 @@ Discover additional public skills only when a task benefits from them. Search Gi
 ### Universal Resource Discovery
 
 The general research route covers 33 potential sources and task-specific resource types, not just agent skills. Search applications, libraries, SDKs, examples, documentation, source, tests, fixes, pipelines, design resources and other relevant material. Use the [resource routing and CLI reference](references/universal-resource-discovery.md); existing skill-specific commands are preserved.
+
+### Real verification
+
+Unit regression tests are separate from the Real integration validation workflow (real public API requests and real native/Compose release-only smoke builds). See [verification policy](references/verification-policy.md). No mocked result establishes live access or successful compilation.

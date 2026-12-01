@@ -15,3 +15,5 @@ Gradle 9.9.3 and AGP 9.5.3 are newer stable versions, but Kotlin 2.4.21's publis
 - https://developer.android.com/about/versions/17/setup-sdk
 
 Before new projects and deliberate upgrades, recheck current stable releases, compatibility (including Compose/KSP/NDK as needed), official wrapper hashes, SDK availability, target API changes and actual build results. Pin exact versions, update both templates and workflows together. Preserve compatible existing tooling; never use previews or dynamic versions by default.
+
+The separate Real integration validation workflow executes real release APK smoke builds for native and Compose using the pinned toolchain. Check completed workflow logs for actual results; do not infer a successful build from version documentation or unit tests.

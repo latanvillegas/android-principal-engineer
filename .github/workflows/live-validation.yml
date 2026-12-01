@@ -1,0 +1,88 @@
+name: Real integration validation
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/live-validation.yml'
+      - 'engines/**'
+      - 'scripts/verify_live_resources.py'
+      - 'scripts/create_project.py'
+      - 'templates/native-kotlin/**'
+      - 'templates/jetpack-compose/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: real-validation-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  live-resource-api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Query real public APIs and verify actual source hashes
+        run: python3 scripts/verify_live_resources.py
+  release-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        ui: [native, compose]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          gradle-version: '9.7.0'
+          cache-disabled: true
+          dependency-graph: disabled
+      - name: Provision stable Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:?Missing SDK}"
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'build-tools;36.0.0'
+          test -f "$sdk/platforms/android-37/android.jar"
+          gradle --version
+      - name: Generate fresh test-only project and compile real release APK
+        env:
+          UI: ${{ matrix.ui }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/create_project.py --output "$RUNNER_TEMP/ape-smoke" --app-name "APE release smoke" --application-id org.example.ape.release.smoke --ui "$UI"
+          cd "$RUNNER_TEMP/ape-smoke"
+          python3 build_android.py --phase build
+      - name: Sign with disposable test key and independently verify real APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ape-smoke"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf -- "$tmp"' EXIT
+          export ANDROID_KEYSTORE_PASSWORD="$(openssl rand -hex 24)"
+          export ANDROID_KEY_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
+          export ANDROID_KEY_ALIAS=smoke
+          keytool -genkeypair -storetype PKCS12 -keystore "$tmp/smoke.p12" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD -alias smoke -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=Disposable CI smoke key' -noprompt
+          export ANDROID_KEYSTORE_BASE64="$(base64 -w0 "$tmp/smoke.p12")"
+          export EXPECTED_CERT_SHA256="$(keytool -exportcert -keystore "$tmp/smoke.p12" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias smoke | sha256sum | cut -d' ' -f1)"
+          python3 build_android.py --phase package
+          test "$(find dist -type f | wc -l)" -eq 1
+          test -f dist/app-release.apk
+          test -z "$(find app/build/outputs -type f \( -name '*.aab' -o -name '*debug*.apk' -o -name '*.apks' -o -name '*.xapk' \) -print -quit)"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs dist/app-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 dist/app-release.apk
+          sha256sum dist/app-release.apk
+          echo 'REAL_RELEASE_SMOKE_PASSED (disposable test identity; not a production release)'
+      - name: Cleanup smoke project
+        if: always()
+        shell: bash
+        run: rm -rf -- "${RUNNER_TEMP:?}/ape-smoke"

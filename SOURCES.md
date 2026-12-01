@@ -108,3 +108,6 @@ Reviewed documentation and registry routes on 2026-12-01. No external code impor
 
 ## General technical research routes
 Additional scoped web destinations: https://developer.android.com/, https://kotlinlang.org/docs/, https://docs.gradle.org/, https://central.sonatype.com/, https://maven.google.com/, https://www.npmjs.com/, https://pypi.org/, https://docs.flutter.dev/, https://pub.dev/, https://reactnative.dev/, https://f-droid.org/, https://stackoverflow.com/, https://developer.mozilla.org/, https://www.w3.org/, https://issuetracker.google.com/. These are potential public research routes; no live connectivity or package integration asserted.
+
+## CI action provenance (2026-12-01)
+Verified release tags and commit objects through the public GitHub API: actions/checkout v7.0.1 3d3c42e5aac5ba805825da76410c181273ba90b1; actions/setup-java v6.3.0 d1374f8ac74474200d16ef8ecee22c7ae7a51880; gradle/actions/setup-gradle v6.4.1 8da46b539cd8fe6ab27ca75128919a18d757604c; actions/upload-artifact v7.0.2 cf430e030ddbb5b0abf93d22962f4752f3646cd9; actions/download-artifact v8.0.2 9000827ccba6bdab643e8b6fd33ac0654aef8333. Node 24 actions replace older pins. Actual CI execution is independently verified by workflow logs.
