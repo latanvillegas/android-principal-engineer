@@ -59,3 +59,5 @@ Tests mock provider responses and exercise ranking, URL scope, freshness, profil
 For non-skill-specific tasks, use [Universal Resource Discovery](universal-resource-discovery.md). Do not apply the skills topic or SKILL.md-only scan to general library, app, documentation, fix, source or other resource research. Existing commands remain available for skill-specific discovery.
 
 See [actual verification policy](verification-policy.md) and scripts/verify_live_resources.py for real API probes. Provider route availability and unit-test success are distinct from observed external operation.
+
+Gitee uses web discovery by default (API returned no candidates), Codeberg is deferred due to HTTP 429; explicit API commands remain diagnostic-only. Registry api_evidence is historical evidence, not live availability. Four observed APIs are checked separately; no repeated automatic attempts against blocked sources.

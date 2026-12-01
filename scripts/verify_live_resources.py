@@ -69,16 +69,16 @@ def main():
     p.add_argument('--provider',choices=tuple(PROBES),action='append')
     p.add_argument('--output',type=Path)
     a=p.parse_args()
-    selected=list(dict.fromkeys(a.provider or PROBES))
+    selected=list(dict.fromkeys(a.provider or ['github','gitlab','gitea','forgejo']))
     with ThreadPoolExecutor(max_workers=3) as pool:
         rows=list(pool.map(verify,selected))
     report={'not_checked':[p for p in PROBES if p not in selected],'mode':'LIVE_HTTP','checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
-            'providers':rows,'status':'PASS' if all(x['status'].startswith('VERIFIED_') for x in rows) else 'INCOMPLETE',
+            'providers':rows,'status':('PASS_SELECTED' if set(selected)!=set(PROBES) else 'PASS') if all(x['status'].startswith('VERIFIED_') for x in rows) else 'INCOMPLETE',
             'note':'Real public requests only. Verification limited to these operations, repositories, time and runner. Unverified does not mean nonexistent.'}
     content=json.dumps(report,indent=2,ensure_ascii=True)+'\n'
     print(content,end='')
     if a.output:
         with a.output.open('x',encoding='utf-8') as handle: handle.write(content)
-    return int(report['status']!='PASS')
+    return int(report['status'] not in ('PASS','PASS_SELECTED'))
 
 if __name__=='__main__': raise SystemExit(main())

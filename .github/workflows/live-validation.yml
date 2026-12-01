@@ -10,6 +10,10 @@ on:
       - 'templates/jetpack-compose/**'
   workflow_dispatch:
     inputs:
+      include_gitee:
+        description: Explicitly diagnose Gitee public API (not a required integration)
+        type: boolean
+        default: false
       include_codeberg:
         description: Include Codeberg (only after provider rate limit has cleared)
         type: boolean
@@ -27,18 +31,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Query real public APIs and verify actual source hashes
+      - name: Query four previously observed public APIs and verify source hashes
+        run: python3 scripts/verify_live_resources.py
+  optional-api-diagnostics:
+    if: github.event_name == 'workflow_dispatch' && (inputs.include_gitee || inputs.include_codeberg)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check explicitly selected unverified APIs without retries
         env:
+          INCLUDE_GITEE: ${{ inputs.include_gitee }}
           INCLUDE_CODEBERG: ${{ inputs.include_codeberg }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$INCLUDE_CODEBERG" == true ]]; then
-            python3 scripts/verify_live_resources.py
-          else
-            echo 'Codeberg not re-probed automatically after observed HTTP 429 (run 46678116901).'
-            python3 scripts/verify_live_resources.py --provider github --provider gitlab --provider gitee --provider gitea --provider forgejo
-          fi
+          args=()
+          if [[ "$INCLUDE_GITEE" == true ]]; then args+=(--provider gitee); fi
+          if [[ "$INCLUDE_CODEBERG" == true ]]; then args+=(--provider codeberg); fi
+          python3 scripts/verify_live_resources.py "${args[@]}"
   release-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

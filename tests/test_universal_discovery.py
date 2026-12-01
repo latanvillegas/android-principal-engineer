@@ -90,3 +90,12 @@ class UniversalDiscoveryTests(unittest.TestCase):
         self.assertEqual(u.search('github','安卓',fetch=fake)['candidates'],[])
         self.assertEqual(u.plan({'gap':'missing','keywords':'Android'},'FAST')['provider_budget'],2)
         self.assertEqual(u.plan({'gap':'missing','keywords':'Android'},'ENTERPRISE')['provider_budget'],5)
+
+
+class ObservedProviderRoutingTests(unittest.TestCase):
+    def test_unverified_api_not_automatic(self):
+        plan=u.plan({'gap':'missing','keywords':'Android'},'STANDARD')
+        by_id={x['id']:x for x in plan['sources']}
+        self.assertEqual(by_id['gitee']['route'],'web')
+        self.assertNotIn('codeberg',by_id)
+        self.assertEqual(u.entry('codeberg')['api_evidence'],'BLOCKED_HTTP_429')

@@ -36,6 +36,12 @@ SOURCES = {
 }
 BUDGETS={'FAST':(3,2),'STANDARD':(6,3),'PRODUCTION':(10,5),'ENTERPRISE':(10,5)}
 FORGE = {'gitea','forgejo','codeberg'}
+# Historical observations, not a guarantee of future availability.
+API_EVIDENCE = {
+    'github': 'OBSERVED_SEARCH_AND_SOURCE', 'gitlab': 'OBSERVED_SEARCH_AND_SOURCE',
+    'gitea': 'OBSERVED_SEARCH_AND_SOURCE', 'forgejo': 'OBSERVED_SEARCH_AND_SOURCE',
+    'gitee': 'UNVERIFIED_EMPTY_RESPONSE', 'codeberg': 'BLOCKED_HTTP_429',
+}
 
 def keywords(value):
     require(isinstance(value,str),'Expected public technical keywords')
@@ -49,7 +55,9 @@ def entry(provider):
     require(provider in SOURCES,'Unknown source')
     name,category,route,site,host,api=SOURCES[provider]
     return {'id':provider,'name':name,'category':category,'route':route,'site':site,
-            'api_base':api,'scope':host,'status':'POTENTIAL_SOURCE'}
+            'api_base':api,'scope':host,'status':'POTENTIAL_SOURCE',
+            'api_evidence':API_EVIDENCE.get(provider,'NOT_APPLICABLE'),
+            'automatic_route':'web' if provider=='gitee' else ('deferred' if provider=='codeberg' else route)}
 
 def registry():
     return {'status':'SOURCE_REGISTRY','sources':[entry(k) for k in SOURCES],
@@ -84,6 +92,8 @@ def plan(spec,profile):
     routes=[]
     for p in order:
         row=entry(p)
+        if row['automatic_route']=='deferred': continue
+        row['route']=row['automatic_route']
         if row['route']=='web':
             row['web_query']='site:'+row['scope']+' '+query+(' SKILL.md' if purpose=='skill' and row['category']!='catalog' else '')
         routes.append(row)
