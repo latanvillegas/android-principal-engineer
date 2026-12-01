@@ -53,7 +53,7 @@ def expect_count(value):
 
 def tap(names):
     for n in ui():
-        if n.get('text') in names or n.get('content-desc') in names:
+        if any((n.get(k) or '').casefold() in {name.casefold() for name in names} for k in ('text','content-desc')):
             m = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds',''))
             if not m:
                 continue

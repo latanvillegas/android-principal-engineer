@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Real disposable test on an ephemeral Linux CI host; never use production signing keys.
-set -euo pipefail
+set -Eeuo pipefail
+trap 'echo "Portable validation failed at line $LINENO (exit $?)" >&2' ERR
 umask 077
 [[ "$#" == 2 && ( "$1" == native || "$1" == compose ) ]]
 ui="$1"; output="$2"
@@ -30,19 +31,33 @@ sudo chmod 755 "$base/trusted"
 for tool in transfer.py release_apk.py; do
   sudo install -m 644 "$root/templates/native-kotlin/.github/release-tools/$tool" "$base/trusted/$tool"
 done
-gradle="$(readlink -f "$(command -v gradle)")"
+# setup-gradle may install its distribution beneath the runner's private home.
+# Copy the exact installed distribution to a trusted root-owned, readable tree.
+gradle_origin="$(readlink -f "$(command -v gradle)")"
+gradle_home="$(dirname "$(dirname "$gradle_origin")")"
+test -f "$gradle_home/lib/gradle-launcher-9.7.0.jar" || test -d "$gradle_home/lib"
+echo "Preparing isolated Gradle distribution"
+sudo cp -a "$gradle_home" "$base/trusted/gradle"
+sudo chown -R root:root "$base/trusted/gradle"
+sudo chmod -R a+rX,go-w "$base/trusted/gradle"
+gradle="$base/trusted/gradle/bin/gradle"
 sdk="${ANDROID_HOME:?Missing Android SDK}"
 java="${JAVA_HOME:?Missing JDK}"
 common_path="$java/bin:$(dirname "$gradle"):/usr/bin:/bin"
 build() { sudo -u apebuild env -i HOME="$base/build" USER=apebuild LOGNAME=apebuild PATH="$common_path" JAVA_HOME="$java" ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk" "$@"; }
 sign() { sudo -u apesign env -i HOME="$base/signer" USER=apesign LOGNAME=apesign PATH="$java/bin:/usr/bin:/bin" JAVA_HOME="$java" ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk" "$@"; }
-build test -x "$gradle"
-build test -r "$sdk/platforms/android-36/android.jar"
-sign test -x "$sdk/build-tools/36.0.0/apksigner"
+echo "Checking executable and SDK permissions for isolated identities"
+build test -x "$gradle" || { echo "Build account cannot execute Gradle"; exit 1; }
+build test -r "$sdk/platforms/android-36/android.jar" || { echo "Build account cannot read SDK platform"; exit 1; }
+sign test -x "$sdk/build-tools/36.0.0/apksigner" || { echo "Signing account cannot execute apksigner"; exit 1; }
+build test -x "$java/bin/java" || { echo "Build account cannot execute JDK"; exit 1; }
+sign test -x "$java/bin/java" || { echo "Signing account cannot execute JDK"; exit 1; }
+build test ! -w "$gradle"
 build_uid="$(build id -u)"; sign_uid="$(sign id -u)"
 [[ "$build_uid" != "$sign_uid" && "$build_uid" != 0 && "$sign_uid" != 0 ]]
 # Generate the transport identity on the signing account, outside the build workspace.
-sign openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Disposable APE transport' -keyout "$base/signer/transport.key" -out "$base/signer/transport.pem" >/dev/null 2>&1
+echo "Creating isolated disposable transport certificate"
+sign openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=Disposable APE transport' -keyout "$base/signer/transport.key" -out "$base/signer/transport.pem" >/dev/null
 sign chmod 600 "$base/signer/transport.key"
 sudo install -m 644 "$base/signer/transport.pem" "$base/transport.pem"
 build test -r "$base/transport.pem"
