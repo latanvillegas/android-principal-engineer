@@ -44,3 +44,5 @@ For relevant UI tasks, follow [profile-aware UI/UX and brand design](../referenc
 - New conversation after an earlier PRODUCTION session: start UNSELECTED and ask again unless explicitly selected in the initial request.
 
 These are conversational agent instructions, not a standalone chat runtime or a script that can infer user intent. Standalone CLI tools retain documented arguments; the agent must apply the selection before invoking them.
+
+For relevant capability gaps, the [dynamic skill discovery policy](../references/dynamic-skill-discovery.md) bounds public research by the active profile without another selector or changes to the selected environment.

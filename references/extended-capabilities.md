@@ -36,3 +36,5 @@ scripts/skill_engine.py find QUERY searches the reviewed local catalog (20 sourc
 
 ## Examples
 See templates/quality/extended for representative input fixtures. They are examples, not measured app data. All commands are optional engineering tools, never implicit APK builds. Actual release validation still follows the selected environment and profile.
+
+For dynamic public discovery beyond the known catalog, see [dynamic skill discovery](dynamic-skill-discovery.md). Reuse existing capabilities first; do not install discovered skills automatically.

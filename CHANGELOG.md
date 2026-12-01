@@ -7,6 +7,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Add bounded, task-aware public skill discovery in GitHub Topics and GitLab, including immutable source inspection beyond the reviewed catalog; no automatic installation or execution.
+
 - Adapt seven reviewed product sources into optional research routing/evidence, localized copy review, discoverability, scoped keyword exports, billing design review, synthetic subscription replay, aggregate retention and concise communication guidance. Preserve all profile/environment/artifact rules.
 
 - Extend all operating profiles with static design extraction, hierarchical tokens, optional original monochrome style, interaction review, editable diagram and prototype sources, verified raster exports, parallel task handoffs and skill lifecycle/discovery. No new Android build dependency or default artifact.

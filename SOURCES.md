@@ -88,3 +88,11 @@ The reviewed sources and adaptation scope are recorded in references/skill-catal
 
 ## Unreleased v7 product lifecycle — seven additional sources
 Independently authored adaptations; no upstream scripts or browser credentials imported. Reviewed Agent Reach (read-only fallback and session limits), marketing skills ai-seo, copy-editing and churn-prevention, Stripe official best-practices (payments/security/billing), i-have-adhd (optional concrete presentation only, no medical assumptions), and user-provided keyword-research.zip (scope-aware schema and export). Copy-editing duplicate counted once. See references/skill-catalog.json. Official Google Play payment policy and PyPI openpyxl 3.1.5 verified 2026-12-01; consult live provider docs before implementation. No live provider integration or endorsement claimed.
+
+## Public skill discovery sources
+- https://github.com/topics/skills — repository discovery, not vetted skill certification.
+- https://docs.github.com/en/rest/search — repository search API.
+- https://docs.gitlab.com/user/duo_agent_platform/customize/agent_skills/ — Agent Skills compatibility and runtime guidance.
+- https://docs.gitlab.com/api/projects/ and https://docs.gitlab.com/api/repositories/ — public project and tree discovery.
+- https://docs.gitlab.com/api/repository_files/ — pinned source inspection.
+Reviewed on 2026-12-01. No external implementation is vendored.

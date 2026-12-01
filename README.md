@@ -489,3 +489,7 @@ The repository is publicly visible, but no project license has been assigned yet
 ## Product lifecycle toolkit (optional)
 
 [Product research, copy, SEO/ASO/AEO and keyword analysis](references/product-lifecycle.md), [payment architecture](references/payments.md) and [subscriptions](references/subscriptions.md) are available across all four profiles. Offline review and synthetic simulation do not make live API calls. Keyword reports export JSON/CSV by default and XLSX only with explicit --xlsx and installed openpyxl. No Android dependency, tracking, account connection or extra build gate is introduced.
+
+### Dynamic skill discovery
+
+Discover additional public skills only when a task benefits from them. Search GitHub Topics and GitLab public projects, then inspect pinned source and review licenses and permissions; never automatically install discovered code. See [dynamic skill discovery](references/dynamic-skill-discovery.md).

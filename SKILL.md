@@ -48,6 +48,8 @@ For relevant advanced visual, documentation, asset, parallel-agent or skill-main
 
 For relevant product research, distribution, copy, payments or subscriptions, apply [product lifecycle engineering](references/product-lifecycle.md). These capabilities are optional and profile-aware; essential payment/privacy controls apply in every profile. No new mandatory selector, SDK, paid service or unrelated compilation gate. Communicate verified outcomes and concrete next actions without inferring medical conditions.
 
+For new, uncommon, recreation/migration or unresolved capability-gap tasks, apply [dynamic skill discovery](references/dynamic-skill-discovery.md) when useful: reuse existing capabilities first, then search relevant public GitHub/GitLab skills, review immutable source, license, dependencies and permissions, and adapt only what helps. Never auto-install or execute unreviewed code. No extra selector or mandatory search for routine work.
+
 ## Workflow
 1. After the mandatory conversation entry gate is satisfied, inspect requirements, existing files, Git state, architecture and toolchain. Preserve user changes. For existing projects run `python3 scripts/engine.py detect ROOT --details` when available. Choose appropriate stack and versions; preserve existing migrations and localization.
 2. Generate a starter only for new projects using `python3 scripts/create_project.py --help` (native or Compose). Implement actual requested functionality, replace samples and use relevant tests. No fabricated APIs or placeholder features.
@@ -68,6 +70,7 @@ Read only relevant files. Legacy GitHub-specific CI-only and controller rules de
 | Local and normal CI | [adaptive build](references/adaptive-build.md), [stable toolchain](references/stable-toolchain.md) |
 | Enterprise (all environments) | [portable enterprise release](references/enterprise-portable.md), [GitHub Actions](references/github-actions.md), [operational control](references/operational-v4.md), [CI economy](references/ci-economy.md), [automation](references/automation-v3.md) |
 | Security | [security audit](references/security-audit.md), [security](references/security.md), [security v6](references/security-v6.md), [supply chain](references/supply-chain.md) |
+| Capability gaps | [dynamic skill discovery](references/dynamic-skill-discovery.md) |
 | Extended tooling | [visual, diagrams, assets, agents and skill lifecycle](references/extended-capabilities.md) |
 | Performance and quality | [performance](references/performance.md), [quality v5](references/quality-v5.md) |
 | Cross-platform | [cross-platform](references/cross-platform-v4.md) |

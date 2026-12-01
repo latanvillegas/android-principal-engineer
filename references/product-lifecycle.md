@@ -39,3 +39,5 @@ Input: platform (web/google-play/other-store/ai-search), regions (explicit ISO a
 Lead with actual result and useful next action, distinguish verified, pending and blocked, group complex steps logically and preserve state. A concise progress-oriented style is optional on explicit request; no medical assumption, diagnosis, mandatory mode or artificial time estimate. Preserve technical depth and user-requested structure. Do work directly when authorized rather than shifting it to the user. Show failures with cause, evidence and next corrective step. Never claim asynchronous work or fake results.
 
 For billing/subscription implementation read [payments](payments.md) and [subscriptions](subscriptions.md). All commands listed above are subcommands of python3 scripts/quality_engine.py. Examples under templates/quality/product are synthetic fixtures only.
+
+For skill-specific research during a capability gap, use [dynamic skill discovery](dynamic-skill-discovery.md) rather than installing external research channels.
