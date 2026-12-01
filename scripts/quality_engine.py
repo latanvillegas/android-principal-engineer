@@ -3,7 +3,7 @@
 import argparse, json, sqlite3, subprocess, sys, zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from engines import design_extract,interaction,brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
+from engines import diagrams,assets,design_extract,interaction,brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
 from engines.common import read_json,json_text,require
 
 def main():
@@ -14,6 +14,8 @@ def main():
     a=s.add_parser('brand-audit'); a.add_argument('approved',type=Path); a.add_argument('observed',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
     a=s.add_parser('extract-design'); a.add_argument('root',type=Path); a.add_argument('output',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
     a=s.add_parser('interaction-review'); a.add_argument('input',type=Path)
+    a=s.add_parser('diagram'); a.add_argument('input',type=Path); a.add_argument('output',type=Path); a.add_argument('--format',choices=diagrams.FORMATS,required=True)
+    a=s.add_parser('asset-batch'); a.add_argument('root',type=Path); a.add_argument('input',type=Path); a.add_argument('output',type=Path)
     for name in ('contrast','motion','schedule','forecast','guard','frames'):
         a=s.add_parser(name); a.add_argument('input',type=Path)
         if name=='schedule': a.add_argument('--max-parallel',type=int,default=3)
@@ -39,6 +41,8 @@ def main():
         elif c=='brand-audit': out=brand.audit(read_json(a.approved),read_json(a.observed),a.profile)
         elif c=='extract-design': out=design_extract.export(a.root,a.output,a.profile)
         elif c=='interaction-review': out=interaction.review(read_json(a.input))
+        elif c=='diagram': out=diagrams.export(read_json(a.input),a.output,a.format)
+        elif c=='asset-batch': out=assets.batch(a.root,read_json(a.input),a.output)
         elif c=='contrast': out=design.audit_pairs(read_json(a.input))
         elif c=='motion': out=motion.audit(read_json(a.input))
         elif c=='schedule': out=planning.schedule(read_json(a.input),a.max_parallel)
