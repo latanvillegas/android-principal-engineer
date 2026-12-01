@@ -1,0 +1,7 @@
+{
+  "Button": {
+    "background": "themes.light.primary",
+    "text": "themes.light.on_primary",
+    "radius": "shape_dp.medium"
+  }
+}

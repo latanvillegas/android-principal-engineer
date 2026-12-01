@@ -211,6 +211,10 @@ python3 scripts/engine.py detect /path/to/project --details
 
 The opt-in report identifies literal versions and workflow review markers, not effective build logic or a successful build. AGP 9.x and AI Studio exports require project-specific review. Read [compatibility guidance](references/compatibility-patch.md). The single signed APK and existing release gates remain mandatory.
 
+## Extended engineering toolkit
+
+The [extended capabilities](references/extended-capabilities.md) support all four profiles: static DESIGN.md extraction, hierarchical tokens, optional industrial style, interaction review, Mermaid/PlantUML/Excalidraw sources, editable SVG concepts, verified PNG/WebP exports, isolated task handoff planning and skill validation/packaging/discovery. All are optional and independent of compilation. Actual external design tools, rendering and agent dispatch require available authorized runtimes.
+
 ## Release pipeline
 
 For explicitly selected FAST, STANDARD or PRODUCTION and a compatible selected environment, the adaptive path is `python3 build_android.py` on LOCAL or manual `android-build.yml` on GITHUB ACTIONS; named OTHER CI/CLOUD requires compatible authorized tooling. The following protected CMS/controller pipeline is the GitHub Actions implementation of ENTERPRISE, not a prerequisite for local or other CI. Use the portable enterprise route for those environments.

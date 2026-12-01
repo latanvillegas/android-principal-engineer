@@ -1,0 +1,29 @@
+{
+  "kind": "flowchart",
+  "nodes": [
+    {
+      "id": "UI",
+      "label": "Android UI"
+    },
+    {
+      "id": "VM",
+      "label": "ViewModel"
+    },
+    {
+      "id": "DB",
+      "label": "Room database"
+    }
+  ],
+  "edges": [
+    [
+      "UI",
+      "VM",
+      "event"
+    ],
+    [
+      "VM",
+      "DB",
+      "query"
+    ]
+  ]
+}

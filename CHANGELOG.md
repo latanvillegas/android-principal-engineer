@@ -7,6 +7,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Extend all operating profiles with static design extraction, hierarchical tokens, optional original monochrome style, interaction review, editable diagram and prototype sources, verified raster exports, parallel task handoffs and skill lifecycle/discovery. No new Android build dependency or default artifact.
+
 - Integrate Android-specific UI/UX and branding across FAST, STANDARD, PRODUCTION and ENTERPRISE with optional offline token export, concept preview and declared brand compliance audit.
 
 - Support ENTERPRISE on LOCAL, GITHUB ACTIONS and named OTHER CI/CLOUD with portable encrypted APK handoff, dependency inventory and equivalent isolated signing controls; remove CI-only advisory restriction.

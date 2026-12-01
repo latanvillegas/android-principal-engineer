@@ -75,3 +75,6 @@ If an app genuinely needs AI, evaluate model license, privacy, device/network bu
 
 ## Profile-aware brand design (unreleased v7)
 See [UI/UX and brand design](brand-ui-design.md) for the optional design-system and brand-audit commands, explicit operating profile, token schema, output and limitations.
+
+## Extended v7 tools
+See [extended capabilities](extended-capabilities.md) for design extraction, token hierarchy, optional style presets, motion review, diagram source, SVG concepts, verified raster exports, dispatch planning and skill lifecycle. These tools are optional, not Android build dependencies.

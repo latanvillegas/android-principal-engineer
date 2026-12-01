@@ -1,0 +1,25 @@
+{
+  "title": "Example screen",
+  "width": 360,
+  "height": 800,
+  "elements": [
+    {
+      "id": "Header",
+      "kind": "text",
+      "x": 16,
+      "y": 32,
+      "width": 320,
+      "height": 48,
+      "label": "Example app"
+    },
+    {
+      "id": "Action",
+      "kind": "button",
+      "x": 16,
+      "y": 150,
+      "width": 328,
+      "height": 48,
+      "label": "Continue"
+    }
+  ]
+}

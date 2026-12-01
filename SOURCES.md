@@ -82,3 +82,6 @@ The following user-supplied sources were identified in the preceding design revi
 Reviewed the user-supplied skill instructions and UI mockup script. Independently authored Android-specific adaptations; no upstream code, Acme brand, iOS layout presets or MuAPI/Flux dependency imported.
 - https://github.com/SamurAIGPT/Generative-Media-Skills/tree/main/library/visual/ui-design — component hierarchy, visual tokens and optional mockups.
 - https://github.com/anthropics/claude-cookbooks/tree/main/skills/custom_skills/applying-brand-guidelines — approved brand roles, consistent typography and explicit compliance review.
+
+## Extended v7 capabilities — 13 reviewed sources
+The reviewed sources and adaptation scope are recorded in references/skill-catalog.json (10 GitHub skill references and three user-supplied archives: skill-creator (1).zip, internet-skill-finder.zip, photoshop-playbooks.zip). The individual Manus web skill was not verified and is excluded. Implementations are independently authored and scoped to Android engineering; no upstream scripts, proprietary brand assets, external API accounts or licenses are imported. Review source licenses before any future code reuse. See references/extended-capabilities.md for actual features and limits.

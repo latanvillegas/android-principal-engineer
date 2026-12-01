@@ -1,0 +1,28 @@
+[
+  {
+    "id": "UI",
+    "context": "Review UI components",
+    "reads": [
+      "app/src/ui"
+    ],
+    "writes": [
+      "app/src/ui"
+    ],
+    "depends_on": [],
+    "resources": [],
+    "acceptance": "Relevant verified checks"
+  },
+  {
+    "id": "DB",
+    "context": "Review persistence",
+    "reads": [
+      "app/src/data"
+    ],
+    "writes": [
+      "app/src/data"
+    ],
+    "depends_on": [],
+    "resources": [],
+    "acceptance": "Relevant verified checks"
+  }
+]

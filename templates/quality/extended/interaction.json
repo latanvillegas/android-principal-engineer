@@ -1,0 +1,18 @@
+[
+  {
+    "id": "Open",
+    "duration_ms": 180,
+    "curve": [
+      0.2,
+      0,
+      0.2,
+      1
+    ],
+    "frequency": "occasional",
+    "essential": false,
+    "respects_system_scale": true,
+    "interruptible": true,
+    "immediate_feedback": true,
+    "reduced_motion_alternative": true
+  }
+]
