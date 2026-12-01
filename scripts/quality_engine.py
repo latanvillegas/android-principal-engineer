@@ -3,7 +3,7 @@
 import argparse, json, sqlite3, subprocess, sys, zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from engines import market_research,discovery,research,copy_review,dispatch,design_handoff,diagrams,assets,design_extract,interaction,brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
+from engines import billing,retention,market_research,discovery,research,copy_review,dispatch,design_handoff,diagrams,assets,design_extract,interaction,brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
 from engines.common import read_json,json_text,require
 
 def main():
@@ -26,6 +26,8 @@ def main():
         if name=='copy-review': a.add_argument('localized',type=Path)
     a=s.add_parser('market-research'); a.add_argument('input',type=Path); a.add_argument('output',type=Path); a.add_argument('--xlsx',action='store_true'); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
     for name in ('discovery-audit','claim-review'):
+        a=s.add_parser(name); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    for name in ('billing-review','billing-simulate','retention-metrics','cancel-review'):
         a=s.add_parser(name); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
     for name in ('contrast','motion','schedule','forecast','guard','frames'):
         a=s.add_parser(name); a.add_argument('input',type=Path)
@@ -67,6 +69,10 @@ def main():
         elif c=='market-research': out=market_research.export(read_json(a.input),a.output,a.profile,a.xlsx)
         elif c=='discovery-audit': out=discovery.audit(a.input,a.profile)
         elif c=='claim-review': out=discovery.claims(read_json(a.input),a.profile)
+        elif c=='billing-review': out=billing.review(read_json(a.input),a.profile)
+        elif c=='billing-simulate': out=billing.simulate(read_json(a.input),a.profile)
+        elif c=='retention-metrics': out=retention.metrics(read_json(a.input),a.profile)
+        elif c=='cancel-review': out=retention.review(read_json(a.input),a.profile)
         elif c=='contrast': out=design.audit_pairs(read_json(a.input))
         elif c=='motion': out=motion.audit(read_json(a.input))
         elif c=='schedule': out=planning.schedule(read_json(a.input),a.max_parallel)
