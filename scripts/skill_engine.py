@@ -10,7 +10,8 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from engines import skill_lifecycle as skill, skill_discovery as discovery
 from engines.brand import PROFILES
-from engines import universal_discovery as universal
+from engines import universal_discovery as universal, resource_discovery as resources
+from engines.resource_paths import KINDS
 from engines.common import json_text, read_json
 
 def main():
@@ -29,8 +30,13 @@ def main():
     a=s.add_parser('search-source'); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('query'); a.add_argument('--limit',type=int,default=10); a.add_argument('--topic',choices=discovery.TOPICS,default='skills'); a.add_argument('--cache-output',type=Path)
     a=s.add_parser('scan-source'); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('repo'); a.add_argument('query')
     a=s.add_parser('inspect-source'); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('repo'); a.add_argument('commit'); a.add_argument('path'); a.add_argument('blob_sha')
-    a=s.add_parser('rank-sources'); a.add_argument('input',type=Path); a.add_argument('query'); a.add_argument('--profile',type=str.upper,choices=tuple(PROFILES),required=True)
+    a=s.add_parser('rank-sources'); a.add_argument('input',type=Path); a.add_argument('query'); a.add_argument('--profile',type=str.upper,choices=tuple(PROFILES),required=True); a.add_argument('--kind',choices=KINDS)
     a=s.add_parser('read-cache'); a.add_argument('input',type=Path); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('query'); a.add_argument('--max-age-minutes',type=int,default=60)
+    s.add_parser('resource-sources')
+    a=s.add_parser('resource-plan'); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(PROFILES),required=True)
+    a=s.add_parser('search-resource'); a.add_argument('provider',choices=tuple(universal.SOURCES)+tuple(resources.ADDITIONAL)); a.add_argument('query'); a.add_argument('--kind',choices=KINDS,default='any'); a.add_argument('--limit',type=int,default=10)
+    a=s.add_parser('scan-resource'); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('repo'); a.add_argument('query'); a.add_argument('--kind',choices=KINDS,default='any')
+    a=s.add_parser('inspect-resource'); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('repo'); a.add_argument('commit'); a.add_argument('path'); a.add_argument('blob_sha')
     args=p.parse_args()
     try:
         if args.cmd=='validate': out=skill.validate(args.root)
@@ -47,8 +53,13 @@ def main():
             if args.cache_output: universal.cache_write(args.cache_output,out)
         elif args.cmd=='scan-source': out=universal.scan(args.provider,args.repo,args.query)
         elif args.cmd=='inspect-source': out=universal.inspect(args.provider,args.repo,args.commit,args.path,args.blob_sha)
-        elif args.cmd=='rank-sources': out=universal.normalize(read_json(args.input),args.query,args.profile)
+        elif args.cmd=='rank-sources': out=universal.normalize(read_json(args.input),args.query,args.profile,args.kind)
         elif args.cmd=='read-cache': out=universal.cache_read(args.input,args.provider,args.query,args.max_age_minutes)
+        elif args.cmd=='resource-sources': out=resources.sources()
+        elif args.cmd=='resource-plan': out=resources.plan(read_json(args.input),args.profile)
+        elif args.cmd=='search-resource': out=resources.search(args.provider,args.query,args.limit,args.kind)
+        elif args.cmd=='scan-resource': out=universal.scan(args.provider,args.repo,args.query,resource_kind=args.kind)
+        elif args.cmd=='inspect-resource': out=universal.inspect(args.provider,args.repo,args.commit,args.path,args.blob_sha,resource=True)
         else: out=skill.inspect(args.repo,args.blob_sha)
         print(json_text(out),end='')
         return 0

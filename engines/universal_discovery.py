@@ -9,6 +9,7 @@ from urllib.parse import quote, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, build_opener
 from . import skill_discovery as original
 from .brand import profile_name
+from . import resource_paths as resources
 from .common import require, read_json, write_new, json_text, digest
 
 # Fixed public hosts. Web/authorized routes are not HTTP adapters.
@@ -119,6 +120,7 @@ def clean_text(value,limit):
     return ' '.join(value.split())[:limit]
 
 def search(provider,query,limit=10,topic='skills',fetch=None):
+    require(topic is None or topic in original.TOPICS,'Unsupported topic')
     row=entry(provider); query=keywords(query)
     require(type(limit) is int and 1<=limit<=30,'Invalid result limit')
     if row['route']!='api':
@@ -129,11 +131,10 @@ def search(provider,query,limit=10,topic='skills',fetch=None):
     if provider in ('github','gitlab'):
         # Original search implements strict ASCII query validation. Preserve its contract;
         # public multilingual search below uses a separate validated route.
-        if query.isascii():
-            return original.search(provider,query,limit,topic,fetch)
-        require(topic in original.TOPICS,'Unsupported topic')
+        if query.isascii() and (topic is not None or provider=='gitlab'):
+            return original.search(provider,query,limit,topic or 'skills',fetch)
         if provider=='github':
-            data=fetch(provider,'search/repositories?'+urlencode({'q':query+' topic:'+topic+' is:public archived:false','per_page':limit,'sort':'updated','order':'desc'}))
+            data=fetch(provider,'search/repositories?'+urlencode({'q':query+(' topic:'+topic if topic else '')+' is:public archived:false','per_page':limit,'sort':'updated','order':'desc'}))
             rows=data['items']; partial=bool(data.get('incomplete_results') or data.get('total_count',len(rows))>limit)
         else:
             rows=fetch(provider,'projects?'+urlencode({'search':query,'visibility':'public','archived':'false','simple':'true','per_page':limit}))
@@ -168,7 +169,8 @@ def search(provider,query,limit=10,topic='skills',fetch=None):
     return {'status':'DISCOVERY_ONLY','provider':provider,'query':query,'candidates':out,'partial':partial,
             'checked_at':original.checked(),'note':'Repository metadata only; not verified skills. Inspect pinned sources and license separately.'}
 
-def normalize(records,query,profile):
+def normalize(records,query,profile,preferred_kind=None):
+    if preferred_kind is not None: resources.kind(preferred_kind)
     profile=profile_name(profile); query=keywords(query)
     require(isinstance(records,list) and len(records)<=500,'Expected bounded candidate records')
     words=query.casefold().split()
@@ -179,7 +181,7 @@ def normalize(records,query,profile):
         title=clean_text(item['title'],200); desc=clean_text(item.get('description',''),500)
         require(title,'Missing title')
         kind=item.get('kind','repository')
-        require(kind in ('skill','repository','documentation','legacy-project'),'Invalid candidate type')
+        resources.kind(kind); require(kind!='any','Candidate must have a concrete kind')
         blob=item.get('blob_sha')
         if blob is not None: original.sha(blob)
         key=(url,kind)
@@ -188,7 +190,7 @@ def normalize(records,query,profile):
         record['relevance']=sum(w in hay for w in words)
         if key not in indexed or record['relevance']>indexed[key]['relevance']:
             indexed[key]=record
-    rows=sorted(indexed.values(),key=lambda r:(-r['relevance'],r['kind']!='skill',r['url']))
+    rows=sorted(indexed.values(),key=lambda r:(-r['relevance'],r['kind']!=preferred_kind if preferred_kind and preferred_kind!='any' else False,r['url']))
     # A declared matching blob groups potential mirrors without asserting verified identity.
     groups={}
     for r in rows:
@@ -245,10 +247,11 @@ def forge_context(provider,repo,fetch):
             and meta.get('internal') is not True and meta.get('visibility') in (None,'public'),'Expected selected public repository')
     return prefix,meta
 
-def scan(provider,repo,query,fetch=None):
+def scan(provider,repo,query,fetch=None,*,resource_kind='skill'):
+    resources.kind(resource_kind)
     entry(provider)
     if provider in ('github','gitlab'):
-        return original.scan(provider,repo,query,fetch or fetch_json)
+        return original.scan(provider,repo,query,fetch or fetch_json,resource_kind=resource_kind)
     if provider not in FORGE:
         return {'status':'ROUTE_REQUIRED','provider':provider,'repository':repo,
                 'note':'Use actual authorized read-only tools to locate SKILL.md and pin source identity; no bundled source-inspection adapter.'}
@@ -268,23 +271,23 @@ def scan(provider,repo,query,fetch=None):
     matches=[]; seen=set()
     for item in rows:
         path=item.get('path','')
-        if item.get('type')!='blob' or item.get('mode') not in ('100644','100755') or not (path=='SKILL.md' or path.endswith('/SKILL.md')):
+        if item.get('type')!='blob' or item.get('mode') not in ('100644','100755') or not resources.match(path,resource_kind):
             continue
         if not all(w in path.casefold() or w in repo.casefold() for w in query.casefold().split()):
             continue
-        original.source_path(path)
+        resources.path_value(path)
         if path in seen: continue
         seen.add(path)
-        matches.append({'path':path,'blob_sha':original.sha(item['sha']),'commit':ref,'status':'UNREVIEWED_SKILL'})
+        matches.append({'path':path,'blob_sha':original.sha(item['sha']),'commit':ref,'kind':resources.classify(path),'status':'UNREVIEWED_SKILL' if resource_kind=='skill' else 'UNREVIEWED_RESOURCE'})
         if len(matches)==100: partial=True; break
     return {'status':'DISCOVERY_ONLY','provider':provider,'repository':repo,'commit':ref,
             'matches':matches,'partial':partial,'checked_at':original.checked(),
             'note':'Bounded path-name search, not source review; empty result does not prove absence.'}
 
-def inspect(provider,repo,commit,path,blob_sha,fetch=None):
-    entry(provider); commit=original.sha(commit); path=original.source_path(path); blob_sha=original.sha(blob_sha)
+def inspect(provider,repo,commit,path,blob_sha,fetch=None,*,resource=False):
+    entry(provider); commit=original.sha(commit); path=resources.path_value(path) if resource else original.source_path(path); blob_sha=original.sha(blob_sha)
     if provider in ('github','gitlab'):
-        return original.inspect(provider,repo,commit,path,blob_sha,fetch or fetch_json)
+        return original.inspect(provider,repo,commit,path,blob_sha,fetch or fetch_json,resource=resource)
     if provider not in FORGE:
         return {'status':'ROUTE_REQUIRED','provider':provider,'repository':repo,
                 'note':'Use an authorized source reader and independently verify the selected immutable revision and license.'}

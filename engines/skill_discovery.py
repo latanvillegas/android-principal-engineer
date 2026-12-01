@@ -9,6 +9,7 @@ from urllib.parse import quote, urlencode, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from .common import require, digest
 from .brand import profile_name
+from . import resource_paths as resources
 
 HOSTS={'github':'https://api.github.com/', 'gitlab':'https://gitlab.com/api/v4/'}
 TOPICS=('skills','agent-skills','claude-skills','ai-skills')
@@ -98,7 +99,8 @@ def context(provider,repo,fetch):
         prefix='projects/'+str(pid)
     return prefix,meta
 
-def scan(provider,repo,query,fetch=None):
+def scan(provider,repo,query,fetch=None,*,resource_kind='skill'):
+    resources.kind(resource_kind)
     require(provider in HOSTS,'Unknown provider')
     query=query_text(query); fetch=fetch or public_json
     prefix,meta=context(provider,repo,fetch)
@@ -123,21 +125,21 @@ def scan(provider,repo,query,fetch=None):
     matches=[]; words=query.casefold().split()
     for item in entries:
         path=item.get('path','')
-        if item.get('type')!='blob' or item.get('mode') not in ('100644','100755') or not (path=='SKILL.md' or path.endswith('/SKILL.md')):
+        if item.get('type')!='blob' or item.get('mode') not in ('100644','100755') or not resources.match(path,resource_kind):
             continue
         if not all(w in path.casefold() or w in repo.casefold() for w in words):
             continue
-        source_path(path)
+        resources.path_value(path)
         matches.append({'path':path,'blob_sha':sha(item['sha' if provider=='github' else 'id']),
-                        'commit':ref,'status':'UNREVIEWED_SKILL'})
+                        'commit':ref,'kind':resources.classify(path),'status':'UNREVIEWED_SKILL' if resource_kind=='skill' else 'UNREVIEWED_RESOURCE'})
         if len(matches)==100: partial=True; break
     return {'status':'DISCOVERY_ONLY','provider':provider,'repository':repo,'commit':ref,'checked_at':checked(),
             'matches':matches,'partial':partial,'archived':bool(meta.get('archived')),
             'note':'Bounded file-name discovery only. Empty result does not prove no skill exists. No source executed.'}
 
-def inspect(provider,repo,commit,path,blob_sha,fetch=None):
+def inspect(provider,repo,commit,path,blob_sha,fetch=None,*,resource=False):
     require(provider in HOSTS,'Unknown provider')
-    commit=sha(commit); path=source_path(path); blob_sha=sha(blob_sha)
+    commit=sha(commit); path=resources.path_value(path) if resource else source_path(path); blob_sha=sha(blob_sha)
     fetch=fetch or public_json
     prefix,meta=context(provider,repo,fetch)
     if provider=='github':
