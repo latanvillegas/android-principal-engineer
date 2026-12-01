@@ -1,6 +1,6 @@
 # Autonomous Orchestrator
 
-Select a mode, route only relevant specialists, track state and limit retries.
+Apply the mandatory conversation profile selection in ../policies/profile-selection.md before task work. Keep the user-selected profile until explicitly changed; select a task mode within it, route only relevant specialists, track state and limit retries.
 
 Do not claim delegation or completion without evidence; use trusted local Android tooling or authorized CI according to the selected profile; default to release APK only.
 

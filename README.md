@@ -82,6 +82,19 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ## Quick start
 
+### Choose your conversation profile
+
+Each new conversation starts without an active profile. Before beginning the requested engineering work, the skill must ask in Spanish which profile you want to use, unless you already explicitly chose one in your first message.
+
+| Selection | Profile | Purpose |
+|---|---|---|
+| 1 | FAST | Direct implementation and essential checks |
+| 2 | STANDARD | Professional engineering and broader testing |
+| 3 | PRODUCTION | Production quality, security and release verification |
+| 4 | ENTERPRISE | Protected CI, controller and isolated signing |
+
+There is no default profile. Your choice stays active for the entire conversation and applies to follow-up tasks. Say `Cambia a PRODUCTION` (or any other profile) to switch immediately. A new conversation asks again. The default deliverable remains one signed release APK in every profile; choosing a profile never enables debug or AAB implicitly. See the [conversation profile contract](policies/profile-selection.md).
+
 ### 1. Clone the complete skill
 
 ```bash
@@ -196,7 +209,7 @@ The opt-in report identifies literal versions and workflow review markers, not e
 
 ## Release pipeline
 
-The default adaptive path is `python3 build_android.py` locally or manual `android-build.yml` in authorized CI. The following protected CMS/controller pipeline is optional ENTERPRISE, not a prerequisite for ordinary builds.
+For explicitly selected FAST, STANDARD or PRODUCTION, the adaptive path is `python3 build_android.py` locally or manual `android-build.yml` in authorized CI. The following protected CMS/controller pipeline is optional ENTERPRISE, not a prerequisite for ordinary builds.
 
 ```mermaid
 flowchart TD

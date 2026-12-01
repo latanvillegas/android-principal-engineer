@@ -1,6 +1,6 @@
 # Adaptive build: release first
 
-Use trusted local tooling or authorized CI. Default to exactly one signed verified universal app-release.apk; never generate debug, AAB, APKS, XAPK, split, test or second distributable as a fallback.
+Before applying this workflow, obtain and retain the user's explicit conversation profile per [profile selection](../policies/profile-selection.md). This normal workflow serves FAST, STANDARD and PRODUCTION; ENTERPRISE uses the protected workflow. Use trusted local tooling or authorized CI. Default to exactly one signed verified universal app-release.apk; never generate debug, AAB, APKS, XAPK, split, test or second distributable as a fallback.
 
 Generated native/Compose project:
 - Use the pinned recent stable JDK/Gradle/SDK/Build Tools in stable-toolchain.md. The builder verifies its pinned Gradle wrapper or installed Gradle. Provision missing official tools when authorized; existing apps use their own compatible stack.
