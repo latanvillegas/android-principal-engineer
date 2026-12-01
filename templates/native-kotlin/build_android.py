@@ -50,7 +50,7 @@ def sdk_path(value):
     path = value or os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
     require(path, 'Android SDK not found; configure ANDROID_HOME or --sdk')
     sdk = Path(path).expanduser().resolve()
-    require((sdk / 'platforms/android-37/android.jar').is_file(), 'Missing stable Android SDK platform 37')
+    require((sdk / 'platforms/android-36/android.jar').is_file(), 'Missing stable Android SDK platform 36')
     tools = sdk / 'build-tools' / BUILD_TOOLS
     require(all(release_apk.executable(tools / n).is_file() for n in ('apksigner', 'zipalign')),
             'Missing Android Build Tools ' + BUILD_TOOLS)

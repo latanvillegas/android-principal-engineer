@@ -114,7 +114,10 @@ def scan(provider,repo,query,fetch=None,*,resource_kind='skill'):
     else:
         commit=fetch(provider,prefix+'/repository/commits/'+quote(branch,safe=''))
         ref=sha(commit['id'])
-        entries=[]; partial=True
+        # Root entries first: recursive pagination can otherwise omit README or LICENSE.
+        entries=fetch(provider,prefix+'/repository/tree?'+urlencode({'ref':ref,'recursive':'false','per_page':100,'page':1}))
+        require(isinstance(entries,list) and len(entries)<=100,'Invalid root tree page')
+        partial=True
         for page in range(1,4):
             rows=fetch(provider,prefix+'/repository/tree?'+urlencode({'ref':ref,'recursive':'true','per_page':100,'page':page}))
             require(isinstance(rows,list) and len(rows)<=100,'Invalid tree page')
@@ -122,7 +125,7 @@ def scan(provider,repo,query,fetch=None,*,resource_kind='skill'):
             if len(rows)<100:
                 partial=False; break
     require(isinstance(entries,list),'Invalid tree')
-    matches=[]; words=query.casefold().split()
+    matches=[]; seen=set(); words=query.casefold().split()
     for item in entries:
         path=item.get('path','')
         if item.get('type')!='blob' or item.get('mode') not in ('100644','100755') or not resources.match(path,resource_kind):
@@ -130,6 +133,8 @@ def scan(provider,repo,query,fetch=None,*,resource_kind='skill'):
         if not all(w in path.casefold() or w in repo.casefold() for w in words):
             continue
         resources.path_value(path)
+        if path in seen: continue
+        seen.add(path)
         matches.append({'path':path,'blob_sha':sha(item['sha' if provider=='github' else 'id']),
                         'commit':ref,'kind':resources.classify(path),'status':'UNREVIEWED_SKILL' if resource_kind=='skill' else 'UNREVIEWED_RESOURCE'})
         if len(matches)==100: partial=True; break

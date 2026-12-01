@@ -32,7 +32,12 @@ def verify(provider):
     query,selected=PROBES[provider]
     row={'provider':provider,'query':query,'mode':'LIVE_HTTP','status':'UNVERIFIED','checks':{}}
     try:
-        result=r.search(provider,query,limit=5)
+        def real_fetch(p,route):
+            data=u.fetch_json(p,route)
+            if p=='gitee' and isinstance(data,list):
+                row['checks']['response_shape']={'raw_rows':len(data),'visibility_fields':[{k:x[k] for k in ('private','public','visibility','internal','fork','archived') if k in x} for x in data[:5]]}
+            return data
+        result=r.search(provider,query,limit=5,fetch=real_fetch)
         candidates=result['candidates']
         if not candidates:
             row['checks']['search']={'status':'EMPTY','candidate_count':0}
@@ -67,7 +72,7 @@ def main():
     selected=list(dict.fromkeys(a.provider or PROBES))
     with ThreadPoolExecutor(max_workers=3) as pool:
         rows=list(pool.map(verify,selected))
-    report={'mode':'LIVE_HTTP','checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+    report={'not_checked':[p for p in PROBES if p not in selected],'mode':'LIVE_HTTP','checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
             'providers':rows,'status':'PASS' if all(x['status'].startswith('VERIFIED_') for x in rows) else 'INCOMPLETE',
             'note':'Real public requests only. Verification limited to these operations, repositories, time and runner. Unverified does not mean nonexistent.'}
     content=json.dumps(report,indent=2,ensure_ascii=True)+'\n'

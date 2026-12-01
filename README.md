@@ -157,7 +157,7 @@ These commands generate functional sample projects, not completed products. Impl
 | Kotlin | 2.4.21 (built-in) |
 | Gradle | 9.7.0 |
 | Java | JDK 17 |
-| Compile / target SDK | 37 |
+| Compile / target SDK | 36 |
 | Minimum SDK | API 24 |
 
 This is a recent stable documentation-checked baseline, pending real build validation; see [stable toolchain](references/stable-toolchain.md). Preserve a compatible existing toolchain; see [existing project compatibility](references/compatibility-patch.md). CI provisions Gradle when a wrapper is absent; a committed wrapper must pass JAR and distribution verification. No wrapper binary is bundled.

@@ -1,6 +1,6 @@
 # Stable compatible toolchain selection
 
-Checked 2026-12-01 using official releases and compatibility tables. Proposed starter pins: AGP 9.3.1, Gradle 9.7.0, Kotlin 2.4.21 with built-in Kotlin, JDK 17, compile/target SDK 37, min SDK 24, Build Tools 36.0.0. Compose BOM 2026.11.01, compiler plugin 2.4.21 and Activity 1.13.0. This is a documentation-checked baseline, not a proven Android build.
+Checked 2026-12-01 using official releases and compatibility tables. Proposed starter pins: AGP 9.3.1, Gradle 9.7.0, Kotlin 2.4.21 with built-in Kotlin, JDK 17, compile/target SDK 36, min SDK 24, Build Tools 36.0.0. Compose BOM 2026.11.01, compiler plugin 2.4.21 and Activity 1.13.0. This baseline is under real integration validation. The initial API 37 starter failed actual SDK provisioning on GitHub Actions (run 46678116901: sdkmanager could not find platforms;android-37). API 36 is the explicit revised stable starter target pending real build evidence, not an automatic downgrade of existing user projects. Recheck available stable SDK packages before changing the starter pin.
 
 Gradle 9.9.3 and AGP 9.5.3 are newer stable versions, but Kotlin 2.4.21's published fully supported range ends at Gradle 9.7.0 and AGP 9.3.1. Choose a mutually compatible baseline over mixing newest independent releases. JDK 17 and Build Tools 36.0.0 are documented AGP defaults.
 
@@ -12,7 +12,7 @@ Gradle 9.9.3 and AGP 9.5.3 are newer stable versions, but Kotlin 2.4.21's publis
 - https://gradle.org/release-checksums/
 - https://developer.android.com/blog/posts/jetpack-compose-november-2026-release
 - https://developer.android.com/jetpack/androidx/releases/activity
-- https://developer.android.com/about/versions/17/setup-sdk
+- https://developer.android.com/about/versions/16/setup-sdk
 
 Before new projects and deliberate upgrades, recheck current stable releases, compatibility (including Compose/KSP/NDK as needed), official wrapper hashes, SDK availability, target API changes and actual build results. Pin exact versions, update both templates and workflows together. Preserve compatible existing tooling; never use previews or dynamic versions by default.
 

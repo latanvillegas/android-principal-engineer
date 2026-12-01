@@ -49,8 +49,8 @@ jobs:
         run: |
           set -euo pipefail
           sdk="${ANDROID_HOME:?Missing Android SDK}"
-          if [[ ! -f "$sdk/platforms/android-37/android.jar" ]]; then
-            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37'
+          if [[ ! -f "$sdk/platforms/android-36/android.jar" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
           fi
           if [[ ! -x "$sdk/build-tools/36.0.0/apksigner" || ! -x "$sdk/build-tools/36.0.0/zipalign" ]]; then
             "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'

@@ -294,7 +294,7 @@ def inspect(provider,repo,commit,path,blob_sha,fetch=None,*,resource=False):
     fetch=fetch or fetch_json
     prefix,meta=forge_context(provider,repo,fetch)
     data=fetch(provider,prefix+'/contents/'+quote(path,safe='/')+'?'+urlencode({'ref':commit}))
-    require(data.get('type')=='file' and data.get('mode') in ('100644','100755')
+    require(data.get('type')=='file' and data.get('mode') in (None,'100644','100755')
             and data.get('path')==path and data.get('sha')==blob_sha and data.get('encoding')=='base64','Unexpected source identity')
     size=data.get('size')
     require(type(size) is int and 0<size<=original.MAX_SOURCE,'Invalid source size')

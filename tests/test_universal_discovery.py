@@ -74,7 +74,7 @@ class UniversalDiscoveryTests(unittest.TestCase):
                         {'path':'symlink/SKILL.md','type':'blob','mode':'120000','sha':blob}]}
                 if '/contents/' in route:
                     self.assertIn('ref='+commit,route)
-                    return {'path':path,'type':'file','mode':'100644','sha':blob,'encoding':'base64','size':len(raw),'content':base64.b64encode(raw).decode()}
+                    return {'path':path,'type':'file','sha':blob,'encoding':'base64','size':len(raw),'content':base64.b64encode(raw).decode()}
                 return {'full_name':'demo/skills','private':False,'default_branch':'main'}
             found=u.scan(provider,'demo/skills','android',fake)
             self.assertEqual(len(found['matches']),1)

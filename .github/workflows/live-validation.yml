@@ -9,6 +9,11 @@ on:
       - 'templates/native-kotlin/**'
       - 'templates/jetpack-compose/**'
   workflow_dispatch:
+    inputs:
+      include_codeberg:
+        description: Include Codeberg (only after provider rate limit has cleared)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -23,7 +28,17 @@ jobs:
         with:
           persist-credentials: false
       - name: Query real public APIs and verify actual source hashes
-        run: python3 scripts/verify_live_resources.py
+        env:
+          INCLUDE_CODEBERG: ${{ inputs.include_codeberg }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$INCLUDE_CODEBERG" == true ]]; then
+            python3 scripts/verify_live_resources.py
+          else
+            echo 'Codeberg not re-probed automatically after observed HTTP 429 (run 46678116901).'
+            python3 scripts/verify_live_resources.py --provider github --provider gitlab --provider gitee --provider gitea --provider forgejo
+          fi
   release-smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -49,8 +64,8 @@ jobs:
         run: |
           set -euo pipefail
           sdk="${ANDROID_HOME:?Missing SDK}"
-          "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'build-tools;36.0.0'
-          test -f "$sdk/platforms/android-37/android.jar"
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          test -f "$sdk/platforms/android-36/android.jar"
           gradle --version
       - name: Generate fresh test-only project and compile real release APK
         env:
