@@ -170,7 +170,7 @@ def verify_remote(repo,sha,run_id,expected_sha):
     server_digest=a.get('digest')
     require(isinstance(server_digest,str) and server_digest=='sha256:'+hashlib.sha256(archive).hexdigest(),'Artifact archive digest missing or mismatched')
     result=artifact_hash(archive); require(result['sha256']==expected_sha,'APK digest mismatch')
-    return {**result,'status':'REMOTE_ARTIFACT_MATCHED','repository':repo,'commit':sha,'run_id':run_id,'artifact_id':a['id'],'note':'Run and bytes verified. Separately verify APK signature, manifest, version, reviewed workflow and current inputs.'}
+    return {**result,'status':'REMOTE_ARTIFACT_MATCHED','repository':repo,'commit':sha,'run_id':run_id,'artifact_id':a['id'],'artifact_count':len(rows),'final_only':names==[ARTIFACT],'note':'Run and bytes verified. Separately verify APK signature, manifest, version, reviewed workflow and current inputs.'+(' Historical/internal transfer remains: not evidence of completed single-artifact cleanup.' if names!=[ARTIFACT] else '')}
 
 def verify_existing(apk,sdk,appid,cert,build_tools="35.0.0"):
     apk=Path(apk); sdk=Path(sdk); cert=hexstr(cert,64)

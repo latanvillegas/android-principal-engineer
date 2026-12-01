@@ -7,6 +7,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Retain exactly one final APK artifact on successful protected CI runs; remove the current run's encrypted CMS by immutable ID only after verified final upload, with cleanup-only recovery. Inherit repository retention for final artifacts and upload only the selected file in normal CI. Use reviewed Node.js 24 action pins; reserve three additional minutes in the protected controller for the separate cleanup job.
+
 - Remove emulator provisioning, creation, boot and automated runtime smoke execution. Keep portable isolated release validation manual-only; no emulator prerequisite or additional distributable in any profile or build environment.
 
 - Respond to real validation failures: prioritize GitLab root files, accept documented Forgejo contents responses without a mode field while retaining type/path/blob verification, respect Codeberg rate limiting, and revise the starter SDK pin to API 36 after API 37 was unavailable in the actual SDK manager.

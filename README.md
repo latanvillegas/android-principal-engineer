@@ -510,3 +510,7 @@ Unit regression tests are separate from the Real integration validation workflow
 ### No emulator dependency
 
 No profile or compilation environment builds, downloads, installs, creates or starts an emulator. Release compilation uses the required JDK, Gradle, SDK platform and Build Tools only. Runtime checks are separate, explicitly requested and use an already available authorized device. The portable signing validation is manual-only, release-only and does not provision an emulator.
+
+### Final artifact lifecycle
+
+Normal GitHub CI uploads only the selected file. ENTERPRISE retains the encrypted CMS handoff for one day on failed signing, then removes it after verified final upload using a separate job with Actions write permission and no signing secrets. A successful workflow leaves exactly one app-release-apk artifact. Final retention inherits repository settings. No emulator, debug, AAB or extra Android deliverable by default. Never recompile to fix artifact cleanup; recover only the failed cleanup job.

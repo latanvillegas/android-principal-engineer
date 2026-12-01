@@ -111,3 +111,8 @@ Additional scoped web destinations: https://developer.android.com/, https://kotl
 
 ## CI action provenance (2026-12-01)
 Verified release tags and commit objects through the public GitHub API: actions/checkout v7.0.1 3d3c42e5aac5ba805825da76410c181273ba90b1; actions/setup-java v6.3.0 d1374f8ac74474200d16ef8ecee22c7ae7a51880; gradle/actions/setup-gradle v6.4.1 8da46b539cd8fe6ab27ca75128919a18d757604c; actions/upload-artifact v7.0.2 cf430e030ddbb5b0abf93d22962f4752f3646cd9; actions/download-artifact v8.0.2 9000827ccba6bdab643e8b6fd33ac0654aef8333. Node 24 actions replace older pins. Actual CI execution is independently verified by workflow logs.
+
+## Artifact lifecycle
+- https://docs.github.com/en/rest/actions/artifacts — list artifacts by run and delete by ID, Actions write permission and HTTP 204.
+- https://github.com/actions/upload-artifact/blob/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml — pinned Node.js 24 action; repository-default retention (0).
+Actual lifecycle probe run 46690885960 passed on 2026-12-01; no production signature claimed.
