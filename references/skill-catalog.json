@@ -1,0 +1,93 @@
+[
+  {
+    "name": "Stitch extract-design-md",
+    "source": "https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-design/skills/extract-design-md",
+    "adaptation": "Android design extraction static inventory",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Tailwind design system",
+    "source": "https://github.com/wshobson/agents/tree/main/plugins/frontend-mobile-development/skills/tailwind-design-system",
+    "adaptation": "design token hierarchy semantic components web",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Emil design engineering",
+    "source": "https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng",
+    "adaptation": "interaction motion gestures feedback",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Nothing design",
+    "source": "https://github.com/dominikmartn/nothing-design-skill/tree/main/nothing-design",
+    "adaptation": "optional industrial monochrome design",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Excalidraw diagrams",
+    "source": "https://github.com/github/awesome-copilot/tree/main/skills/excalidraw-diagram-generator",
+    "adaptation": "editable structural diagrams",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Markdown Mermaid writing",
+    "source": "https://github.com/K-Dense-AI/scientific-agent-skills/tree/main/skills/markdown-mermaid-writing",
+    "adaptation": "diagram source documentation validation",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Penpot UIUX design",
+    "source": "https://github.com/github/awesome-copilot/tree/main/skills/penpot-uiux-design",
+    "adaptation": "optional design handoff prototype",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "PlantUML ASCII",
+    "source": "https://github.com/github/awesome-copilot/tree/main/skills/plantuml-ascii",
+    "adaptation": "text diagrams optional local renderer",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Hyperframes cut-the-curve",
+    "source": "https://github.com/heygen-com/hyperframes/tree/main/.claude/skills/cut-the-curve",
+    "adaptation": "intro motion velocity continuity",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Dispatching parallel agents",
+    "source": "https://github.com/obra/superpowers/tree/main/skills/dispatching-parallel-agents",
+    "adaptation": "independent task handoff conflict review",
+    "kind": "public-reference",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Skill creator",
+    "source": "skill-creator (1).zip",
+    "adaptation": "skill lifecycle validation packaging progressive disclosure",
+    "kind": "user-supplied-archive",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Internet skill finder",
+    "source": "internet-skill-finder.zip",
+    "adaptation": "explicit source discovery and offline catalog",
+    "kind": "user-supplied-archive",
+    "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Photoshop playbooks",
+    "source": "photoshop-playbooks.zip",
+    "adaptation": "verified raster batch exports and retained output routing",
+    "kind": "user-supplied-archive",
+    "reviewed": "2026-12-01"
+  }
+]
