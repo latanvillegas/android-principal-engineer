@@ -56,3 +56,12 @@ class ResourceTests(unittest.TestCase):
     def test_resource_ranking(self):
         rows=[{'provider':'github','url':'https://github.com/a/b','title':'Android Player','kind':'application'},{'provider':'github','url':'https://github.com/a/c','title':'Android Player','kind':'skill'}]
         self.assertEqual(u.normalize(rows,'Android Player','FAST','application')['candidates'][0]['kind'],'application')
+
+    def test_official_resources_in_ranker(self):
+        rows=[{'provider':'android-docs','url':'https://developer.android.com/media/media3','title':'Android Media3','kind':'documentation'},
+              {'provider':'maven-central','url':'https://central.sonatype.com/artifact/androidx.media3/media3-exoplayer','title':'Media3','kind':'library'}]
+        result=r.rank(rows,'Media3','STANDARD','documentation')
+        self.assertEqual(result['distinct_count'],2)
+        self.assertEqual(result['candidates'][0]['kind'],'documentation')
+        with self.assertRaises(ValueError):
+            r.canonical_url('android-docs','https://developer.android.com.evil.example/path')

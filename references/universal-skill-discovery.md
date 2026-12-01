@@ -54,3 +54,6 @@ All commands use python3 scripts/skill_engine.py:
 - read-cache PATH PROVIDER QUERY [--max-age-minutes 60]: read explicit public metadata cache (1–1440 minutes); stale/future cache returns CACHE_EXPIRED. Search cache is optional, fresh path only, never overwrites. No raw skill text, auth fields or private data should be stored. Revalidate source before use; no automatic persistent cache or polling.
 
 Tests mock provider responses and exercise ranking, URL scope, freshness, profile plans and pinned source hashes. Live access and real provider schemas need verification at execution time. A route-required result is not a successful search. No app build dependency, paid service, account or extra artifact is introduced.
+
+## General research extension
+For non-skill-specific tasks, use [Universal Resource Discovery](universal-resource-discovery.md). Do not apply the skills topic or SKILL.md-only scan to general library, app, documentation, fix, source or other resource research. Existing commands remain available for skill-specific discovery.

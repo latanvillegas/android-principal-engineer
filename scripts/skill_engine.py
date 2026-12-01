@@ -53,7 +53,7 @@ def main():
             if args.cache_output: universal.cache_write(args.cache_output,out)
         elif args.cmd=='scan-source': out=universal.scan(args.provider,args.repo,args.query)
         elif args.cmd=='inspect-source': out=universal.inspect(args.provider,args.repo,args.commit,args.path,args.blob_sha)
-        elif args.cmd=='rank-sources': out=universal.normalize(read_json(args.input),args.query,args.profile,args.kind)
+        elif args.cmd=='rank-sources': out=resources.rank(read_json(args.input),args.query,args.profile,args.kind)
         elif args.cmd=='read-cache': out=universal.cache_read(args.input,args.provider,args.query,args.max_age_minutes)
         elif args.cmd=='resource-sources': out=resources.sources()
         elif args.cmd=='resource-plan': out=resources.plan(read_json(args.input),args.profile)

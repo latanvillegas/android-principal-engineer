@@ -31,3 +31,5 @@ No credentials, token forwarding, arbitrary hosts or redirects. API failures are
 
 ## Universal provider expansion
 For new capability gaps use [Universal Skill Discovery](universal-skill-discovery.md), the 18-source registry, optional public metadata APIs, scoped web research, authorized enterprise routes, ranking and cache. Existing GitHub/GitLab commands remain supported. No automatic provider-wide search.
+
+For general research, use [Universal Resource Discovery](universal-resource-discovery.md), not the skill-only route. Determine resource types from the actual user goal.

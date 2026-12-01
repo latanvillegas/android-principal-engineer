@@ -48,7 +48,7 @@ For relevant advanced visual, documentation, asset, parallel-agent or skill-main
 
 For relevant product research, distribution, copy, payments or subscriptions, apply [product lifecycle engineering](references/product-lifecycle.md). These capabilities are optional and profile-aware; essential payment/privacy controls apply in every profile. No new mandatory selector, SDK, paid service or unrelated compilation gate. Communicate verified outcomes and concrete next actions without inferring medical conditions.
 
-For new, uncommon, recreation/migration or unresolved capability-gap tasks, apply [dynamic skill discovery](references/dynamic-skill-discovery.md) when useful: reuse existing capabilities first, then use the [universal discovery registry](references/universal-skill-discovery.md) to search relevant specialized catalogs, public repositories and authorized enterprise sources, review immutable source, license, dependencies and permissions, and adapt only what helps. Never auto-install or execute unreviewed code. No extra selector or mandatory search for routine work.
+For research requested by the user, new/uncommon functionality, recreation, migration, repair or capability gaps, apply [universal resource discovery](references/universal-resource-discovery.md) when useful. Derive resource types from the task: apps, libraries, APIs, SDKs, code, examples, templates, documentation, tests, issues/fixes, pipelines, design, assets, datasets, standards, tools, plugins or skills. Search relevant official sources and public or authorized repositories; never restrict general research to SKILL.md or the skills topic. Review actual source, license, dependencies, compatibility and permissions; adapt only what helps. No automatic installation or execution, third selector or mandatory search for routine work.
 
 ## Workflow
 1. After the mandatory conversation entry gate is satisfied, inspect requirements, existing files, Git state, architecture and toolchain. Preserve user changes. For existing projects run `python3 scripts/engine.py detect ROOT --details` when available. Choose appropriate stack and versions; preserve existing migrations and localization.
@@ -70,7 +70,7 @@ Read only relevant files. Legacy GitHub-specific CI-only and controller rules de
 | Local and normal CI | [adaptive build](references/adaptive-build.md), [stable toolchain](references/stable-toolchain.md) |
 | Enterprise (all environments) | [portable enterprise release](references/enterprise-portable.md), [GitHub Actions](references/github-actions.md), [operational control](references/operational-v4.md), [CI economy](references/ci-economy.md), [automation](references/automation-v3.md) |
 | Security | [security audit](references/security-audit.md), [security](references/security.md), [security v6](references/security-v6.md), [supply chain](references/supply-chain.md) |
-| Capability gaps | [dynamic skill discovery](references/dynamic-skill-discovery.md) |
+| Research and capability gaps | [universal resource discovery](references/universal-resource-discovery.md), [skill-specific discovery](references/dynamic-skill-discovery.md) |
 | Extended tooling | [visual, diagrams, assets, agents and skill lifecycle](references/extended-capabilities.md) |
 | Performance and quality | [performance](references/performance.md), [quality v5](references/quality-v5.md) |
 | Cross-platform | [cross-platform](references/cross-platform-v4.md) |

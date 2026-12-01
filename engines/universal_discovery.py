@@ -169,15 +169,15 @@ def search(provider,query,limit=10,topic='skills',fetch=None):
     return {'status':'DISCOVERY_ONLY','provider':provider,'query':query,'candidates':out,'partial':partial,
             'checked_at':original.checked(),'note':'Repository metadata only; not verified skills. Inspect pinned sources and license separately.'}
 
-def normalize(records,query,profile,preferred_kind=None):
+def normalize(records,query,profile,preferred_kind=None,*,url_resolver=None):
     if preferred_kind is not None: resources.kind(preferred_kind)
     profile=profile_name(profile); query=keywords(query)
     require(isinstance(records,list) and len(records)<=500,'Expected bounded candidate records')
     words=query.casefold().split()
     indexed={}
     for item in records:
-        provider=item['provider']; entry(provider)
-        url=canonical_url(provider,item['url'])
+        provider=item['provider']
+        url=(url_resolver or canonical_url)(provider,item['url'])
         title=clean_text(item['title'],200); desc=clean_text(item.get('description',''),500)
         require(title,'Missing title')
         kind=item.get('kind','repository')

@@ -105,3 +105,6 @@ Reviewed on 2026-12-01. No external implementation is vendored.
 - https://sourcecraft.dev/, https://gitflic.ru/, https://gitcode.com/, https://atomgit.com/, https://sourceforge.net/ — public research routes, not bundled HTTP adapters.
 - https://azure.microsoft.com/products/devops, https://bitbucket.org/, https://help.aliyun.com/en/yunxiao/, https://coding.net/ — authorized workspace routes; no bundled authenticated adapter.
 Reviewed documentation and registry routes on 2026-12-01. No external code imported or private account access claimed.
+
+## General technical research routes
+Additional scoped web destinations: https://developer.android.com/, https://kotlinlang.org/docs/, https://docs.gradle.org/, https://central.sonatype.com/, https://maven.google.com/, https://www.npmjs.com/, https://pypi.org/, https://docs.flutter.dev/, https://pub.dev/, https://reactnative.dev/, https://f-droid.org/, https://stackoverflow.com/, https://developer.mozilla.org/, https://www.w3.org/, https://issuetracker.google.com/. These are potential public research routes; no live connectivity or package integration asserted.

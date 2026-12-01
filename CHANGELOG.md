@@ -7,6 +7,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Generalize research beyond skills with intent-based resource selection, 33 potential source routes, unrestricted general repository search, pinned text-resource discovery/inspection and task-aware candidate ranking.
+
 - Expand dynamic skill discovery to 18 potential sources with six public metadata APIs, fixed forge source inspection, scoped web/authorized routes, multilingual routing, bounded search, deduplication and explicit metadata cache.
 
 - Add bounded, task-aware public skill discovery in GitHub Topics and GitLab, including immutable source inspection beyond the reviewed catalog; no automatic installation or execution.

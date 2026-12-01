@@ -497,3 +497,7 @@ Discover additional public skills only when a task benefits from them. Search Gi
 ### Universal Skill Discovery
 
 18 potential sources (six public metadata API adapters, eight scoped web routes, four authorized workspace routes). Discover relevant skills only when needed, rank and deduplicate public candidates, optionally cache public metadata, and inspect pinned source with supported adapters. See [provider coverage and commands](references/universal-skill-discovery.md). No automated installation or extra build dependency.
+
+### Universal Resource Discovery
+
+The general research route covers 33 potential sources and task-specific resource types, not just agent skills. Search applications, libraries, SDKs, examples, documentation, source, tests, fixes, pipelines, design resources and other relevant material. Use the [resource routing and CLI reference](references/universal-resource-discovery.md); existing skill-specific commands are preserved.

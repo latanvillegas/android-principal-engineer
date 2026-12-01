@@ -5,7 +5,7 @@ from .common import require
 
 KINDS=('any','skill','repository','application','library','component','example','template','documentation','api','sdk','tool','issue','fix','test','pipeline','design','asset','dataset','legacy-project','license','source','dependency','standard','specification','tutorial','plugin','integration')
 TEXT_EXT=set('.md .mdx .rst .txt .adoc .kt .kts .java .xml .gradle .toml .json .yaml .yml .properties .py .js .jsx .ts .tsx .css .scss .html .sql .dart .go .rs .c .h .cpp .hpp .cs .swift .sh .ps1 .bat .cmd .svg .csv .tsv .proto .graphql .gql .rb .php .m .mm .vue .svelte .dockerfile'.split())
-TEXT_NAMES={'readme','license','licence','copying','notice','authors','changelog','dockerfile','makefile','gradlew','gemfile','rakefile','cargo.lock','package-lock.json','pnpm-lock.yaml','yarn.lock','pubspec.lock'}
+TEXT_NAMES={'readme','license','licence','copying','notice','authors','changelog','dockerfile','makefile','gradlew','gemfile','rakefile','cargo.lock','package-lock.json','pnpm-lock.yaml','yarn.lock','pubspec.lock','go.mod','go.sum','jenkinsfile','cmakelists.txt','gradle.properties'}
 BLOCK_DIRS={'.git','.gradle','.idea','.venv','node_modules','build','dist','vendor','secrets','credentials','__pycache__'}
 
 def kind(value):

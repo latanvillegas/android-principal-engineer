@@ -101,3 +101,20 @@ def search(provider,query,limit=10,kind='any',fetch=None):
         return {'status':'ROUTE_REQUIRED','provider':provider,'route':'web','site':site,'web_query':'site:'+host+' '+u.keywords(query),
                 'note':'Use existing authorized web search; this is not a live result.'}
     return u.search(provider,query,limit,'skills' if kind=='skill' else None,fetch)
+
+
+def canonical_url(provider,value):
+    if provider not in ADDITIONAL:
+        return u.canonical_url(provider,value)
+    from urllib.parse import urlsplit, urlunsplit
+    require(isinstance(value,str) and 1<=len(value)<=2048 and not any(c.isspace() or ord(c)<32 for c in value) and '\\' not in value,'Invalid result URL')
+    parsed=urlsplit(value); host=parsed.hostname
+    scope=ADDITIONAL[provider][2]
+    require(parsed.scheme=='https' and host and (host==scope or host.endswith('.'+scope))
+            and not parsed.username and not parsed.password and parsed.port in (None,443)
+            and not parsed.query and not parsed.fragment and parsed.path not in ('','/')
+            and '..' not in parsed.path.split('/'),'Expected canonical public source URL within selected provider')
+    return urlunsplit(('https',host,parsed.path.rstrip('/'),'',''))
+
+def rank(records,query,profile,preferred_kind=None):
+    return u.normalize(records,query,profile,preferred_kind,url_resolver=canonical_url)
