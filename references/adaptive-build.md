@@ -13,3 +13,6 @@ Generated native/Compose project:
 - Separate internal compile and package phases are for CI. The default guard prohibits alternate task graphs; explicit mode is per invocation. Raw unsigned Gradle output is intermediate only. No automatic alternative format or debug signing may satisfy a release request.
 
 The legacy controller targets the protected workflow. For ordinary CI, use `python3 scripts/engine.py ci-plan OWNER/REPO SHA --profile adaptive` for read-only reuse candidates, and `engine.py verify-remote` plus `verify-existing --build-tools 36.0.0` to independently check the release artifact, commit, bytes, signature and identity. No publication is implicit.
+
+
+Never build, package, download, install, configure, create, boot or launch an Android emulator or system image as part of app engineering or compilation. This applies to every profile, agent runtime and selected build environment. No emulator prerequisite or automatic emulator workflow. Device/runtime tests are separate, only when expressly requested and using an already available authorized device; report unexecuted checks honestly. A mandatory conflicting project policy must be reported, not silently bypassed.

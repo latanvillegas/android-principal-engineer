@@ -7,6 +7,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Remove emulator provisioning, creation, boot and automated runtime smoke execution. Keep portable isolated release validation manual-only; no emulator prerequisite or additional distributable in any profile or build environment.
+
 - Respond to real validation failures: prioritize GitLab root files, accept documented Forgejo contents responses without a mode field while retaining type/path/blob verification, respect Codeberg rate limiting, and revise the starter SDK pin to API 36 after API 37 was unavailable in the actual SDK manager.
 
 - Correct invalid adaptive Gradle action commit pin; use verified stable Node 24 action commits. Add separate real public API and release APK smoke validation with explicit evidence scope.

@@ -43,3 +43,6 @@ Examples:
 - "Usa PRODUCTION y GitHub Actions para crear una app" in a new conversation: both explicitly selected; proceed without redundant questions.
 
 This is an agent instruction contract, not an external runtime hook. Standalone CLI tools retain their documented arguments. No tool availability or access to the user's computer is implied.
+
+
+Never build, package, download, install, configure, create, boot or launch an Android emulator or system image as part of app engineering or compilation. This applies to every profile, agent runtime and selected build environment. No emulator prerequisite or automatic emulator workflow. Device/runtime tests are separate, only when expressly requested and using an already available authorized device; report unexecuted checks honestly. A mandatory conflicting project policy must be reported, not silently bypassed.

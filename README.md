@@ -505,3 +505,8 @@ The general research route covers 33 potential sources and task-specific resourc
 ### Real verification
 
 Unit regression tests are separate from the Real integration validation workflow (real public API requests and real native/Compose release-only smoke builds). See [verification policy](references/verification-policy.md). No mocked result establishes live access or successful compilation.
+ 
+
+### No emulator dependency
+
+No profile or compilation environment builds, downloads, installs, creates or starts an emulator. Release compilation uses the required JDK, Gradle, SDK platform and Build Tools only. Runtime checks are separate, explicitly requested and use an already available authorized device. The portable signing validation is manual-only, release-only and does not provision an emulator.

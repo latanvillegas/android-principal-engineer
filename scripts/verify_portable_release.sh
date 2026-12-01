@@ -108,7 +108,7 @@ sign bash -c '
   test "$(find "$HOME/dist" -type f | wc -l)" -eq 1
 ' bash "$base" "$expected"
 build test ! -r "$base/signer/smoke.p12"
-# The operator copies only the verified disposable APK for the subsequent emulator check.
+# The operator copies only the verified disposable APK for independent release artifact verification.
 sudo install -m 600 -o "$(id -u)" -g "$(id -g)" "$base/signer/dist/app-release.apk" "$output"
 "$sdk/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$output"
 "$sdk/build-tools/36.0.0/zipalign" -c -P 16 4 "$output"

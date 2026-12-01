@@ -60,3 +60,21 @@ class ContractTests(unittest.TestCase):
         self.assertIn('--portable',portable)
         self.assertIn('APE_RELEASE_INVENTORY',portable)
         self.assertIn('--local',portable)
+
+    def test_no_emulator_provisioning_or_automatic_runtime(self):
+        import re
+        import yaml
+        for relative in ('SKILL.md', 'AGENTS.md', 'policies/release-contract.md',
+                         'policies/profile-selection.md', 'policies/build-environment-selection.md'):
+            self.assertIn('Never build, package, download, install, configure, create, boot or launch an Android emulator',
+                          (ROOT/relative).read_text())
+        self.assertFalse((ROOT/'scripts/verify_release_runtime.py').exists())
+        portable = ROOT/'.github/workflows/portable-runtime-validation.yml'
+        workflow = yaml.safe_load(portable.read_text())
+        self.assertEqual(set(workflow.get('on', workflow.get(True, {}))), {'workflow_dispatch'})
+        paths = list((ROOT/'.github/workflows').glob('*.yml'))
+        paths += list((ROOT/'templates').rglob('*.yml'))
+        paths += [ROOT/'templates/native-kotlin/build_android.py',
+                  ROOT/'scripts/verify_portable_release.sh']
+        for path in paths:
+            self.assertNotRegex(path.read_text(), r'(?i)system-images;|avdmanager|/dev/kvm|\bemulator\s+-|["\x27]emulator["\x27]|verify_release_runtime\.py', str(path))

@@ -48,3 +48,6 @@ These are conversational agent instructions, not a standalone chat runtime or a 
 For relevant capability gaps, the [dynamic skill discovery policy](../references/dynamic-skill-discovery.md) bounds public research by the active profile without another selector or changes to the selected environment.
 
 Universal skill discovery follows the same active profile and environment; see [provider routing](../references/universal-skill-discovery.md). No third selection or additional build gate.
+
+
+Never build, package, download, install, configure, create, boot or launch an Android emulator or system image as part of app engineering or compilation. This applies to every profile, agent runtime and selected build environment. No emulator prerequisite or automatic emulator workflow. Device/runtime tests are separate, only when expressly requested and using an already available authorized device; report unexecuted checks honestly. A mandatory conflicting project policy must be reported, not silently bypassed.
