@@ -3,3 +3,6 @@ Use SKILL.md, policies/profile-selection.md, policies/build-environment-selectio
 
 
 Never build, package, download, install, configure, create, boot or launch an Android emulator or system image as part of app engineering or compilation. This applies to every profile, agent runtime and selected build environment. No emulator prerequisite or automatic emulator workflow. Device/runtime tests are separate, only when expressly requested and using an already available authorized device; report unexecuted checks honestly. A mandatory conflicting project policy must be reported, not silently bypassed.
+
+
+For successful GitHub release workflows, leave exactly one downloadable artifact named app-release-apk, containing only app-release.apk. The protected ENTERPRISE path may temporarily upload an encrypted CMS handoff, retained for recovery on signing failure; after verified final upload, remove only that run's transfer by its immutable ID and verify the sole final artifact. Use repository-default final artifact retention (retention-days: 0). Pin compatible stable actions with verified actual runtime (Node.js 24 where applicable); resolve actionable annotations, never hide them. If cleanup cannot be verified, report failure, preserve the signed artifact and recover cleanup only. Never rebuild solely for cleanup.

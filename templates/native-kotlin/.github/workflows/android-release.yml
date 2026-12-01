@@ -89,6 +89,8 @@ jobs:
           compression-level: 0
   sign:
     needs: build
+    outputs:
+      final_artifact_id: ${{ steps.upload-final.outputs.artifact-id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: android-release
@@ -146,11 +148,12 @@ jobs:
           set -euo pipefail
           python3 .github/release-tools/release_apk.py --input-dir "$RUNNER_TEMP/unsigned" --output-dir "$RUNNER_TEMP/verified-apk" --sdk "$ANDROID_HOME" --application-id '__APP_ID__' --build-tools 36.0.0
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload-final
         with:
           name: app-release-apk
           path: ${{ runner.temp }}/verified-apk/app-release.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 0
           compression-level: 0
       - name: Remove signing intermediates
         if: always()
@@ -158,3 +161,20 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf -- "${RUNNER_TEMP:?}/unsigned" "$RUNNER_TEMP/transfer" "$RUNNER_TEMP/verified-apk"
+  cleanup:
+    needs: [build, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Remove only the encrypted transfer and verify single final artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRANSFER_ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+          FINAL_ARTIFACT_ID: ${{ needs.sign.outputs.final_artifact_id }}
+        run: python3 .github/release-tools/finalize_artifacts.py

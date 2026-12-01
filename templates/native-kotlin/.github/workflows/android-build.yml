@@ -64,6 +64,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ inputs.format == 'release' && 'app-release-apk' || (inputs.format == 'debug' && 'app-debug-apk' || 'app-release-aab') }}
-          path: dist/
+          path: ${{ inputs.format == 'release' && 'dist/app-release.apk' || (inputs.format == 'debug' && 'dist/app-debug.apk' || 'dist/app-release.aab') }}
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 0

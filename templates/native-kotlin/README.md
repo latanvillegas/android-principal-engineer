@@ -14,3 +14,5 @@ Output: dist/app-release.apk. No debug or AAB is compiled by default. Only when 
 Normal CI: dispatch Android adaptive build on reviewed default-branch code, choosing release unless explicitly requested otherwise. Configure the four signing secrets and variable ANDROID_RELEASE_CERT_SHA256 for release/AAB. The existing Android signed APK release workflow is the optional ENTERPRISE two-runner CMS route; configure transport credentials only when required. Neither workflow publishes to stores automatically.
 
 Document actual app identity, functionality, tests, licenses, verified credits, support/privacy and release provenance. Do not claim device testing or distribution unless actually performed.
+
+Successful GitHub release workflows leave only app-release-apk. ENTERPRISE uses two isolated build/signing runners plus a separate cleanup job without signing secrets; only the temporary encrypted transfer is deleted after final upload verification. Final artifact retention follows repository settings. No emulator or extra Android artifact is generated.
