@@ -79,3 +79,11 @@ class ReleaseUnitTestConfiguration(unittest.TestCase):
         root=Path(__file__).resolve().parents[1]
         for template in ('native-kotlin','jetpack-compose'):
             self.assertIn('android.onlyEnableUnitTestForTheTestedBuildType=false', (root/'templates'/template/'gradle.properties').read_text())
+
+    def test_release_metadata_not_debug_variant(self):
+        for template in ('native-kotlin','jetpack-compose'):
+            guard=(ROOT/'templates'/template/'build.gradle.kts').read_text()
+            self.assertIn('setOf("stripreleasedebugsymbols", "mergereleasenativedebugmetadata")',guard)
+            self.assertIn('!releaseMetadata',guard)
+        guard=(ROOT/'templates/native-kotlin/.github/release-tools/release-only.init.gradle').read_text()
+        self.assertIn("['stripreleasedebugsymbols','mergereleasenativedebugmetadata']",guard)

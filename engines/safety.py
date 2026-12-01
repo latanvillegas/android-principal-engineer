@@ -16,7 +16,7 @@ def assess(argv, ci=False, artifact='release', enterprise=False):
                 'note': 'Advisory for exact argv only, not a shell sandbox, hook or authorization grant.'}
 
     if name in ('gradle', 'gradlew'):
-        debug = any(re.search(r'debug|androidtest', t) for t in tokens)
+        debug = any(re.search(r'debug|androidtest', t) and t.rsplit(':', 1)[-1] not in ('stripreleasedebugsymbols', 'mergereleasenativedebugmetadata') for t in tokens)
         bundle = any(re.search(r'bundle|\.aab(?:$|\b)', t) for t in tokens)
         alternate = any(re.search(r'apks|xapk', t) for t in tokens)
         release_apk = any(re.search(r'(?:^|:)(?:assemble|package)[a-z0-9]*release$', t)

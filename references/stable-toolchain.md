@@ -19,3 +19,5 @@ Before new projects and deliberate upgrades, recheck current stable releases, co
 The separate Real integration validation workflow executes real release APK smoke builds for native and Compose using the pinned toolchain. Check completed workflow logs for actual results; do not infer a successful build from version documentation or unit tests.
 
 AGP 9 changes android.onlyEnableUnitTestForTheTestedBuildType to true by default; explicitly set false in both starter gradle.properties to enable release unit tests while leaving debug variants disabled unless explicitly selected. Official release notes: https://developer.android.com/build/releases/agp-9-0-0-release-notes. Run 46678624002 confirmed API 36 installation and actual Gradle configuration, but exposed the missing release unit-test task; the following smoke build must verify the correction.
+
+The live AGP 9 task graph includes stripReleaseDebugSymbols and mergeReleaseNativeDebugMetadata in release builds. Exact release metadata task exceptions must not permit debug variants or test APK artifacts.

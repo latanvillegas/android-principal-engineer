@@ -13,7 +13,9 @@ require(apeArtifact in setOf("release", "debug", "aab")) { "Unsupported apeArtif
 gradle.taskGraph.whenReady {
     val forbidden = allTasks.filter { task ->
         val n = task.name.lowercase(java.util.Locale.ROOT)
-        val debugTask = n.contains("debug") || n.contains("androidtest")
+        // Release-native metadata tasks are not debug variants.
+        val releaseMetadata = n in setOf("stripreleasedebugsymbols", "mergereleasenativedebugmetadata")
+        val debugTask = (n.contains("debug") && !releaseMetadata) || n.contains("androidtest")
         val bundleTask = Regex("bundle(?:[a-z0-9]*release)?").matches(n)
         val apkTask = Regex("(assemble|package)[a-z0-9]*release").matches(n)
         (apeArtifact != "debug" && debugTask) ||

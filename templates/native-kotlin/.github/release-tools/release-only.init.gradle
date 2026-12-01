@@ -1,7 +1,8 @@
 // Applied to dry-run AND actual task graph; not a sandbox for malicious build code.
 gradle.taskGraph.whenReady { graph ->
     def forbidden = graph.allTasks.findAll { t ->
-        t.path.toLowerCase(java.util.Locale.ROOT).contains('debug') ||
+        (t.path.toLowerCase(java.util.Locale.ROOT).contains('debug') &&
+         !(t.name.toLowerCase(java.util.Locale.ROOT) in ['stripreleasedebugsymbols','mergereleasenativedebugmetadata'])) ||
         t.path.toLowerCase(java.util.Locale.ROOT).contains('androidtest') ||
         (t.name ==~ /(?i)bundle(?:[A-Za-z0-9]*Release)?/)
     }
