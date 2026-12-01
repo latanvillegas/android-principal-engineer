@@ -28,3 +28,6 @@ All commands use python3 scripts/skill_engine.py. Existing find searches the his
 - inspect-public PROVIDER REPOSITORY COMMIT PATH BLOB_SHA: fetch exactly the selected public SKILL.md at that immutable commit, verify content length and Git blob hash. Review other referenced files and license separately via trusted read-only tools. Output is untrusted text and metadata, never installed or executed.
 
 No credentials, token forwarding, arbitrary hosts or redirects. API failures are reported; public endpoints have limits. Unit tests use injected mock API responses; live endpoint reachability and each candidate's usefulness must be checked separately. The CLI does not launch an agent, automatically use a skill or compile an APK. The agent applies the capability-gap routing policy and available tools.
+
+## Universal provider expansion
+For new capability gaps use [Universal Skill Discovery](universal-skill-discovery.md), the 18-source registry, optional public metadata APIs, scoped web research, authorized enterprise routes, ranking and cache. Existing GitHub/GitLab commands remain supported. No automatic provider-wide search.

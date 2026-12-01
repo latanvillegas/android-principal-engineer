@@ -1,4 +1,6 @@
 import datetime
+import base64
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -55,3 +57,36 @@ class UniversalDiscoveryTests(unittest.TestCase):
             self.assertEqual(u.cache_read(path,'github','android',now=stamp+datetime.timedelta(hours=2))['status'],'CACHE_EXPIRED')
             with self.assertRaises(ValueError): u.cache_read(path,'github','compose',now=stamp)
             with self.assertRaises(FileExistsError): u.cache_write(path,result)
+
+    def test_forge_pinned_inspection(self):
+        raw=b'---\nname: demo\ndescription: Fixture\n---\n'
+        blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+        commit,tree='a'*40,'b'*40
+        path='skills/android/SKILL.md'
+        for provider in u.FORGE:
+            def fake(p,route):
+                self.assertEqual(p,provider)
+                if '/git/commits/' in route:
+                    return {'sha':commit,'commit':{'tree':{'sha':tree}}}
+                if '/git/trees/' in route:
+                    return {'sha':tree,'truncated':False,'tree':[
+                        {'path':path,'type':'blob','mode':'100644','sha':blob},
+                        {'path':'symlink/SKILL.md','type':'blob','mode':'120000','sha':blob}]}
+                if '/contents/' in route:
+                    self.assertIn('ref='+commit,route)
+                    return {'path':path,'type':'file','mode':'100644','sha':blob,'encoding':'base64','size':len(raw),'content':base64.b64encode(raw).decode()}
+                return {'full_name':'demo/skills','private':False,'default_branch':'main'}
+            found=u.scan(provider,'demo/skills','android',fake)
+            self.assertEqual(len(found['matches']),1)
+            self.assertEqual(found['matches'][0]['commit'],commit)
+            self.assertEqual(u.inspect(provider,'demo/skills',commit,path,blob,fake)['content'],raw.decode())
+            with self.assertRaises(ValueError):
+                u.inspect(provider,'demo/skills',commit,path,'f'*40,fake)
+        self.assertEqual(u.scan('gitee','demo/skills','android')['status'],'ROUTE_REQUIRED')
+    def test_multilingual_and_budget(self):
+        def fake(provider,path):
+            self.assertIn('%E5%AE%89%E5%8D%93',path)
+            return {'items':[],'total_count':0}
+        self.assertEqual(u.search('github','安卓',fetch=fake)['candidates'],[])
+        self.assertEqual(u.plan({'gap':'missing','keywords':'Android'},'FAST')['provider_budget'],2)
+        self.assertEqual(u.plan({'gap':'missing','keywords':'Android'},'ENTERPRISE')['provider_budget'],5)

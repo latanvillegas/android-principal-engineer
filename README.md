@@ -493,3 +493,7 @@ The repository is publicly visible, but no project license has been assigned yet
 ### Dynamic skill discovery
 
 Discover additional public skills only when a task benefits from them. Search GitHub Topics and GitLab public projects, then inspect pinned source and review licenses and permissions; never automatically install discovered code. See [dynamic skill discovery](references/dynamic-skill-discovery.md).
+
+### Universal Skill Discovery
+
+18 potential sources (six public metadata API adapters, eight scoped web routes, four authorized workspace routes). Discover relevant skills only when needed, rank and deduplicate public candidates, optionally cache public metadata, and inspect pinned source with supported adapters. See [provider coverage and commands](references/universal-skill-discovery.md). No automated installation or extra build dependency.

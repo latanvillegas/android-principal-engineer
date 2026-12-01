@@ -27,6 +27,8 @@ def main():
     s.add_parser('sources')
     a=s.add_parser('universal-plan'); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(PROFILES),required=True)
     a=s.add_parser('search-source'); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('query'); a.add_argument('--limit',type=int,default=10); a.add_argument('--topic',choices=discovery.TOPICS,default='skills'); a.add_argument('--cache-output',type=Path)
+    a=s.add_parser('scan-source'); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('repo'); a.add_argument('query')
+    a=s.add_parser('inspect-source'); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('repo'); a.add_argument('commit'); a.add_argument('path'); a.add_argument('blob_sha')
     a=s.add_parser('rank-sources'); a.add_argument('input',type=Path); a.add_argument('query'); a.add_argument('--profile',type=str.upper,choices=tuple(PROFILES),required=True)
     a=s.add_parser('read-cache'); a.add_argument('input',type=Path); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('query'); a.add_argument('--max-age-minutes',type=int,default=60)
     args=p.parse_args()
@@ -43,6 +45,8 @@ def main():
         elif args.cmd=='search-source':
             out=universal.search(args.provider,args.query,args.limit,args.topic)
             if args.cache_output: universal.cache_write(args.cache_output,out)
+        elif args.cmd=='scan-source': out=universal.scan(args.provider,args.repo,args.query)
+        elif args.cmd=='inspect-source': out=universal.inspect(args.provider,args.repo,args.commit,args.path,args.blob_sha)
         elif args.cmd=='rank-sources': out=universal.normalize(read_json(args.input),args.query,args.profile)
         elif args.cmd=='read-cache': out=universal.cache_read(args.input,args.provider,args.query,args.max_age_minutes)
         else: out=skill.inspect(args.repo,args.blob_sha)

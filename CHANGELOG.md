@@ -7,6 +7,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Expand dynamic skill discovery to 18 potential sources with six public metadata APIs, fixed forge source inspection, scoped web/authorized routes, multilingual routing, bounded search, deduplication and explicit metadata cache.
+
 - Add bounded, task-aware public skill discovery in GitHub Topics and GitLab, including immutable source inspection beyond the reviewed catalog; no automatic installation or execution.
 
 - Adapt seven reviewed product sources into optional research routing/evidence, localized copy review, discoverability, scoped keyword exports, billing design review, synthetic subscription replay, aggregate retention and concise communication guidance. Preserve all profile/environment/artifact rules.
