@@ -19,7 +19,7 @@ Execute the user's engineering task directly and deliver actual working results.
 1. FAST — Desarrollo rápido y verificaciones esenciales.
 2. STANDARD — Desarrollo profesional y pruebas más amplias.
 3. PRODUCTION — Calidad de producción, seguridad y verificación de entrega.
-4. ENTERPRISE — Controles corporativos, CI protegida y firma aislada.
+4. ENTERPRISE — Controles corporativos, compilación protegida y firma aislada.
 
 **¿En qué entorno deseas realizar la compilación durante esta conversación?**
 

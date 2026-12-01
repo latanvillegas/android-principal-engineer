@@ -1,6 +1,6 @@
 # GitHub Actions compute and storage economy
 
-> **Scope (unreleased v7):** This describes the optional ENTERPRISE protected APK workflow/controller. Ordinary builds may use [adaptive build](adaptive-build.md); do not apply these hard requirements universally. Enterprise remains release-only.
+> **Scope (unreleased v7):** This describes the GitHub Actions implementation of the ENTERPRISE protected APK workflow/controller. For LOCAL or OTHER CI/CLOUD use [portable enterprise release](enterprise-portable.md). Ordinary builds may use [adaptive build](adaptive-build.md); do not apply these hard requirements universally. Enterprise remains release-only.
 
 Goal: minimize redundant runner work, not skip quality gates. The starter retains one manual workflow with separate Linux build and signing jobs, a single Gradle invocation with release tests, lint and assemble, no matrix, no scheduled/push builds. The same APK is used for every eligible store. Keep release approval and publication separate from compilation, using the UI/CLI outside a runner when possible.
 

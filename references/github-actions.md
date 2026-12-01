@@ -1,6 +1,6 @@
 # GitHub Actions release setup (v4)
 
-> **Scope (unreleased v7):** This describes the optional ENTERPRISE protected APK workflow/controller. Ordinary builds may use [adaptive build](adaptive-build.md); do not apply these hard requirements universally. Enterprise remains release-only.
+> **Scope (unreleased v7):** This describes the GitHub Actions implementation of the ENTERPRISE protected APK workflow/controller. For LOCAL or OTHER CI/CLOUD use [portable enterprise release](enterprise-portable.md). Ordinary builds may use [adaptive build](adaptive-build.md); do not apply these hard requirements universally. Enterprise remains release-only.
 
 Use only `.github/workflows/android-release.yml` on a reviewed default-branch commit. Create protected environment `android-release`, restrict it to that branch, and require approval where supported. Configure environment secrets (not broad repository secrets): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_TRANSPORT_PRIVATE_KEY`. Set environment variable `ANDROID_RELEASE_CERT_SHA256` to the authorized production signing certificate SHA-256, 64 hexadecimal characters. Preserve the production signing key across updates; do not generate, rotate or disclose it without authorization.
 
