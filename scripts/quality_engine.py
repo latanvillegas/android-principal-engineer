@@ -3,7 +3,7 @@
 import argparse, json, sqlite3, subprocess, sys, zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from engines import dispatch,design_handoff,diagrams,assets,design_extract,interaction,brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
+from engines import research,copy_review,dispatch,design_handoff,diagrams,assets,design_extract,interaction,brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
 from engines.common import read_json,json_text,require
 
 def main():
@@ -21,6 +21,9 @@ def main():
     a=s.add_parser('prototype'); a.add_argument('input',type=Path); a.add_argument('output',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
     a=s.add_parser('dispatch-plan'); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True); a.add_argument('--max-parallel',type=int,default=3)
     a=s.add_parser('dispatch-review'); a.add_argument('input',type=Path); a.add_argument('results',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True); a.add_argument('--max-parallel',type=int,default=3)
+    for name in ('research-route','research-evidence','copy-review'):
+        a=s.add_parser(name); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+        if name=='copy-review': a.add_argument('localized',type=Path)
     for name in ('contrast','motion','schedule','forecast','guard','frames'):
         a=s.add_parser(name); a.add_argument('input',type=Path)
         if name=='schedule': a.add_argument('--max-parallel',type=int,default=3)
@@ -55,6 +58,9 @@ def main():
         elif c=='prototype': out=design_handoff.prototype(read_json(a.input),a.output,a.profile)
         elif c=='dispatch-plan': out=dispatch.prepare(read_json(a.input),a.profile,a.max_parallel)
         elif c=='dispatch-review': out=dispatch.review(read_json(a.input),read_json(a.results),a.profile,a.max_parallel)
+        elif c=='research-route': out=research.route(read_json(a.input),a.profile)
+        elif c=='research-evidence': out=research.evidence(read_json(a.input),a.profile)
+        elif c=='copy-review': out=copy_review.compare(a.input,a.localized,a.profile)
         elif c=='contrast': out=design.audit_pairs(read_json(a.input))
         elif c=='motion': out=motion.audit(read_json(a.input))
         elif c=='schedule': out=planning.schedule(read_json(a.input),a.max_parallel)
