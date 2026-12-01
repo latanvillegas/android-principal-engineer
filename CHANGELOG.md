@@ -7,6 +7,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Support ENTERPRISE on LOCAL, GITHUB ACTIONS and named OTHER CI/CLOUD with portable encrypted APK handoff, dependency inventory and equivalent isolated signing controls; remove CI-only advisory restriction.
+
 - Require independent explicit conversation-scoped compilation environment selection (LOCAL, GITHUB ACTIONS or named OTHER CI/CLOUD); no automatic fallback, preserve profile and artifact rules.
 
 - Require explicit profile selection at the beginning of each new conversation; retain the selected profile until the user explicitly changes it. No default profile or automatic escalation.

@@ -47,3 +47,16 @@ class ContractTests(unittest.TestCase):
         self.assertIn('no automatic fallback between local and CI',release)
         self.assertIn('Both choices are mandatory before task work',profile)
         self.assertIn('Debug, AAB and other formats require separate explicit per-task requests',policy)
+
+    def test_enterprise_all_environments(self):
+        policy=(ROOT/'policies/build-environment-selection.md').read_text()
+        skill=(ROOT/'SKILL.md').read_text()
+        portable=(ROOT/'references/enterprise-portable.md').read_text()
+        self.assertIn('| ENTERPRISE | Allowed with isolated local',policy)
+        self.assertIn('Allowed with equivalent isolated workers',policy)
+        self.assertIn('ENTERPRISE supports all three environments',skill)
+        self.assertNotIn('ENTERPRISE requires explicitly chosen GITHUB ACTIONS',skill)
+        self.assertIn('separate trusted signer identity and isolated workspace',portable)
+        self.assertIn('--portable',portable)
+        self.assertIn('APE_RELEASE_INVENTORY',portable)
+        self.assertIn('--local',portable)

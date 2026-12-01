@@ -82,4 +82,20 @@ class TransferTests(unittest.TestCase):
             b=bytearray(cipher.read_bytes()); b[-1]^=1; cipher.write_bytes(b)
             with self.assertRaises((subprocess.CalledProcessError,ValueError)): T.decrypt(cipher,cert,key,p/'tampered',sha)
             self.assertFalse((p/'tampered').exists())
+    def test_portable_cli_roundtrip(self):
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d); key=p/'key'; cert=p/'cert'; src=p/'input'; src.write_bytes(b'portable transfer fixture')
+            subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-keyout',str(key),'-out',str(cert),'-subj','/CN=Portable','-days','1'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            env={k:v for k,v in os.environ.items() if k not in ('CI','GITHUB_ACTIONS','TRANSPORT_PRIVATE_KEY')}
+            cmd=[sys.executable,str(Path(T.__file__))]
+            cipher=p/'cipher'; out=p/'output'
+            enc=cmd+['encrypt',str(src),str(cert),str(cipher)]
+            self.assertNotEqual(subprocess.run(enc,env=env,capture_output=True).returncode,0)
+            sha=subprocess.check_output(enc+['--portable'],env=env,text=True).strip()
+            self.assertNotIn(src.read_bytes(),cipher.read_bytes())
+            dec=cmd+['decrypt',str(cipher),str(cert),str(out),'--sha256',sha,'--portable']
+            self.assertNotEqual(subprocess.run(dec,env=env,capture_output=True).returncode,0)
+            subprocess.run(dec,env=dict(env,TRANSPORT_PRIVATE_KEY=key.read_text()),check=True,capture_output=True)
+            self.assertEqual(out.read_bytes(),src.read_bytes())
 if __name__=='__main__': unittest.main()

@@ -63,7 +63,7 @@ class OfflineTests(unittest.TestCase):
         for cmd in (['gradle','assembleDebug'],['gradlew','bundleRelease']): self.assertEqual(safety.assess(cmd)['status'],'BLOCK')
         self.assertEqual(safety.assess(['gradlew','assembleDebug'],artifact='debug')['status'],'REVIEW')
         self.assertEqual(safety.assess(['gradlew','bundleRelease'],artifact='aab')['status'],'REVIEW')
-        self.assertEqual(safety.assess(['gradlew','assembleRelease'],enterprise=True)['status'],'BLOCK')
+        self.assertEqual(safety.assess(['gradlew','assembleRelease'],enterprise=True)['status'],'REVIEW')
         self.assertEqual(safety.assess(['gradlew','assembleRelease'],enterprise=True,ci=True)['status'],'REVIEW')
         for cmd in (['git','reset','--hard'],['git','push','--force'],['bash','-c','rm -rf /'],['rm','-rf','/'],['gh','release','create','v1']): self.assertEqual(safety.assess(cmd)['status'],'REVIEW')
         self.assertEqual(safety.assess(['git','status'])['status'],'ALLOW_READ_ONLY')

@@ -97,7 +97,7 @@ There is no default profile. Your choice stays active for the entire conversatio
 
 ### Choose the compilation environment
 
-The same initial selector asks which environment to use: **LOCAL**, **GITHUB ACTIONS**, or **OTHER CI/CLOUD** (name the provider or runner). No environment is preselected. Both choices must be explicit and compatible before task work. For example: `Perfil: STANDARD; entorno: LOCAL`. Change either independently during the conversation; no automatic local-to-CI fallback. ENTERPRISE requires explicitly selected GitHub Actions with protected signing. Other remote environments require compatible tooling and authorization; no dedicated generator is promised. See the [build environment policy](policies/build-environment-selection.md).
+The same initial selector asks which environment to use: **LOCAL**, **GITHUB ACTIONS**, or **OTHER CI/CLOUD** (name the provider or runner). No environment is preselected. Both choices must be explicit and compatible before task work. For example: `Perfil: STANDARD; entorno: LOCAL`. Change either independently during the conversation; no automatic local-to-CI fallback. ENTERPRISE supports LOCAL, GITHUB ACTIONS and OTHER CI/CLOUD with equivalent protected build/signing identities and evidence. See [portable enterprise release](references/enterprise-portable.md). Other remote environments require compatible tooling and authorization; no dedicated generator is promised. See the [build environment policy](policies/build-environment-selection.md).
 
 ### 1. Clone the complete skill
 
@@ -213,7 +213,7 @@ The opt-in report identifies literal versions and workflow review markers, not e
 
 ## Release pipeline
 
-For explicitly selected FAST, STANDARD or PRODUCTION and a compatible selected environment, the adaptive path is `python3 build_android.py` on LOCAL or manual `android-build.yml` on GITHUB ACTIONS; named OTHER CI/CLOUD requires compatible authorized tooling. The following protected CMS/controller pipeline is optional ENTERPRISE, not a prerequisite for ordinary builds.
+For explicitly selected FAST, STANDARD or PRODUCTION and a compatible selected environment, the adaptive path is `python3 build_android.py` on LOCAL or manual `android-build.yml` on GITHUB ACTIONS; named OTHER CI/CLOUD requires compatible authorized tooling. The following protected CMS/controller pipeline is the GitHub Actions implementation of ENTERPRISE, not a prerequisite for local or other CI. Use the portable enterprise route for those environments.
 
 ```mermaid
 flowchart TD
@@ -271,7 +271,7 @@ python3 scripts/security_engine.py scan /path/to/project
 python3 scripts/security_engine.py tools
 ```
 
-Candidates are not confirmed vulnerabilities. Review context, coverage, reproducibility and independent evidence. The protected release controller is authoritative for ENTERPRISE only. See [security v6](references/security-v6.md) for contracts and limitations.
+Candidates are not confirmed vulnerabilities. Review context, coverage, reproducibility and independent evidence. The protected release controller is authoritative for the GitHub Actions enterprise route only. See [security v6](references/security-v6.md) for contracts and limitations.
 
 ## Engineering toolbox
 

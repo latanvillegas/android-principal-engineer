@@ -12,7 +12,7 @@ Present this Spanish profile prompt alongside the build environment selector, as
 1. **FAST** — Desarrollo y correcciones rápidas, con verificaciones esenciales.
 2. **STANDARD** — Desarrollo profesional, arquitectura y pruebas más amplias.
 3. **PRODUCTION** — Calidad de producción, seguridad, rendimiento y verificación de entrega.
-4. **ENTERPRISE** — Controles corporativos, CI protegida y firma aislada.
+4. **ENTERPRISE** — Controles corporativos, compilación protegida y firma aislada.
 
 **Responde con el nombre o número del perfil.**
 
@@ -31,7 +31,7 @@ If the user already explicitly selects one profile in their initial request, hon
 | FAST | Focused implementation or repair, essential relevant checks, trusted local or authorized standard CI. |
 | STANDARD | Appropriate architecture, broader relevant tests, maintainability, compatibility and security review, trusted local or authorized standard CI. |
 | PRODUCTION | Production-level verification, release signer, manifest, version, alignment, hash, provenance and risk-based security/performance checks. Trusted local or authorized CI, with required target controls. |
-| ENTERPRISE | Protected GitHub Actions release workflow, isolated signing/CMS, exact-commit controller, budget and authorization gates; no ordinary local Android compilation. |
+| ENTERPRISE | Protected local or authorized remote build with isolated signing/CMS, reviewed source identity, evidence, budgets and authorization gates. GitHub Actions uses its protected controller; other environments use equivalent controls. |
 
 All profiles retain exactly one signed verified release APK as the default deliverable. Debug, AAB and other formats require a separate explicit per-task request; choosing a profile is not such a request. The protected enterprise APK workflow remains release-only; any alternate request needs a separate authorized compatible path, never an implicit downgrade.
 

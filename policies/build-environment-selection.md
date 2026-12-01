@@ -21,9 +21,9 @@ No build environment is selected by default. Asking is the default behavior. Acc
 | FAST | Allowed | Standard authorized workflow | Allowed if compatible and authorized |
 | STANDARD | Allowed | Standard authorized workflow | Allowed if compatible and authorized |
 | PRODUCTION | Allowed with required security and release verification | Standard or protected workflow according to target policy | Allowed with equivalent applicable security and verification |
-| ENTERPRISE | Not allowed | Protected two-runner release workflow, CMS and controller | Not supported by the bundled enterprise contract |
+| ENTERPRISE | Allowed with isolated local build and signing identities | Protected two-runner release workflow, CMS and controller | Allowed with equivalent isolated workers, credentials and evidence |
 
-Check actual capabilities, permissions and target policy after selection. LOCAL means the trusted execution host explicitly accepted by the user, not necessarily access to their physical device. If this host cannot compile, explain the concrete blocker. Do not automatically send source, artifacts or signing material to another host. Never substitute GitHub Actions for LOCAL, LOCAL for CI, another provider for the named provider, or another profile to make a combination work. Ask for an explicit compatible choice when the selected combination is invalid or the environment is unavailable after reasonable troubleshooting. A profile change that makes the environment incompatible invalidates execution readiness; retain both choices until the user explicitly resolves the conflict. ENTERPRISE does not implicitly select GitHub Actions.
+Check actual capabilities, permissions and target policy after selection. LOCAL means the trusted execution host explicitly accepted by the user, not necessarily access to their physical device. If this host cannot compile, explain the concrete blocker. Do not automatically send source, artifacts or signing material to another host. Never substitute GitHub Actions for LOCAL, LOCAL for CI, another provider for the named provider, or another profile to make a combination work. Ask for an explicit compatible choice when the selected combination is invalid or the environment is unavailable after reasonable troubleshooting. A profile change that makes the environment incompatible invalidates execution readiness; retain both choices until the user explicitly resolves the conflict. ENTERPRISE does not implicitly select GitHub Actions. All three environments are compatible with ENTERPRISE, subject to actual equivalent controls and authorization; see [portable enterprise release](../references/enterprise-portable.md).
 
 ## Conversation state and switching
 
@@ -39,7 +39,7 @@ Examples:
 - "Perfil STANDARD, entorno LOCAL": acknowledge both, proceed locally.
 - "Corrige y recompila": retain STANDARD and LOCAL.
 - "Cambia el entorno a GitHub Actions": keep STANDARD; subsequent compilation uses authorized GitHub Actions.
-- "Cambia a ENTERPRISE" while LOCAL is active: acknowledge the profile change, explain the incompatible environment and ask for explicit GITHUB ACTIONS selection before further task execution.
+- "Cambia a ENTERPRISE" while LOCAL is active: keep LOCAL; apply isolated build/signing and enterprise evidence controls. Ask only if a concrete required control cannot be satisfied.
 - "Usa PRODUCTION y GitHub Actions para crear una app" in a new conversation: both explicitly selected; proceed without redundant questions.
 
 This is an agent instruction contract, not an external runtime hook. Standalone CLI tools retain their documented arguments. No tool availability or access to the user's computer is implied.

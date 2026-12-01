@@ -24,14 +24,16 @@ def assess(argv, ci=False, artifact='release', enterprise=False):
         selections = [t.split('=', 1)[1] for t in tokens if t.startswith('-papeartifact=')]
         if selections and selections != [artifact]:
             return result('BLOCK', 'Gradle artifact property conflicts with selected format')
-        if enterprise and (not ci or artifact != 'release'):
-            return result('BLOCK', 'ENTERPRISE requires authorized CI and release APK')
+        if enterprise and artifact != 'release':
+            return result('BLOCK', 'Protected ENTERPRISE APK path requires release; use a separately reviewed path for explicit alternatives')
         if alternate or (debug and artifact != 'debug') or (bundle and artifact != 'aab'):
             return result('BLOCK', 'Artifact format not explicitly selected')
         if debug and bundle:
             return result('BLOCK', 'Multiple Android artifact families requested')
         if artifact != 'release' and release_apk:
             return result('BLOCK', 'Release APK task conflicts with selected alternate format')
+        if enterprise:
+            return result('REVIEW', 'Verify selected environment, isolated build/signing identities, reviewed source and enterprise evidence; CI is not required')
         return result('REVIEW', 'Use a trusted checkout and independently verify selected task graph and applicable authorization')
 
     if name in ('rm', 'rmdir', 'del', 'erase', 'format', 'diskpart', 'dd', 'mkfs',
