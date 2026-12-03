@@ -6,3 +6,8 @@ Never build, package, download, install, configure, create, boot or launch an An
 
 
 For successful GitHub release workflows, leave exactly one downloadable artifact named app-release-apk, containing only app-release.apk. The protected ENTERPRISE path may temporarily upload an encrypted CMS handoff, retained for recovery on signing failure; after verified final upload, remove only that run's transfer by its immutable ID and verify the sole final artifact. Use repository-default final artifact retention (retention-days: 0). Pin compatible stable actions with verified actual runtime (Node.js 24 where applicable); resolve actionable annotations, never hide them. If cleanup cannot be verified, report failure, preserve the signed artifact and recover cleanup only. Never rebuild solely for cleanup.
+
+Use references/principal-refinement.md for lean implementation, Android-specific visual/identity review and evidence-first Spanish communication. Preserve existing gates, authorization and evidence requirements.
+
+## Modular v7 source maintenance
+The twelve canonical module manifests are in `skills/`; root `SKILL.md` is the backward-compatible monolithic contract, not a thirteenth distinct skill. Keep common resources at the repository root and use `scripts/installer.py` to materialize self-contained skill packages. Apply `policies/multi-skill-contract.md` to every module. Keep `references/multi-skill-manifest.json`, all skill manifests and tests synchronized; never install both legacy and modular orchestrator into the same target.

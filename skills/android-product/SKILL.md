@@ -1,0 +1,32 @@
+---
+name: android-product
+description: "Define Android product acceptance, research and localization, documentation, store readiness, distribution, payments, subscriptions, retention and honest product evidence."
+metadata:
+  version: "7.0.0-draft"
+  language: "en"
+  user-facing-language: "es"
+---
+# Android Product
+
+Define Android product acceptance, research and localization, documentation, store readiness, distribution, payments, subscriptions, retention and honest product evidence.
+
+## Required operating contract
+Locate CORE: in an installed package, it is this SKILL.md's directory; in the source repository, it is two directories above this SKILL.md. When reading an installed fallback guide under `references/specialist-guides/`, CORE is two directories above that guide. It contains `policies/multi-skill-contract.md`. Read that policy before task work, including on direct invocation. Obtain both explicit conversation selections (FAST/STANDARD/PRODUCTION/ENTERPRISE and LOCAL/GITHUB ACTIONS/named OTHER CI/CLOUD) only if not already valid. Never infer them or repeat valid choices. Keep the same selections on all handoffs. If unavailable or conflicting, stop and resolve per policy. No automatic build, environment change, publication, emulator provisioning or unauthorized tool use. Default release is one verified signed APK, not an extra artifact. Communicate in Spanish.
+
+## Workflow
+1. Identify the user's actual product requirements and acceptance criteria. Use authorized research and current official provider/store rules when relevant; never invent market data or approval.
+2. Implement relevant payment/subscription flows with server-side entitlement, idempotency, verified notifications, reconciliation, cancellation and privacy. No live payment or account change without authorization; report sandbox versus real evidence separately.
+3. Prepare accurate localized copy, app documentation, About/Credits, legal notices and store listing evidence. Follow `policies/app-documentation.md`. Preserve real screenshots and claims, do not fabricate.
+4. Use product research, billing, copy, retention and store readiness tools where useful. Coordinate development, security and build-release for actual implementation or authorized release; never publish automatically.
+
+## On-demand resources
+All paths below are relative to CORE; read only the relevant ones after the entry gate. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
+
+Role guidance: `agents/product-engineer.md`, `agents/documentation-engineer.md`, `agents/payments-engineer.md`. These are instruction profiles, not running agents.
+
+References: `references/product-lifecycle.md`, `references/payments.md`, `references/subscriptions.md`, `references/distribution.md`, `references/universal-resource-discovery.md`.
+
+Tools: `scripts/quality_engine.py`, `scripts/store_ready.py`, `scripts/release_manager.py`.
+
+## Handoff and acceptance
+Read `references/multi-skill-manifest.json` to identify relevant specialists when scope crosses domains. Use installed skills or the source `skills/` directory when available. If a required specialist is missing, read the matching `references/specialist-guides/NAME.md` if installed, apply the shared references and role guidance or report the gap; do not install anything automatically. Return actual changed files, executed checks, evidence, unresolved risks and the next concrete action. A plan, static check or fixture is not proof of runtime success. Do not claim independent review unless independently executed.

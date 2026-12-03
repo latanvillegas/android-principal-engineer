@@ -3,7 +3,7 @@
 import argparse, json, sqlite3, subprocess, sys, zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from engines import billing,retention,market_research,discovery,research,copy_review,dispatch,design_handoff,diagrams,assets,design_extract,interaction,brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
+from engines import logo_review,billing,retention,market_research,discovery,research,copy_review,dispatch,design_handoff,diagrams,assets,design_extract,interaction,brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
 from engines.common import read_json,json_text,require
 
 def main():
@@ -11,6 +11,7 @@ def main():
     for name in ('palette','icon','playground'):
         a=s.add_parser(name); a.add_argument('seed'); a.add_argument('output',type=Path)
     a=s.add_parser('design-system'); a.add_argument('input',type=Path); a.add_argument('output',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
+    a=s.add_parser('logo-audit'); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
     a=s.add_parser('brand-audit'); a.add_argument('approved',type=Path); a.add_argument('observed',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
     a=s.add_parser('extract-design'); a.add_argument('root',type=Path); a.add_argument('output',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
     a=s.add_parser('interaction-review'); a.add_argument('input',type=Path)
@@ -51,6 +52,7 @@ def main():
         elif c=='icon': out=design.icon(a.seed,a.output)
         elif c=='playground': out=design.playground(a.seed,a.output)
         elif c=='design-system': out=brand.export(read_json(a.input),a.output,a.profile)
+        elif c=='logo-audit': out=logo_review.audit(a.input,a.profile)
         elif c=='brand-audit': out=brand.audit(read_json(a.approved),read_json(a.observed),a.profile)
         elif c=='extract-design': out=design_extract.export(a.root,a.output,a.profile)
         elif c=='interaction-review': out=interaction.review(read_json(a.input))

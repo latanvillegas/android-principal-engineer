@@ -36,7 +36,7 @@ Input: platform (web/google-play/other-store/ai-search), regions (explicit ISO a
 
 ## Communication
 
-Lead with actual result and useful next action, distinguish verified, pending and blocked, group complex steps logically and preserve state. A concise progress-oriented style is optional on explicit request; no medical assumption, diagnosis, mandatory mode or artificial time estimate. Preserve technical depth and user-requested structure. Do work directly when authorized rather than shifting it to the user. Show failures with cause, evidence and next corrective step. Never claim asynchronous work or fake results.
+Lead with actual result and useful next action, distinguish verified, pending and blocked, group complex steps logically and preserve state. Use the evidence-first communication baseline in [principal refinement](principal-refinement.md); further compression is optional on explicit request; no medical assumption, diagnosis, mandatory mode or artificial time estimate. Preserve technical depth and user-requested structure. Do work directly when authorized rather than shifting it to the user. Show failures with cause, evidence and next corrective step. Never claim asynchronous work or fake results.
 
 For billing/subscription implementation read [payments](payments.md) and [subscriptions](subscriptions.md). All commands listed above are subcommands of python3 scripts/quality_engine.py. Examples under templates/quality/product are synthetic fixtures only.
 

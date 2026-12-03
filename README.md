@@ -2,18 +2,20 @@
 
 # Android Principal Engineer
 
+> **v7.0.0-draft — Multi-Skill Architecture.** The source includes twelve independent Skill manifests, a shared core and an offline installer. The released baseline remains 6.1.2; this draft is not a published GitHub release. See [modular migration and installation](docs/multi-skill.md).
+
 ### Design, Quality, Security & Autonomous Engineering Framework
 
 **Create. Improve. Secure. Optimize. Ship.**
 
-A modular Agent Skill for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
+A modular suite of Agent Skills for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
 [![Version](https://img.shields.io/badge/version-6.1.2-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
 
-[![Validation](https://img.shields.io/badge/v7%20validation-pending-yellow?style=flat-square)](tests/validation-v7-draft.md)
+[![Validation](https://img.shields.io/badge/v7%20Python%20tests-226%2F226-15803d?style=flat-square)](tests/validation-v7-multi-skill.md)
 [![Build](https://img.shields.io/badge/build-local%20or%20authorized%20CI-2088FF?style=flat-square)](references/adaptive-build.md)
 [![Language](https://img.shields.io/badge/instructions-English-475569?style=flat-square)](SKILL.md)
 [![Communication](https://img.shields.io/badge/user%20communication-Espa%C3%B1ol-475569?style=flat-square)](SKILL.md)
@@ -106,7 +108,7 @@ git clone https://github.com/latanvillegas/android-principal-engineer.git
 cd android-principal-engineer
 ```
 
-Keep the references, scripts, engines and templates together. Use a trusted Python 3.11+ environment; install a current trusted Pillow version for icon/image checks and local tests. No Android SDK is needed for offline project generation or the Python tools.
+For v7, keep the full source tree together and run the installer; it materializes each selected skill with its required common resources. Do not register the source root as a skill in addition to the v7 modules. Use a trusted Python 3.11+ environment; install a current trusted Pillow version for icon/image checks and local tests. No Android SDK is needed for offline project generation or the Python tools.
 
 ### 2. Install in your agent runtime
 
@@ -115,9 +117,9 @@ Keep the references, scripts, engines and templates together. Use a trusted Pyth
 | OpenAI Codex | `python3 scripts/installer.py codex --base "$HOME"` |
 | Claude Code | `python3 scripts/installer.py claude-code --base "$HOME"` |
 | GitHub Copilot | `python3 scripts/installer.py copilot --base /path/to/target-repo` |
-| Manus / compatible runtimes | Import the complete folder or ZIP if supported by the runtime. |
+| Manus / compatible runtimes | Import individual materialized skill folders if supported by the runtime. |
 
-The installer refuses to overwrite existing installations. Back up and retire older versions before installing. See [runtime installation and compatibility](adapters/README.md). Tool execution and independent subagents depend on runtime capabilities; dedicated plugins/hooks for other runtimes are not bundled.
+The installer installs all twelve skills by default. Use `--skill android-ui-ux` (repeat for multiple) for selective installation or `--legacy` for the old monolithic entry. The installer refuses to overwrite existing installations. Back up and retire older versions before installing. See [runtime installation and compatibility](adapters/README.md). Tool execution and independent subagents depend on runtime capabilities; dedicated plugins/hooks for other runtimes are not bundled.
 
 ### 3. Activate the skill
 
@@ -163,6 +165,14 @@ These commands generate functional sample projects, not completed products. Impl
 This is a recent stable documentation-checked baseline, pending real build validation; see [stable toolchain](references/stable-toolchain.md). Preserve a compatible existing toolchain; see [existing project compatibility](references/compatibility-patch.md). CI provisions Gradle when a wrapper is absent; a committed wrapper must pass JAR and distribution verification. No wrapper binary is bundled.
 
 </details>
+
+## Principal refinement (unreleased)
+
+- Reuse-first implementation and risk-based review, without weakening security or test coverage.
+- Android-specific UI critique and original identity workflows, including a local `logo-audit` structural SVG check.
+- Evidence-first Spanish communication, with existing profile, build environment and release rules preserved.
+
+See [principal refinement](references/principal-refinement.md). No external plugin is installed or required.
 
 ## Capabilities
 
@@ -355,9 +365,10 @@ Read [multi-store release preparation](references/distribution.md) and use [the 
 
 ```text
 android-principal-engineer/
-├── SKILL.md       # Canonical agent instructions
+├── SKILL.md       # Legacy entry and released version metadata
+├── skills/        # Twelve v7 module manifests
 ├── AGENTS.md      # Repository guidance
-├── agents/        # 24 role profiles
+├── agents/        # 25 role profiles
 ├── adapters/      # Runtime installation
 ├── engines/       # Shared offline quality modules
 ├── policies/      # Release and operational controls

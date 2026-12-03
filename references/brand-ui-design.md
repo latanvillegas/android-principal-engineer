@@ -31,3 +31,5 @@ The fresh output directory contains brand-tokens.json, Android values and values
 brand-audit compares an independently supplied observed token manifest to the normalized baseline, reporting missing, extra or unequal values and baseline contrast. An observed file copied from the export is only a tool demonstration, not proof that the app implements it. Extract/review actual source tokens and obtain device evidence separately. The command does not scan rendered screens, detect logos/fonts, establish brand approval or certify accessibility. Both commands return 1 for FAIL, 2 for invalid input; no APK builds or remote calls.
 
 For source extraction, hierarchical component tokens, explicitly requested industrial styling, interaction review and editable prototype handoff, see [extended capabilities](extended-capabilities.md).
+
+For targeted critique, original logo concepts, launcher assets and optional static SVG review, use [principal refinement](principal-refinement.md).
