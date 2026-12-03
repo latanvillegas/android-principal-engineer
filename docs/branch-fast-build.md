@@ -1,17 +1,22 @@
 # Fast branch APK builds (GitHub Actions)
 
-For generated Android application repositories, main and the default branch keep the existing ordinary/protected release workflows, including release tests, lint, signing and provenance checks. A manually requested compilation on another branch uses the separate Android branch test APK workflow by default unless stricter checks are requested. It does not change the conversation profile, application identity or existing release credentials.
+Main and the default branch keep the full existing ordinary/protected release workflows: release tests, lint, production signing and provenance. A manually requested non-main/non-default branch compilation uses BRANCH_FAST unless stricter checks are requested.
 
-The template uses one actual Gradle :app:assembleDebug call with -PapeArtifact=debug, build cache and parallel execution. No clean, automated tests, lint, dependency inventory, R8 release optimization, security audit, CMS handoff or production signing step. The APK is debug-signed by normal Android tooling and intended only for manual testing. The job uses the same stable compatible SDK/JDK/Gradle pins as the starter. A warm cache can be read; no branch writes to the shared build cache are required. No measured speedup is claimed. Existing projects may use their actual module/flavor tasks and compatible toolchain instead of the starter pins.
+Before each branch build, ask in Spanish: **¿Qué APK quieres compilar en esta rama: Release (predeterminada) o Debug?** Wait for the answer; an explicit variant already supplied for that same build counts as the answer. Recommend Release, never assume Debug, never build both or fall back automatically. The GitHub Actions Run workflow dialog also offers a required format choice, default release.
 
-Once the workflow is present on the application's default branch and target branch, select Actions → Android branch test APK → Run workflow → choose a non-main, non-default branch. Or, with authorized GitHub CLI:
+For Release, assemble the actual non-debuggable release variant with -PapeArtifact=release and -PapeBranchFast=true. For explicit Debug, assemble the actual debug variant with the same branch-only flag. In the starter, this flag disables release minification/resource shrinking and release lint, and sets the release signing configuration to the standard development key. Without the flag, the original production Gradle configuration remains unchanged. Both variants are installable test-signed APKs; a release variant is not equivalent to a production-signed release.
+
+One Gradle invocation, build cache and parallel execution; no clean, automated tests, lint, dependency inventory, security audit, CMS handoff or production signing. Use actual compatible tasks in maintained projects; preserve their mandatory controls. No measured speedup claimed.
+
+Once the workflow exists on the application's default branch and target branch, select Actions → Android branch test APK → Run workflow, choose the branch and format. Authorized CLI examples (after the user's choice):
 
 ```sh
-gh workflow run android-branch-test.yml --ref feature/my-change
+gh workflow run android-branch-test.yml --ref feature/my-change -f format=release
+gh workflow run android-branch-test.yml --ref feature/my-change -f format=debug
 ```
 
-Download app-branch-test-apk from that run; it contains only app-debug.apk. Record the exact commit and result. No automatic device installation, emulator, promotion, publication or repeated build. The branch workflow is manual and refuses main, the default branch and tags. The job does not use production credentials, signing environment or write token permissions. Store production secrets in a protected release environment restricted to the reviewed default branch; never expose repository-wide production secrets to untrusted branch workflows. Do not run untrusted code on a privileged self-hosted runner. Mandatory organization/project policies still apply.
+Execute only the selected command. Download app-branch-test-apk containing exactly app-release.apk or app-debug.apk. Record the source commit, selected variant and outcome. Manual device tests are pending, not passed. No automatic installation, emulator, promotion or publication. The workflow excludes main, the default branch and tags, uses read-only token permissions and no production secrets or signing environment. Restrict production secrets to a protected default-branch environment; never expose production secrets to branch workflows. Do not use privileged self-hosted runners for untrusted code.
 
-The debug signer is not a production signer and may differ between fresh hosted runs. Installing over a release or a differently signed test APK may fail; do not uninstall or clear user data automatically. Use a separate test device/profile if needed and handle any application identity changes explicitly. Tests omitted in this route remain unexecuted, not passed. Release requests continue to use the full release route; explicit alternative format requests retain their existing contract.
+The test signer may differ between hosted runners. Do not install over a production app or automatically uninstall or clear data. Use a separate test device/profile or explicitly authorized test identity when necessary. A production release request must follow the full production route; alternative formats retain their separate policies.
 
-The skill repository's CI is separate from an application's branch build. It still validates the policy and starter implementation, including real smoke builds; it is not the end user's fast branch workflow.
+The skill repository's own CI validates these templates, including real native and Compose assembly of both test variants, separately from the user's fast branch workflow.

@@ -6,7 +6,7 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Added
 
-- Separate fast, manually dispatched non-main/non-default branch APK workflow for generated Android projects. Real debug assembly without automated release gates or production credentials; preserve full main/default-branch release workflows and actual implementation requirements.
+- Separate fast, manually dispatched non-main/non-default branch APK workflow for generated Android projects. Ask Release (default) or Debug before each branch build unless already specified; real selected-variant assembly without automated release gates or production credentials; preserve full main/default-branch release workflows and actual implementation requirements.
 
 ### Clarified
 

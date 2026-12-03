@@ -18,6 +18,11 @@ class BranchFastTests(unittest.TestCase):
                 workflow=yaml.safe_load(source)
                 self.assertEqual(set(workflow[True]),{'workflow_dispatch'})
                 self.assertEqual(workflow['permissions'],{'contents':'read'})
+                choice=workflow[True]['workflow_dispatch']['inputs']['format']
+                self.assertEqual(choice['type'],'choice')
+                self.assertTrue(choice['required'])
+                self.assertEqual(choice['default'],'release')
+                self.assertEqual(choice['options'],['release','debug'])
                 job=workflow['jobs']['build']
                 self.assertEqual(job['if'],"github.ref_type == 'branch' && github.ref_name != 'main' && github.ref_name != github.event.repository.default_branch")
                 self.assertNotIn('environment',job)
@@ -26,11 +31,22 @@ class BranchFastTests(unittest.TestCase):
                 self.assertIn('bash build_branch_apk.sh',source)
                 upload=job['steps'][-1]['with']
                 self.assertEqual(upload['name'],'app-branch-test-apk')
-                self.assertEqual(upload['path'],'app/build/outputs/apk/debug/app-debug.apk')
+                self.assertIn('app/build/outputs/apk/release/app-release.apk',upload['path'])
+                self.assertIn('app/build/outputs/apk/debug/app-debug.apk',upload['path'])
                 self.assertEqual(upload['compression-level'],0)
                 script=(project/'build_branch_apk.sh').read_text()
-                self.assertIn('gradle --build-cache --parallel -PapeArtifact=debug :app:assembleDebug',script)
-                for forbidden in ('testReleaseUnitTest','lintRelease','assembleRelease','release-only.init.gradle','apksigner','ANDROID_KEYSTORE'):
+                self.assertIn('release) task=assembleRelease',script)
+                self.assertIn('debug) task=assembleDebug',script)
+                self.assertIn('-PapeBranchFast=true',script)
+                self.assertIn('Select release (default) or debug explicitly before compiling.',script)
+                gradle=(project/'app/build.gradle.kts').read_text()
+                self.assertIn('isDebuggable = false',gradle)
+                self.assertIn('isMinifyEnabled = !branchFast',gradle)
+                self.assertIn('isShrinkResources = !branchFast',gradle)
+                self.assertIn('checkReleaseBuilds = !branchFast',gradle)
+                self.assertIn('if (branchFast) signingConfig = signingConfigs.getByName("debug")',gradle)
+                self.assertIn('orElse(false)',gradle)
+                for forbidden in ('testReleaseUnitTest','lintRelease','release-only.init.gradle','apksigner','ANDROID_KEYSTORE'):
                     self.assertNotIn(forbidden,script)
                     self.assertNotIn(forbidden,source)
                 for name in ('android-build.yml','android-release.yml'):
@@ -45,3 +61,6 @@ class BranchFastTests(unittest.TestCase):
             self.assertIn('Main and the default branch retain all existing release policies',text)
             self.assertIn('no production keys or secrets',text)
             self.assertIn('never substitute a mock APK',text)
+            self.assertIn('¿Qué APK quieres compilar en esta rama: Release (predeterminada) o Debug?',text)
+            self.assertIn('Wait for the answer',text)
+            self.assertIn('Never infer Debug',text)

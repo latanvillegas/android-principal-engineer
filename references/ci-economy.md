@@ -25,4 +25,4 @@ Official references:
 - https://docs.github.com/en/billing/concepts/product-billing/github-actions
 
 
-**Scoped branch exception:** For explicitly authorized GitHub Actions compilation on a non-main, non-default branch, BRANCH_FAST in the shared contract selects a real debug test APK without automated release checks. This is not a production release or fallback; main/default branch and mandatory project controls remain unchanged. See [branch test builds](../docs/branch-fast-build.md).
+**Scoped branch exception:** For explicitly authorized GitHub Actions compilation on a non-main, non-default branch, BRANCH_FAST in the shared contract requires a pre-build Release/Debug choice for each build (Release recommended and default; Debug only explicitly requested). Wait for the user unless the same build's format was already explicit. Assemble one real test-signed APK of that variant without automated release checks. This is not a production release or fallback; main/default branch and mandatory project controls remain unchanged. See [branch test builds](../docs/branch-fast-build.md).
