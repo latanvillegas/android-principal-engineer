@@ -4,6 +4,10 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+### Added
+
+- Single ZIP export for ChatGPT Agent Skills, retaining the complete modular core as one registered skill with 13 internal guides and 25 profiles. Add structural validation and a CI package artifact; ChatGPT web upload remains a separate host check.
+
 ## [7.1.0] - 2026-12-03
 
 ### Added
