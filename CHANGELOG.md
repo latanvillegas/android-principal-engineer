@@ -6,9 +6,9 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Added — proposed 7.1.0
 
-- Optional bounded typed repository ranking, metadata maturity and license indicators, and pinned license-text fingerprint evidence. Preserve existing unranked CLI behavior and source verification.
+- Optional bounded typed repository ranking, metadata maturity and license indicators, and pinned license-text fingerprint evidence. Improve candidate retrieval with at most three distinct typed searches, deduplication, specific-term relevance and official Android source suggestions. Preserve existing unranked CLI behavior and source verification.
 - Explicit local modular skill updates with full retained backups, stage-before-swap, refusal of downgrades or unknown same-name installs, and rollback on ordinary failures.
-- Native AntiGem skills-only ZIP export using the documented manifest and Markdown detail layout; no worker or new permissions. Device import verification pending.
+- Native AntiGem skills-only ZIP export using the documented manifest and Markdown detail layout; no worker or new permissions. Device import and all three built-in MCP calls confirmed in user-provided AntiGem logs; document Codex discovery troubleshooting and the successful 13-module local upgrade.
 
 ## [7.0.0] - 2026-12-03
 

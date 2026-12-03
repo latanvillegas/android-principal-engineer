@@ -19,7 +19,9 @@ class IntelligenceTests(unittest.TestCase):
             return {'items':rows,'total_count':3}
         r=I.ranked_search('github','android compose',2,'library',fetch,
                           now=dt.datetime(2026,12,3,tzinfo=dt.timezone.utc))
-        self.assertEqual(len(calls),1)
+        self.assertEqual(len(calls),3)
+        self.assertEqual(r['evaluated_count'],3)
+        self.assertTrue(all('sort=stars' in route for route in calls))
         self.assertIn('per_page=6',calls[0])
         self.assertEqual(r['excluded_other_kind_count'],1)
         self.assertEqual([x['repository'] for x in r['candidates']],['demo/compose-sdk','demo/unknown'])
@@ -55,3 +57,28 @@ class IntelligenceTests(unittest.TestCase):
         self.assertIsNone(info['stars'])
         self.assertEqual(info['license_status'],'UNKNOWN')
         self.assertEqual(info['maintenance_status'],'UNVERIFIED')
+
+    def test_targeted_pool_recovers_relevant_sdk_and_deduplicates(self):
+        from urllib.parse import parse_qs, urlsplit
+        generic = self.row('example/noisy-app','Android media3 app',stargazers_count=9000)
+        unrelated = self.row('example/compose-lib','Android Compose library',stargazers_count=99999)
+        target = self.row('example/media3','Android Media3 playback SDK',topics=['media3'],stargazers_count=8)
+        calls=[]
+        def fetch(p,route):
+            q=parse_qs(urlsplit(route).query)['q'][0]
+            calls.append(q)
+            rows=[generic,unrelated] if ' sdk ' not in q else [target,generic,unrelated]
+            return {'items':rows,'total_count':len(rows)}
+        r=I.ranked_search('github','android media3',5,'library',fetch)
+        self.assertEqual(r['searched_queries'],['android media3','android media3 library','android media3 sdk'])
+        self.assertEqual(len(calls),3)
+        self.assertEqual([c['repository'] for c in r['candidates']],['example/media3'])
+        self.assertEqual(r['evaluated_count'],3)
+        self.assertEqual(r['excluded_irrelevant_count'],1)
+        self.assertEqual(r['excluded_other_kind_count'],1)
+        self.assertEqual(r['recommended_sources'][0]['provider'],'google-maven')
+
+    def test_query_refinements_bounded(self):
+        self.assertEqual(I.search_queries('android library','library'),['android library','android library sdk'])
+        self.assertEqual(I.search_queries('x'*120,'sdk'),['x'*120])
+        self.assertEqual(I.search_queries('android','any'),['android'])
