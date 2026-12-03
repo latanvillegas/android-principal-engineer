@@ -1,6 +1,6 @@
 # Extended capabilities: visual engineering, diagrams, assets and skill lifecycle
 
-Use only when relevant to the task, after the existing explicit operating profile and build environment selection. This is not a third selector or a release gate. No new Android dependencies, mandatory service, external upload, account or build provider. Preserve existing branding, source, credentials and user changes. Do not claim runtime rendering, execution or accessibility based on static declarations.
+Use only when relevant to the task, under the active profile without a build-environment prerequisite for non-build work. This is not a third selector or a release gate. No new Android dependencies, mandatory service, external upload, account or build provider. Preserve existing branding, source, credentials and user changes. Do not claim runtime rendering, execution or accessibility based on static declarations.
 
 ## Four-profile routing
 | Area | FAST | STANDARD | PRODUCTION | ENTERPRISE |

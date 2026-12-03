@@ -2,7 +2,7 @@
 
 This is the general research route for Android Principal Engineer. Skills are one possible resource type, not a condition for discovery or implementation. The existing skill-specific CLI remains available for explicit skill research.
 
-After the two mandatory conversation selections, derive research needs from the user's actual task and authorized project/reference. Do not ask a third selector. Search only when useful, when the user requests research, or when current official verification is required. If existing capabilities suffice, proceed directly. Do not treat a research budget as a reason to skip mandatory security, compatibility or official documentation checks.
+Immediately derive research needs from the user's actual task and authorized project/reference. Do not require a profile or build-environment questionnaire. Search only when useful, when the user requests research, or when current official verification is required. If existing capabilities suffice, proceed directly. Do not treat a research budget as a reason to skip mandatory security, compatibility or official documentation checks.
 
 ## Resource selection by intent
 

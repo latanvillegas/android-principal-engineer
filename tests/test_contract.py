@@ -17,35 +17,31 @@ class ContractTests(unittest.TestCase):
         skill=(ROOT/'SKILL.md').read_text()
         policy=(ROOT/'policies/profile-selection.md').read_text()
         release=(ROOT/'policies/release-contract.md').read_text()
-        self.assertLess(skill.index('## Mandatory conversation entry gate'),skill.index('## Workflow'))
+        self.assertLess(skill.index('## Autonomous task entry'),skill.index('## Workflow'))
         for profile in ('FAST','STANDARD','PRODUCTION','ENTERPRISE'):
             self.assertIn(profile,skill)
             self.assertIn(profile,policy)
-        for phrase in ('There is no default profile','Retain the selected profile for the entire current conversation','unless the initial request already explicitly selects one profile','Do not infer, automatically switch or ask again'):
-            self.assertIn(phrase,skill)
-        for phrase in ('starts UNSELECTED','wait for their reply','Do not ask again or silently switch','When the user explicitly requests another profile','If conversation context is unavailable','Profile selection does not grant','Debug, AAB and other formats require a separate explicit per-task request'):
-            self.assertIn(phrase,policy)
+        self.assertIn('Start immediately with profile PRODUCTION by default',skill)
+        self.assertIn('PRODUCTION is the default profile',policy)
+        self.assertIn('Do not silently downgrade',policy)
+        self.assertIn('Profile selection does not grant',policy)
         self.assertIn('profile-selection.md',release)
-        self.assertNotIn('FAST (default)',skill)
-        self.assertNotIn('FAST (default)',release)
         self.assertIn('app-release.apk',release)
 
     def test_build_environment_selection_contract(self):
         skill=(ROOT/'SKILL.md').read_text()
         policy=(ROOT/'policies/build-environment-selection.md').read_text()
         release=(ROOT/'policies/release-contract.md').read_text()
-        profile=(ROOT/'policies/profile-selection.md').read_text()
         for name in ('LOCAL','GITHUB ACTIONS','CI/CLOUD'):
             self.assertIn(name,skill)
             self.assertIn(name,policy)
-        self.assertIn('No build environment is selected by default',policy)
-        self.assertIn('before both selections are compatible',skill)
-        self.assertIn('Never automatically change environment',skill)
-        self.assertIn('Retain the last explicitly chosen environment',policy)
-        self.assertIn('Reset both choices in each new conversation',policy)
+        self.assertIn('A build environment is not a prerequisite',policy)
+        self.assertIn('No remote environment is authorized by default',policy)
+        self.assertIn('without a build environment selection',skill)
+        self.assertIn('previously authorized',policy)
+        self.assertIn('Never silently change an explicitly required host',policy)
         self.assertIn('ENTERPRISE does not implicitly select GitHub Actions',policy)
-        self.assertIn('no automatic fallback between local and CI',release)
-        self.assertIn('Both choices are mandatory before task work',profile)
+        self.assertIn('only for compilation or Gradle-based Android checks',release)
         self.assertIn('Debug, AAB and other formats require separate explicit per-task requests',policy)
 
     def test_enterprise_all_environments(self):

@@ -1,6 +1,6 @@
 # Universal Skill Discovery — 18 potential sources
 
-This extends dynamic-skill-discovery.md without changing the profile or build environment. Apply after the existing mandatory selection, only when useful for creating, recreating, migrating or debugging a project. Identify capability gaps from the actual authorized reference and technical requirements. Search generic public terms, not confidential screenshots, APKs, proprietary code, credentials, customer identities or private product specifications. Reuse sufficient existing guidance before searching. Do not make a search or additional selector a mandatory release gate.
+This extends dynamic-skill-discovery.md without changing the profile or build environment. Apply only when useful for creating, recreating, migrating or debugging a project. Identify capability gaps from the actual authorized reference and technical requirements. Search generic public terms, not confidential screenshots, APKs, proprietary code, credentials, customer identities or private product specifications. Reuse sufficient existing guidance before searching. Do not make a search or additional selector a mandatory release gate.
 
 ## Provider registry and actual capabilities
 | Source | Route implemented | Purpose |

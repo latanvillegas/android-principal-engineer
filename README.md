@@ -86,7 +86,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ### Choose your conversation profile
 
-Each new conversation starts without an active profile. Before beginning the requested engineering work, the skill must ask in Spanish which profile you want to use, unless you already explicitly chose one in your first message.
+Every new conversation starts in PRODUCTION by default and work begins immediately. Choose another profile only if you want to change the depth of engineering and verification.
 
 | Selection | Profile | Purpose |
 |---|---|---|
@@ -95,11 +95,11 @@ Each new conversation starts without an active profile. Before beginning the req
 | 3 | PRODUCTION | Production quality, security and release verification |
 | 4 | ENTERPRISE | Protected CI, controller and isolated signing |
 
-There is no default profile. Your choice stays active for the entire conversation and applies to follow-up tasks. Say `Cambia a PRODUCTION` (or any other profile) to switch immediately. A new conversation asks again. The default deliverable remains one signed release APK in every profile; choosing a profile never enables debug or AAB implicitly. See the [conversation profile contract](policies/profile-selection.md).
+PRODUCTION is the default. Explicit choices remain active throughout the conversation. Say `Cambia a FAST` (or any other profile) to switch. One signed release APK remains the default when release is requested; debug/AAB require explicit per-task requests. See the [conversation profile contract](policies/profile-selection.md).
 
 ### Choose the compilation environment
 
-The same initial selector asks which environment to use: **LOCAL**, **GITHUB ACTIONS**, or **OTHER CI/CLOUD** (name the provider or runner). No environment is preselected. Both choices must be explicit and compatible before task work. For example: `Perfil: STANDARD; entorno: LOCAL`. Change either independently during the conversation; no automatic local-to-CI fallback. ENTERPRISE supports LOCAL, GITHUB ACTIONS and OTHER CI/CLOUD with equivalent protected build/signing identities and evidence. See [portable enterprise release](references/enterprise-portable.md). Other remote environments require compatible tooling and authorization; no dedicated generator is promised. See the [build environment policy](policies/build-environment-selection.md).
+Resolve the build environment only when compilation or Gradle checks are necessary: **LOCAL**, **GITHUB ACTIONS**, or named **OTHER CI/CLOUD**. Code, design, research and static review begin without an environment choice. Prefer a compatible authorized host; ask only if a required choice or permission is missing. Previously authorized alternatives are permitted within explicit constraints. ENTERPRISE retains equivalent isolation and evidence in all three environments. See [build environment policy](policies/build-environment-selection.md) and [portable enterprise release](references/enterprise-portable.md).
 
 ### 1. Clone the complete skill
 
@@ -227,7 +227,7 @@ The [extended capabilities](references/extended-capabilities.md) support all fou
 
 ## Release pipeline
 
-For explicitly selected FAST, STANDARD or PRODUCTION and a compatible selected environment, the adaptive path is `python3 build_android.py` on LOCAL or manual `android-build.yml` on GITHUB ACTIONS; named OTHER CI/CLOUD requires compatible authorized tooling. The following protected CMS/controller pipeline is the GitHub Actions implementation of ENTERPRISE, not a prerequisite for local or other CI. Use the portable enterprise route for those environments.
+For FAST, STANDARD or PRODUCTION and a compatible authorized environment, the adaptive path is `python3 build_android.py` on LOCAL or manual `android-build.yml` on GITHUB ACTIONS; named OTHER CI/CLOUD requires compatible authorized tooling. The following protected CMS/controller pipeline is the GitHub Actions implementation of ENTERPRISE, not a prerequisite for local or other CI. Use the portable enterprise route for those environments.
 
 ```mermaid
 flowchart TD

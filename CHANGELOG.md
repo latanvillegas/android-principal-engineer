@@ -7,6 +7,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Start immediately with PRODUCTION by default, keep explicit profile overrides, and defer build-environment resolution until compilation is needed. Permit only compatible previously authorized alternatives, preserve signing and release controls, and remove obsolete GitHub-only maintenance guidance. The advisory router now supports non-build tasks without selectors and flags unresolved build environments.
+
 - Split the single entry point into twelve independently installable skills with 25 preserved role profiles, shared operating controls, an explicit advisory domain router, local fallback guides and selective installation. Retain root legacy entry and 6.1.2 released metadata; new modular manifests identify 7.0.0-draft. Default installer now installs the twelve modules; use `--legacy` for the previous layout. Existing destinations are never overwritten.
 
 - Integrate reuse-first engineering, Android-specific UI critique, original brand identity review and evidence-first communication inspired by four public projects. Add bounded offline SVG structural review (`logo-audit`), routing and regression tests without new build dependencies or altered release controls.

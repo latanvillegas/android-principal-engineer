@@ -1,6 +1,6 @@
 # Android UI/UX and brand design by operating profile
 
-Apply the active user-selected profile and environment; do not add another mandatory selector. Use this reference for relevant UI creation/redesign, not unrelated maintenance or compilation. Existing product requirements, approved design systems, architecture and brand assets take precedence. Do not invent a corporate identity or impose a fixed upstream brand. For a new app without approved branding, propose a coherent original visual direction as a candidate, not an approved identity.
+Apply the active profile (PRODUCTION by default); do not require a build environment for design work. Use this reference for relevant UI creation/redesign, not unrelated maintenance or compilation. Existing product requirements, approved design systems, architecture and brand assets take precedence. Do not invent a corporate identity or impose a fixed upstream brand. For a new app without approved branding, propose a coherent original visual direction as a candidate, not an approved identity.
 
 ## Shared foundation
 - Translate requirements into user flows, screen hierarchy, reusable primitive/component/pattern levels (Atomic Design where appropriate), semantic states (loading, empty, error, success), navigation and responsive behavior.

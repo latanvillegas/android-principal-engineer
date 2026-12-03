@@ -1,6 +1,6 @@
 # Principal refinement: lean engineering, UI critique, identity and communication
 
-Apply only after both existing conversation selections are satisfied. This is an integrated workflow, not four installed plugins, additional profiles, hooks or mandatory build gates. Keep all release, signing, authorization, security, no-emulator and verification requirements unchanged. Select only relevant sections; do not repeat work already covered by existing tools.
+Apply relevant guidance immediately under the active profile (PRODUCTION by default); no build-environment prerequisite for non-build work. This is an integrated workflow, not four installed plugins, additional profiles, hooks or mandatory build gates. Keep all release, signing, authorization, security, no-emulator and verification requirements unchanged. Select only relevant sections; do not repeat work already covered by existing tools.
 
 ## 1. Lean engineering and review (all coding tasks)
 

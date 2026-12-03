@@ -33,13 +33,13 @@ class ModularSkillTests(unittest.TestCase):
             self.assertIn('policies/multi-skill-contract.md', p.read_text())
             self.assertIn('No automatic build', p.read_text())
 
-    def test_shared_contract_preserves_gate_and_defaults(self):
+    def test_shared_contract_preserves_autonomy_and_safety(self):
         legacy = (ROOT/'SKILL.md').read_text()
         common = (ROOT/'policies/multi-skill-contract.md').read_text()
-        for text in ('Before any task work, obtain explicit user selections for both operating profile and build environment.',
+        for text in ('Start immediately with profile PRODUCTION by default.',
                      'Never build, package, download, install, configure, create, boot or launch an Android emulator',
                      'Default: compile only release and deliver exactly one signed verified universal `app-release.apk`',
-                     'Never automatically change environment', 'Never rebuild solely for cleanup.',
+                     'previously authorized', 'Never rebuild solely for cleanup.',
                      'Never bypass a target project\'s mandatory controls.'):
             self.assertIn(text, legacy)
             self.assertIn(text, common)
@@ -54,6 +54,28 @@ class ModularSkillTests(unittest.TestCase):
         self.assertTrue(all(s['instruction_source'] == 'SOURCE' for s in result['skills']))
         result = M.route(['development'], 'FAST', 'LOCAL', changes=True)
         self.assertEqual([s['domain'] for s in result['skills']], ['development', 'testing'])
+
+    def test_route_without_selectors(self):
+        result = M.route(['development'], changes=True)
+        self.assertEqual(result['profile'], 'PRODUCTION')
+        self.assertIsNone(result['environment'])
+        self.assertFalse(result['build_environment_required'])
+        self.assertEqual([s['domain'] for s in result['skills']], ['development', 'testing'])
+        pending = M.route(['development'], build=True)
+        self.assertTrue(pending['build_environment_required'])
+        self.assertEqual(pending['status'], 'PLAN_ONLY')
+        ready = M.route(['development'], environment='LOCAL', build=True)
+        self.assertFalse(ready['build_environment_required'])
+        self.assertEqual(M.route(['ui-ux'], 'FAST')['profile'], 'FAST')
+        with self.assertRaises(ValueError):
+            M.route(['development'], runner='unauthorized')
+
+    def test_all_specialists_allow_non_build_work(self):
+        for path in (ROOT/'skills').glob('*/SKILL.md'):
+            content = path.read_text()
+            self.assertIn('Start immediately with PRODUCTION by default', content)
+            self.assertIn('Do not block non-build work on selectors', content)
+            self.assertNotIn('Obtain both explicit conversation selections', content)
 
     def test_route_build_and_all_profiles(self):
         for profile in M.PROFILES:

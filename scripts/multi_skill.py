@@ -50,10 +50,10 @@ def locate(name, root=ROOT, version='7.0.0-draft'):
     return {'instruction_source':'SHARED_ROLE_REFERENCE_ONLY', 'instruction_path':None}
 
 
-def route(domains, profile, environment, runner=None, *, changes=False, build=False, root=ROOT):
+def route(domains, profile='PRODUCTION', environment=None, runner=None, *, changes=False, build=False, root=ROOT):
     """Route explicit task-derived domains, not user-facing selectors. No tools executed."""
-    if profile not in PROFILES or environment not in ENVIRONMENTS:
-        raise ValueError('Explicit supported profile and environment are required')
+    if profile not in PROFILES or (environment is not None and environment not in ENVIRONMENTS):
+        raise ValueError('Unsupported profile or environment')
     if environment == 'OTHER CI/CLOUD':
         if not isinstance(runner, str) or not runner.strip() or len(runner) > 200 or any(ord(c) < 32 for c in runner):
             raise ValueError('A named authorized runner is required for OTHER CI/CLOUD')
@@ -71,7 +71,8 @@ def route(domains, profile, environment, runner=None, *, changes=False, build=Fa
     order = ('orchestration', 'architecture', 'product', 'branding', 'ui-ux', 'development', 'cross-platform', 'data-network', 'security', 'performance', 'testing', 'build-release')
     return {'status':'PLAN_ONLY', 'profile':profile, 'environment':environment, 'runner':runner,
             'skills':[dict(entries[d], **locate(entries[d]['name'], root, data['target_version'])) for d in order if d in selected], 'build_requested_or_required':bool(build),
-            'note':'Advisory route only. Confirm actual user selections, project policy and authorization. Adjust order to real dependencies; no skill, agent, build or publication executed.'}
+            'build_environment_required':bool(build and environment is None),
+            'note':'Advisory route only. Apply active profile, resolve an authorized environment before build execution, and respect project policy and authorization. Adjust order to real dependencies; no skill, agent, build or publication executed.'}
 
 
 def main():
@@ -80,8 +81,8 @@ def main():
     sub.add_parser('list')
     a = sub.add_parser('route')
     a.add_argument('domains', nargs='+', choices=[e['domain'] for e in manifest()['skills']])
-    a.add_argument('--profile', choices=PROFILES, required=True)
-    a.add_argument('--environment', choices=ENVIRONMENTS, required=True)
+    a.add_argument('--profile', choices=PROFILES, default='PRODUCTION')
+    a.add_argument('--environment', choices=ENVIRONMENTS)
     a.add_argument('--runner')
     a.add_argument('--changes', action='store_true')
     a.add_argument('--build', action='store_true', help='Build is already requested or required; does not authorize or execute it')
