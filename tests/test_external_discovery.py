@@ -92,3 +92,13 @@ class ExternalDiscoveryTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class RankedTransportTests(unittest.TestCase):
+    def test_stars_sort_is_bounded_public_search_only(self):
+        path='search/repositories?'+urlencode({'q':'android media3 sdk is:public archived:false','per_page':30,'sort':'stars','order':'desc'})
+        with patch.object(E.shutil,'which',return_value='/trusted/gh'), patch.object(E.subprocess,'run',return_value=subprocess.CompletedProcess([],0,b'{"items":[]}',b'')) as run:
+            self.assertEqual(E.github_search_json('github',path)['items'],[])
+            self.assertEqual(run.call_count,1)
+            with self.assertRaises(ValueError):
+                E.github_search_json('github',path.replace('sort=stars','sort=forks'))
+            self.assertEqual(run.call_count,1)

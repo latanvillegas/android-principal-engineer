@@ -44,7 +44,7 @@ def github_search_json(provider, path, runner=None):
     if ' topic:' in term:
         term, topic = term.rsplit(' topic:', 1)
         require(topic in original.TOPICS, 'Unsupported skill topic')
-    require(u.keywords(term) == term and fields['sort'] == ['updated']
+    require(u.keywords(term) == term and fields['sort'] in (['updated'], ['stars'])
             and fields['order'] == ['desc'], 'Invalid search terms or ordering')
     limit = fields['per_page'][0]
     require(limit.isascii() and limit.isdecimal() and 1 <= int(limit) <= 30,

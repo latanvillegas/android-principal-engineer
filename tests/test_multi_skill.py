@@ -36,10 +36,10 @@ class ModularSkillTests(unittest.TestCase):
     def test_release_candidate_version_metadata(self):
         data = M.manifest()
         root_metadata = yaml.safe_load((ROOT/'SKILL.md').read_text().split('---', 2)[1])['metadata']
-        self.assertEqual(data['target_version'], '7.0.0')
+        self.assertEqual(data['target_version'], '7.1.0')
         self.assertEqual(root_metadata['version'], data['target_version'])
-        self.assertEqual(data['released_baseline'], '6.1.2')
-        self.assertIn('badge/version-7.0.0-', (ROOT/'README.md').read_text())
+        self.assertEqual(data['released_baseline'], '7.0.0')
+        self.assertIn('badge/version-7.1.0-', (ROOT/'README.md').read_text())
 
     def test_shared_contract_preserves_autonomy_and_safety(self):
         legacy = (ROOT/'SKILL.md').read_text()
