@@ -4,14 +4,17 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-03
 
-### Changed — proposed 7.0.0
+### Changed
+
+- Correct public forge repository search filtering before pagination and preserve live verification diagnostics.
 
 - Add android-resource-discovery as the thirteenth module, with optional read-only GitHub CLI public metadata search, explicit expiring cache reuse, preinstalled Skills CLI catalog search and reuse-first source/license review.
 
 - Start immediately with PRODUCTION by default, keep explicit profile overrides, and defer build-environment resolution until compilation is needed. Permit only compatible previously authorized alternatives, preserve signing and release controls, and remove obsolete GitHub-only maintenance guidance. The advisory router now supports non-build tasks without selectors and flags unresolved build environments.
 
-- Split the single entry point into thirteen independently installable skills with 25 preserved role profiles, shared operating controls, an explicit advisory domain router, local fallback guides and selective installation. Retain root legacy entry and 6.1.2 released metadata; new modular manifests identify 7.0.0-draft. Default installer now installs the thirteen modules; use `--legacy` for the previous layout. Existing destinations are never overwritten.
+- Split the single entry point into thirteen independently installable skills with 25 preserved role profiles, shared operating controls, an explicit advisory domain router, local fallback guides and selective installation. Retain the root legacy entry for compatibility; the manifests identify 7.0.0. The preceding published baseline is 6.1.2. Default installer now installs the thirteen modules; use `--legacy` for the previous layout. Existing destinations are never overwritten.
 
 - Integrate reuse-first engineering, Android-specific UI critique, original brand identity review and evidence-first communication inspired by four public projects. Add bounded offline SVG structural review (`logo-audit`), routing and regression tests without new build dependencies or altered release controls.
 

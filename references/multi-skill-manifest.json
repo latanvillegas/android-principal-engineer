@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "target_version": "7.0.0-draft",
+  "target_version": "7.0.0",
   "released_baseline": "6.1.2",
   "orchestrator": "android-principal-engineer",
   "skills": [

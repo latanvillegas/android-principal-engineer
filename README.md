@@ -2,7 +2,7 @@
 
 # Android Principal Engineer
 
-> **v7.0.0-draft — Multi-Skill Architecture.** The source includes thirteen independent Skill manifests, a shared core and an offline installer. The released baseline remains 6.1.2; this draft is not a published GitHub release. See [modular migration and installation](docs/multi-skill.md).
+> **v7.0.0 — Multi-Skill Architecture.** Thirteen independent Skill manifests, shared core and offline installer. Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -10,12 +10,12 @@
 
 A modular suite of Agent Skills for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
-[![Version](https://img.shields.io/badge/version-6.1.2-2563eb?style=flat-square)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-7.0.0-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
 
-[![Validation](https://img.shields.io/badge/v7%20Python%20tests-226%2F226-15803d?style=flat-square)](tests/validation-v7-multi-skill.md)
+[![Validation](https://github.com/latanvillegas/android-principal-engineer/actions/workflows/skill-validation.yml/badge.svg)](https://github.com/latanvillegas/android-principal-engineer/actions/workflows/skill-validation.yml)
 [![Build](https://img.shields.io/badge/build-local%20or%20authorized%20CI-2088FF?style=flat-square)](references/adaptive-build.md)
 [![Language](https://img.shields.io/badge/instructions-English-475569?style=flat-square)](SKILL.md)
 [![Communication](https://img.shields.io/badge/user%20communication-Espa%C3%B1ol-475569?style=flat-square)](SKILL.md)
@@ -75,12 +75,12 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 </tr>
 </table>
 
-| **24** specialist profiles | **11** operating modes | **146/146** local tests at v6.1.2 validation |
+| **13** modular skills | **25** specialist profiles | **33** potential resource routes |
 | :---: | :---: | :---: |
-| Contextual engineering guidance | From creation to recovery | [Recorded validation evidence](tests/validation-v6.1.2.md) |
+| [Modular installation](docs/multi-skill.md) | From creation to recovery | [External discovery](references/external-discovery.md) |
 
 > [!IMPORTANT]
-> **Adaptive release-first contract (unreleased v7):** Default output is one signed verified `app-release.apk`. Trusted local Gradle/SDK or authorized CI is allowed. Debug, AAB and other formats require explicit per-task selection. Protected CMS/controller remain available for ENTERPRISE. See [adaptive build](references/adaptive-build.md) and [stable toolchain](references/stable-toolchain.md).
+> **Adaptive release-first contract (v7):** Default output is one signed verified `app-release.apk`. Trusted local Gradle/SDK or authorized CI is allowed. Debug, AAB and other formats require explicit per-task selection. Protected CMS/controller remain available for ENTERPRISE. See [adaptive build](references/adaptive-build.md) and [stable toolchain](references/stable-toolchain.md).
 
 ## Quick start
 

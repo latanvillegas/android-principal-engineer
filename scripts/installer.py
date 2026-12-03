@@ -64,7 +64,10 @@ def install_many(runtime, base, names=None, *, legacy=False):
         raise ValueError('Install outside the source repository')
     source_available = (ROOT/'skills'/NAME/'SKILL.md').is_file()
     if not source_available:
-        if (ROOT/'LEGACY-CONTRACT.md').exists() or names is not None or 'version: "6.1.2"' not in (ROOT/'SKILL.md').read_text(encoding='utf-8'):
+        versions = manifest(ROOT)
+        header = (ROOT/'SKILL.md').read_text(encoding='utf-8').split('\n---\n', 1)[0]
+        supported = (versions['released_baseline'], versions['target_version'])
+        if (ROOT/'LEGACY-CONTRACT.md').exists() or names is not None or not any(f'\n  version: "{v}"' in header for v in supported):
             raise ValueError('Installer requires the complete source repository')
         # An installed monolithic copy retains the historical reinstall behavior.
         legacy = True
