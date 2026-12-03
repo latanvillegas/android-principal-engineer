@@ -4,6 +4,10 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+### Clarified
+
+- Real implementation is mandatory by default across all profiles and runtimes; explicitly requested simulations or prototypes must be labeled and isolated, and never substitute for actual production functionality or evidence.
+
 ### Added
 
 - Single ZIP export for ChatGPT Agent Skills, retaining the complete modular core as one registered skill with 13 internal guides and 25 profiles. Add structural validation and a CI package artifact; ChatGPT web upload remains a separate host check.
