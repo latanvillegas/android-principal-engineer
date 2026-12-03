@@ -59,3 +59,7 @@ python3 -m unittest discover -s tests -v
 Use the active profile and authorized environment, not example values. A route with no environment can plan work including build-release, but reports that a build environment must be resolved before execution. Named OTHER CI/CLOUD also requires `--runner`. For static advice do not add `--build` or `--changes` unless warranted. Example invocations may use a single specialist directly by name or the orchestrator for an end-to-end task. Real Android compilation, signer identity, device behavior, host activation and independent subagent execution are separate verification activities, not established by Python tests. Verify the matching GitHub release and checksum before treating a source snapshot as published.
 
 See [external discovery](../references/external-discovery.md) for optional catalog and authenticated public repository metadata search. No mandatory additional dependencies.
+
+## v7.1 development
+
+See [safe upgrades and AntiGem](upgrade-antigem.md) and [resource intelligence](../references/resource-intelligence.md). The last published baseline is 7.0.0; modular manifests on this development branch identify 7.1.0-draft.

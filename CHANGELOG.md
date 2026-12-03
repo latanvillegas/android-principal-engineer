@@ -4,6 +4,12 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+### Added — proposed 7.1.0
+
+- Optional bounded typed repository ranking, metadata maturity and license indicators, and pinned license-text fingerprint evidence. Preserve existing unranked CLI behavior and source verification.
+- Explicit local modular skill updates with full retained backups, stage-before-swap, refusal of downgrades or unknown same-name installs, and rollback on ordinary failures.
+- Native AntiGem skills-only ZIP export using the documented manifest and Markdown detail layout; no worker or new permissions. Device import verification pending.
+
 ## [7.0.0] - 2026-12-03
 
 ### Changed

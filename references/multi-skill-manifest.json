@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "target_version": "7.0.0",
-  "released_baseline": "6.1.2",
+  "target_version": "7.1.0-draft",
+  "released_baseline": "7.0.0",
   "orchestrator": "android-principal-engineer",
   "skills": [
     {
@@ -19,13 +19,16 @@
         "references/extended-capabilities.md",
         "references/universal-resource-discovery.md",
         "references/universal-skill-discovery.md",
-        "references/dynamic-skill-discovery.md"
+        "references/dynamic-skill-discovery.md",
+        "docs/upgrade-antigem.md"
       ],
       "tools": [
         "scripts/engine.py",
         "scripts/skill_engine.py",
         "scripts/quality_engine.py",
-        "scripts/multi_skill.py"
+        "scripts/multi_skill.py",
+        "scripts/skill_update.py",
+        "scripts/export_antigem.py"
       ]
     },
     {
@@ -266,7 +269,8 @@
         "references/universal-skill-discovery.md",
         "references/dynamic-skill-discovery.md",
         "references/supply-chain.md",
-        "references/verification-policy.md"
+        "references/verification-policy.md",
+        "references/resource-intelligence.md"
       ],
       "tools": [
         "scripts/skill_engine.py"

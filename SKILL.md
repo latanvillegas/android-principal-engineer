@@ -10,7 +10,7 @@ metadata:
 
 > Legacy monolithic entry point retained for existing installations and release metadata. For v7 modular installation use `scripts/installer.py` from the complete source repository. The thirteen independent manifests are under `skills/`; do not register this root entry alongside the modular orchestrator.
 
-Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This snapshot targets v7.0.0. Publication is established by its verified matching tag, assets and release, not metadata alone.
+Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). The last published baseline is v7.0.0; the modular development target is v7.1.0-draft. Publication is established by its verified matching tag, assets and release, not metadata alone.
 
 ## Autonomous task entry
 
@@ -77,3 +77,5 @@ Use existing Python inspection, design, audit, planning and evidence tools propo
 A scaffold is not a finished app; static tests are not an Android build; Gradle success is not signer or device evidence. Report actual results and blockers in Spanish. Never silently generate another artifact.
 
 For targeted external discovery, use the resource-discovery specialist or [external discovery reference](references/external-discovery.md); it is not a mandatory task gate.
+
+For targeted typed search, use the optional ranking and pinned license evidence described in [resource intelligence](references/resource-intelligence.md). Do not make discovery a mandatory gate.

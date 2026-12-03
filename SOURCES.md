@@ -134,3 +134,7 @@ No upstream code or private cache is bundled; source and license review remain n
 ## Forge search pagination correction — 2026-12-03
 - https://docs.gitea.com/api/operations/repo-search/ — documented public visibility, source, archive and sort parameters; apply before pagination while retaining independent client-side checks.
 - Real integration run 47151922889: native and Compose release smoke jobs passed; GitHub, GitLab and Forgejo search/source checks passed; Gitea returned no accepted candidates. The cause of the empty result is not proven. The filtered query and aggregate response diagnostics are a corrective hypothesis, not a verified live fix until fresh CI evidence exists.
+
+## AntiGem native plugin adapter — 2026-12-03
+- https://github.com/SantoshKurmi/antigem/blob/standalone/extension_docs/skills.md (blob ab761f990461aa9b6373238c8ce78fdbeb9b5345) — skills-only plugin layout, built-in get_skills/get_skill/get_skill_file and ZIP import.
+- https://github.com/SantoshKurmi/antigem/blob/standalone/extension_docs/README.md (blob 4ecf1ded7a5ea1a285cef0dd8a5782f1381e2bae) — manifest and native plugin workflow. No upstream runtime code copied. Actual host import not yet verified.

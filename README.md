@@ -2,6 +2,8 @@
 
 # Android Principal Engineer
 
+> **v7.1.0-draft development:** optional ranked resource discovery, explicit backed-up upgrades, and native AntiGem skills-only export. Stable publication remains v7.0.0. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md).
+
 > **v7.0.0 — Multi-Skill Architecture.** Thirteen independent Skill manifests, shared core and offline installer. Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework

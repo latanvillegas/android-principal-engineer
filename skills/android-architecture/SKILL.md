@@ -2,7 +2,7 @@
 name: android-architecture
 description: "Design and refactor Android architecture, boundaries, modularization, ADRs, dependency structure and reuse-first engineering; apply KISS, DRY and YAGNI without weakening safety."
 metadata:
-  version: "7.0.0"
+  version: "7.1.0-draft"
   language: "en"
   user-facing-language: "es"
 ---
