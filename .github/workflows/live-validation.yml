@@ -1,5 +1,14 @@
 name: Real integration validation
 on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/live-validation.yml'
+      - 'engines/**'
+      - 'scripts/verify_live_resources.py'
+      - 'scripts/create_project.py'
+      - 'templates/native-kotlin/**'
+      - 'templates/jetpack-compose/**'
   pull_request:
     paths:
       - '.github/workflows/live-validation.yml'
