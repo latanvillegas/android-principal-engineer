@@ -2,7 +2,7 @@
 name: android-performance
 description: "Measure and optimize Android startup, rendering, jank, memory, CPU, battery, concurrency, APK size and performance regressions with comparable evidence."
 metadata:
-  version: "7.1.0-draft"
+  version: "7.1.0"
   language: "en"
   user-facing-language: "es"
 ---

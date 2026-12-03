@@ -2,7 +2,7 @@
 name: android-resource-discovery
 description: "Discover external technical resources and agent skills for Android creation, maintenance, repair and migration; search public repositories, Skills.sh and official registries, review licensing and security, and reuse verified solutions without unnecessary reinvention."
 metadata:
-  version: "7.1.0-draft"
+  version: "7.1.0"
   language: "en"
   user-facing-language: "es"
 ---

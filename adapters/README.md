@@ -10,4 +10,4 @@ Run the installer from the complete source repository with Python 3.11+; it inst
 
 Repeat `--skill android-ui-ux --skill android-branding` to install only named modules. `--legacy` retains the monolithic entry point instead. For other compatible runtimes import the materialized individual folders, not the raw source modules. See [migration and packaging](../docs/multi-skill.md). No external dependencies are installed or agent configuration changed. Tools/subagents require actual runtime permissions and capabilities; a discovered folder is not proof of activation. Avoid concurrent installations into the same destination. Python engines may require the existing optional dependencies documented in README.
 
-For the v7.1 development branch, see [local upgrades and native AntiGem plugin export](../docs/upgrade-antigem.md). The existing installer still refuses overwrites.
+For v7.1, see [local upgrades and native AntiGem plugin export](../docs/upgrade-antigem.md). The existing installer still refuses overwrites.

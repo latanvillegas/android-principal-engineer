@@ -1,4 +1,4 @@
-# Resource intelligence, v7.1 development
+# Resource intelligence, v7.1
 
 The existing 33 research routes and v7.0 CLI behavior remain available. For typed repository searches, use the optional ranking mode:
 

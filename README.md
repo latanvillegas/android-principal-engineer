@@ -2,9 +2,7 @@
 
 # Android Principal Engineer
 
-> **v7.1.0-draft development:** optional ranked resource discovery, explicit backed-up upgrades, and native AntiGem skills-only export. Stable publication remains v7.0.0. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md).
-
-> **v7.0.0 — Multi-Skill Architecture.** Thirteen independent Skill manifests, shared core and offline installer. Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
+> **v7.1.0 — Resource Intelligence and AntiGem.** Thirteen independent Skill manifests, shared core, offline installer, optional ranked discovery, backed-up upgrades and native AntiGem export. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -12,7 +10,7 @@
 
 A modular suite of Agent Skills for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
-[![Version](https://img.shields.io/badge/version-7.0.0-2563eb?style=flat-square)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-7.1.0-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)

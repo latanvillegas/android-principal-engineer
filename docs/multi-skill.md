@@ -1,8 +1,8 @@
-# Android Principal Engineer v7.0.0
+# Android Principal Engineer v7.1.0
 
 ## Architecture and migration
 
-The source is one repository with thirteen canonical modular `skills/<name>/SKILL.md` files. Root `SKILL.md` is retained as the legacy compatibility entry and canonical version metadata for this snapshot (7.0.0); it has the same name as the modular orchestrator, not an additional skill. Do not expose both to the same runtime. Install using the source installer rather than copying raw module directories: the latter intentionally reference the shared root and are not standalone. The installer materializes complete standalone folders with a single discoverable SKILL.md each, shared resources and non-discoverable fallback instruction guides. No new external tool dependency or runtime hook is required. Common payload is copied into each installed folder to avoid fragile symlinks, cross-folder dependencies, and runtime-specific lookup assumptions. In the source there is one canonical copy of policies, roles, scripts, engines and templates. Disk duplication in installed packages is intentional; it does not require loading the duplicated resources into context. Rebuild packages from the same reviewed source when updating; do not modify individual shared copies independently.
+The source is one repository with thirteen canonical modular `skills/<name>/SKILL.md` files. Root `SKILL.md` is retained as the legacy compatibility entry and canonical version metadata for this snapshot (7.1.0); it has the same name as the modular orchestrator, not an additional skill. Do not expose both to the same runtime. Install using the source installer rather than copying raw module directories: the latter intentionally reference the shared root and are not standalone. The installer materializes complete standalone folders with a single discoverable SKILL.md each, shared resources and non-discoverable fallback instruction guides. No new external tool dependency or runtime hook is required. Common payload is copied into each installed folder to avoid fragile symlinks, cross-folder dependencies, and runtime-specific lookup assumptions. In the source there is one canonical copy of policies, roles, scripts, engines and templates. Disk duplication in installed packages is intentional; it does not require loading the duplicated resources into context. Rebuild packages from the same reviewed source when updating; do not modify individual shared copies independently.
 
 | Skill | Domain |
 |---|---|
@@ -60,6 +60,6 @@ Use the active profile and authorized environment, not example values. A route w
 
 See [external discovery](../references/external-discovery.md) for optional catalog and authenticated public repository metadata search. No mandatory additional dependencies.
 
-## v7.1 development
+## v7.1 upgrades and resource intelligence
 
-See [safe upgrades and AntiGem](upgrade-antigem.md) and [resource intelligence](../references/resource-intelligence.md). The last published baseline is 7.0.0; modular manifests on this development branch identify 7.1.0-draft.
+See [safe upgrades and AntiGem](upgrade-antigem.md) and [resource intelligence](../references/resource-intelligence.md). The preceding published baseline is 7.0.0; this source snapshot identifies 7.1.0. Verify publication separately.
