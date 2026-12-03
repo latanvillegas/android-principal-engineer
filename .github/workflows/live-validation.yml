@@ -110,6 +110,14 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 dist/app-release.apk
           sha256sum dist/app-release.apk
           echo 'REAL_RELEASE_SMOKE_PASSED (disposable test identity; not a production release)'
+      - name: Validate the real branch test build script separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ape-smoke"
+          bash build_branch_apk.sh
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify app/build/outputs/apk/debug/app-debug.apk
+          echo 'REAL_BRANCH_TEST_APK_PASSED (starter validation only; not a production release)'
       - name: Cleanup smoke project
         if: always()
         shell: bash

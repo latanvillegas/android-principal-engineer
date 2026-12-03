@@ -22,3 +22,6 @@ All profiles and environments default to exactly one signed verified release APK
 This is an agent instruction contract, not a runtime hook.
 
 Never build, package, download, install, configure, create, boot or launch an Android emulator or system image as part of app engineering or compilation. This applies to every profile, agent runtime and selected build environment. No emulator prerequisite or automatic emulator workflow. Device/runtime tests are separate, only when expressly requested and using an already available authorized device; report unexecuted checks honestly. A mandatory conflicting project policy must be reported, not silently bypassed.
+
+
+**Scoped branch exception:** For explicitly authorized GitHub Actions compilation on a non-main, non-default branch, BRANCH_FAST in the shared contract selects a real debug test APK without automated release checks. This is not a production release or fallback; main/default branch and mandatory project controls remain unchanged. See [branch test builds](../docs/branch-fast-build.md).

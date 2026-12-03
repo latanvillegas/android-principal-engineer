@@ -13,6 +13,9 @@ Handle Android Gradle, JDK, SDK, local or authorized CI builds, GitHub Actions, 
 ## Required operating contract
 Locate CORE: in an installed package, it is this SKILL.md's directory; in the source repository, it is two directories above this SKILL.md. When reading an installed fallback guide under `references/specialist-guides/`, CORE is two directories above that guide. It contains `policies/multi-skill-contract.md`. Read that policy before task work, including on direct invocation. Start immediately with PRODUCTION by default; honor explicit FAST/STANDARD/PRODUCTION/ENTERPRISE choices and inherit them on handoffs. Resolve a compatible authorized build environment only when compilation or Gradle checks are required. Do not block non-build work on selectors. Use previously authorized alternatives only within explicit constraints. No automatic build outside the requested scope, unauthorized publication, emulator provisioning or unauthorized tool use. Default release is one verified signed APK, not an extra artifact. Communicate in Spanish.
 
+## Branch test APK
+For an authorized GitHub Actions compilation of a non-main, non-default branch, follow BRANCH_FAST in the shared contract and `docs/branch-fast-build.md`: one real debug APK for manual testing, no release verification or automated test/lint/security gates. Main/default branch and production requests follow the full workflow below. Never use production keys for branch tests.
+
 ## Workflow
 1. Verify the active explicit environment, source identity, compatible pinned toolchain, authorized credentials and artifact format. Do not change host automatically. Preserve application ID, signer and version history.
 2. Reuse a matching verified artifact or build only the required variant. For ordinary builds use existing trusted commands or the generated `build_android.py`; for ENTERPRISE apply the isolated build/signing path and evidence controls for the chosen environment.

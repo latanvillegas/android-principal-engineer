@@ -23,3 +23,6 @@ Official references:
 - https://docs.gradle.org/current/userguide/github-actions.html
 - https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching
 - https://docs.github.com/en/billing/concepts/product-billing/github-actions
+
+
+**Scoped branch exception:** For explicitly authorized GitHub Actions compilation on a non-main, non-default branch, BRANCH_FAST in the shared contract selects a real debug test APK without automated release checks. This is not a production release or fallback; main/default branch and mandatory project controls remain unchanged. See [branch test builds](../docs/branch-fast-build.md).
