@@ -2,7 +2,7 @@
 name: android-data-network
 description: "Implement and review Android data persistence, Room, SQLite, migrations, transactions, HTTP APIs, WebSocket, TLS, authentication, offline sync and networking reliability."
 metadata:
-  version: "7.0.0-draft"
+  version: "7.0.0"
   language: "en"
   user-facing-language: "es"
 ---

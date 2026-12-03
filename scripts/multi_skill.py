@@ -32,7 +32,7 @@ def manifest(root=ROOT):
     return data
 
 
-def locate(name, root=ROOT, version='7.0.0-draft'):
+def locate(name, root=ROOT, version='7.0.0'):
     """Find instruction text on disk; this does not assert runtime registration."""
     root = Path(root).resolve()
     candidates = [('SOURCE', root/'skills'/name/'SKILL.md')]

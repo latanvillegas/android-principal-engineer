@@ -2,7 +2,7 @@
 
 # Android Principal Engineer
 
-> **v7.0.0-draft — Multi-Skill Architecture.** The source includes thirteen independent Skill manifests, a shared core and an offline installer. The released baseline remains 6.1.2; this draft is not a published GitHub release. See [modular migration and installation](docs/multi-skill.md).
+> **v7.0.0 — Multi-Skill Architecture.** Thirteen independent Skill manifests, shared core and offline installer. Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -10,7 +10,7 @@
 
 A modular suite of Agent Skills for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
-[![Version](https://img.shields.io/badge/version-6.1.2-2563eb?style=flat-square)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-7.0.0-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
