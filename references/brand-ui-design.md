@@ -1,6 +1,6 @@
 # Android UI/UX and brand design by operating profile
 
-Apply the active user-selected profile and environment; do not add another mandatory selector. Use this reference for relevant UI creation/redesign, not unrelated maintenance or compilation. Existing product requirements, approved design systems, architecture and brand assets take precedence. Do not invent a corporate identity or impose a fixed upstream brand. For a new app without approved branding, propose a coherent original visual direction as a candidate, not an approved identity.
+Apply the active profile (PRODUCTION by default); do not require a build environment for design work. Use this reference for relevant UI creation/redesign, not unrelated maintenance or compilation. Existing product requirements, approved design systems, architecture and brand assets take precedence. Do not invent a corporate identity or impose a fixed upstream brand. For a new app without approved branding, propose a coherent original visual direction as a candidate, not an approved identity.
 
 ## Shared foundation
 - Translate requirements into user flows, screen hierarchy, reusable primitive/component/pattern levels (Atomic Design where appropriate), semantic states (loading, empty, error, success), navigation and responsive behavior.
@@ -31,3 +31,5 @@ The fresh output directory contains brand-tokens.json, Android values and values
 brand-audit compares an independently supplied observed token manifest to the normalized baseline, reporting missing, extra or unequal values and baseline contrast. An observed file copied from the export is only a tool demonstration, not proof that the app implements it. Extract/review actual source tokens and obtain device evidence separately. The command does not scan rendered screens, detect logos/fonts, establish brand approval or certify accessibility. Both commands return 1 for FAIL, 2 for invalid input; no APK builds or remote calls.
 
 For source extraction, hierarchical component tokens, explicitly requested industrial styling, interaction review and editable prototype handoff, see [extended capabilities](extended-capabilities.md).
+
+For targeted critique, original logo concepts, launcher assets and optional static SVG review, use [principal refinement](principal-refinement.md).

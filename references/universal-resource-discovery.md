@@ -2,7 +2,7 @@
 
 This is the general research route for Android Principal Engineer. Skills are one possible resource type, not a condition for discovery or implementation. The existing skill-specific CLI remains available for explicit skill research.
 
-After the two mandatory conversation selections, derive research needs from the user's actual task and authorized project/reference. Do not ask a third selector. Search only when useful, when the user requests research, or when current official verification is required. If existing capabilities suffice, proceed directly. Do not treat a research budget as a reason to skip mandatory security, compatibility or official documentation checks.
+Immediately derive research needs from the user's actual task and authorized project/reference. Do not require a profile or build-environment questionnaire. Search only when useful, when the user requests research, or when current official verification is required. If existing capabilities suffice, proceed directly. Do not treat a research budget as a reason to skip mandatory security, compatibility or official documentation checks.
 
 ## Resource selection by intent
 
@@ -42,3 +42,5 @@ Unit tests verify intent routing, general search construction, path handling, pi
 For actual provider evidence run scripts/verify_live_resources.py (real public API calls, no mocks). Follow [actual verification policy](verification-policy.md); unverified providers must not be represented as working integrations. Unit tests are regression coverage only.
 
 Provider evidence is separate from the route catalog. Gitee automatic discovery uses web because anonymous API searches were empty; Codeberg is deferred after HTTP 429. Neither is a verified API. Explicit diagnostics may test these once without retries, respecting access restrictions. Default live checks cover GitHub, GitLab, Gitea and Forgejo only and report PASS_SELECTED plus not_checked; this cannot certify all 33 sources.
+
+For targeted external searches, use [external discovery](external-discovery.md) and the resource-discovery specialist. Optional reviewed CLI transports supplement the existing routes without adding a required tool or a new provider count.

@@ -138,5 +138,33 @@
     "adaptation": "region-scoped keyword metrics provenance and safe exports",
     "kind": "user-supplied-archive",
     "reviewed": "2026-12-01"
+  },
+  {
+    "name": "Impeccable",
+    "source": "https://github.com/pbakaus/impeccable",
+    "adaptation": "Android UI critique audit design polish hardening",
+    "kind": "public-reference",
+    "reviewed": "2026-12-03"
+  },
+  {
+    "name": "Ponytail",
+    "source": "https://github.com/DietrichGebert/ponytail",
+    "adaptation": "lean engineering reuse code review technical debt",
+    "kind": "public-reference",
+    "reviewed": "2026-12-03"
+  },
+  {
+    "name": "Logo Design Skill",
+    "source": "https://github.com/kaankiziltug/logo-design-skill",
+    "adaptation": "original brand identity SVG logo structural review",
+    "kind": "public-reference",
+    "reviewed": "2026-12-03"
+  },
+  {
+    "name": "I-Have-ADHD",
+    "source": "https://github.com/ayghri/i-have-adhd",
+    "adaptation": "concise communication evidence first progress",
+    "kind": "public-reference",
+    "reviewed": "2026-12-03"
   }
 ]

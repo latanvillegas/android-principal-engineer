@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "target_version": "7.0.0-draft",
+  "released_baseline": "6.1.2",
+  "orchestrator": "android-principal-engineer",
+  "skills": [
+    {
+      "name": "android-principal-engineer",
+      "domain": "orchestration",
+      "description": "Coordinate end-to-end Android engineering, multi-domain requests, profile/environment selection, task planning, authorized resource discovery and evidence-based delivery.",
+      "roles": [
+        "agents/autonomous-orchestrator.md"
+      ],
+      "references": [
+        "references/engineering-loop.md",
+        "references/adaptive-build.md",
+        "references/operational-v4.md",
+        "references/automation-v3.md",
+        "references/extended-capabilities.md",
+        "references/universal-resource-discovery.md",
+        "references/universal-skill-discovery.md",
+        "references/dynamic-skill-discovery.md"
+      ],
+      "tools": [
+        "scripts/engine.py",
+        "scripts/skill_engine.py",
+        "scripts/quality_engine.py",
+        "scripts/multi_skill.py"
+      ]
+    },
+    {
+      "name": "android-architecture",
+      "domain": "architecture",
+      "description": "Design and refactor Android architecture, boundaries, modularization, ADRs, dependency structure and reuse-first engineering; apply KISS, DRY and YAGNI without weakening safety.",
+      "roles": [
+        "agents/principal-architect.md"
+      ],
+      "references": [
+        "references/architecture.md",
+        "references/advanced-engineering.md",
+        "references/engineering-loop.md",
+        "references/principal-refinement.md",
+        "references/quality.md"
+      ],
+      "tools": [
+        "scripts/dependency_graph.py",
+        "scripts/quality_engine.py"
+      ]
+    },
+    {
+      "name": "android-development",
+      "domain": "development",
+      "description": "Implement and repair native Android applications in Kotlin or Java, Jetpack Compose or XML, lifecycle, Android SDK, compatibility, project scaffolding and modernization.",
+      "roles": [
+        "agents/android-engineer.md",
+        "agents/android-compatibility-engineer.md",
+        "agents/compose-engineer.md",
+        "agents/kotlin-java-expert.md"
+      ],
+      "references": [
+        "references/existing-apps.md",
+        "references/compatibility-patch.md",
+        "references/stable-toolchain.md",
+        "references/architecture.md",
+        "references/ui-data.md",
+        "references/advanced-engineering.md"
+      ],
+      "tools": [
+        "scripts/engine.py",
+        "scripts/create_project.py",
+        "scripts/dependency_graph.py"
+      ]
+    },
+    {
+      "name": "android-ui-ux",
+      "domain": "ui-ux",
+      "description": "Design and audit Android interfaces in Compose and XML, responsive layouts, accessibility, design tokens, interaction, motion, usability and visual polish.",
+      "roles": [
+        "agents/ui-ux-engineer.md",
+        "agents/accessibility-engineer.md"
+      ],
+      "references": [
+        "references/brand-ui-design.md",
+        "references/ui-data.md",
+        "references/principal-refinement.md",
+        "references/extended-capabilities.md"
+      ],
+      "tools": [
+        "scripts/quality_engine.py"
+      ]
+    },
+    {
+      "name": "android-branding",
+      "domain": "branding",
+      "description": "Create and review original Android brand identity, logos, static SVG, launcher and adaptive icons, color palettes, design-system assets and raster exports.",
+      "roles": [],
+      "references": [
+        "references/brand-ui-design.md",
+        "references/principal-refinement.md",
+        "references/extended-capabilities.md"
+      ],
+      "tools": [
+        "scripts/quality_engine.py"
+      ]
+    },
+    {
+      "name": "android-data-network",
+      "domain": "data-network",
+      "description": "Implement and review Android data persistence, Room, SQLite, migrations, transactions, HTTP APIs, WebSocket, TLS, authentication, offline sync and networking reliability.",
+      "roles": [
+        "agents/database-engineer.md",
+        "agents/network-engineer.md"
+      ],
+      "references": [
+        "references/ui-data.md",
+        "references/architecture.md",
+        "references/security.md",
+        "references/quality-v5.md"
+      ],
+      "tools": [
+        "scripts/quality_engine.py",
+        "scripts/audit.py"
+      ]
+    },
+    {
+      "name": "android-security",
+      "domain": "security",
+      "description": "Perform authorized Android security audits, defensive APK analysis, dependency and supply-chain review, secrets and permission checks, hardening and safe reverse engineering.",
+      "roles": [
+        "agents/security-engineer.md",
+        "agents/reverse-engineer.md",
+        "agents/supply-chain-auditor.md"
+      ],
+      "references": [
+        "references/security.md",
+        "references/security-v6.md",
+        "references/security-audit.md",
+        "references/supply-chain.md",
+        "references/apk-review.md"
+      ],
+      "tools": [
+        "scripts/security_engine.py",
+        "scripts/audit.py",
+        "scripts/supply_chain.py"
+      ]
+    },
+    {
+      "name": "android-performance",
+      "domain": "performance",
+      "description": "Measure and optimize Android startup, rendering, jank, memory, CPU, battery, concurrency, APK size and performance regressions with comparable evidence.",
+      "roles": [
+        "agents/performance-engineer.md"
+      ],
+      "references": [
+        "references/performance.md",
+        "references/quality-v5.md",
+        "references/advanced-engineering.md"
+      ],
+      "tools": [
+        "scripts/performance.py",
+        "scripts/quality_engine.py"
+      ]
+    },
+    {
+      "name": "android-testing",
+      "domain": "testing",
+      "description": "Debug Android failures, review code diffs and technical debt, create focused tests, perform QA, regression and acceptance verification, and evaluate evidence.",
+      "roles": [
+        "agents/qa-engineer.md"
+      ],
+      "references": [
+        "references/quality.md",
+        "references/quality-v5.md",
+        "references/engineering-loop.md",
+        "references/principal-refinement.md",
+        "references/verification-policy.md",
+        "references/compatibility-patch.md"
+      ],
+      "tools": [
+        "scripts/audit.py",
+        "scripts/quality_engine.py",
+        "scripts/engine.py"
+      ]
+    },
+    {
+      "name": "android-build-release",
+      "domain": "build-release",
+      "description": "Handle Android Gradle, JDK, SDK, local or authorized CI builds, GitHub Actions, enterprise protected signing, APK verification, artifact recovery and release engineering.",
+      "roles": [
+        "agents/ci-cd-engineer.md",
+        "agents/ci-economy-engineer.md",
+        "agents/store-release-engineer.md"
+      ],
+      "references": [
+        "references/adaptive-build.md",
+        "references/stable-toolchain.md",
+        "references/enterprise-portable.md",
+        "references/github-actions.md",
+        "references/operational-v4.md",
+        "references/ci-economy.md",
+        "references/automation-v3.md",
+        "references/compatibility-patch.md",
+        "references/distribution.md"
+      ],
+      "tools": [
+        "scripts/engine.py",
+        "scripts/controller.py",
+        "scripts/release_manager.py",
+        "scripts/check_wrapper.py",
+        "scripts/verify_portable_release.sh"
+      ]
+    },
+    {
+      "name": "android-cross-platform",
+      "domain": "cross-platform",
+      "description": "Maintain Android targets of Flutter, React Native, Capacitor and existing cross-platform stacks, JNI, NDK, C/C++ and native ABI or ELF compatibility.",
+      "roles": [
+        "agents/cross-platform-engineer.md",
+        "agents/flutter-engineer.md",
+        "agents/react-native-engineer.md",
+        "agents/native-systems-engineer.md"
+      ],
+      "references": [
+        "references/cross-platform-v4.md",
+        "references/compatibility-patch.md",
+        "references/advanced-engineering.md",
+        "references/stable-toolchain.md",
+        "references/security.md"
+      ],
+      "tools": [
+        "scripts/engine.py",
+        "scripts/dependency_graph.py",
+        "scripts/audit.py"
+      ]
+    },
+    {
+      "name": "android-product",
+      "domain": "product",
+      "description": "Define Android product acceptance, research and localization, documentation, store readiness, distribution, payments, subscriptions, retention and honest product evidence.",
+      "roles": [
+        "agents/product-engineer.md",
+        "agents/documentation-engineer.md",
+        "agents/payments-engineer.md"
+      ],
+      "references": [
+        "references/product-lifecycle.md",
+        "references/payments.md",
+        "references/subscriptions.md",
+        "references/distribution.md",
+        "references/universal-resource-discovery.md"
+      ],
+      "tools": [
+        "scripts/quality_engine.py",
+        "scripts/store_ready.py",
+        "scripts/release_manager.py"
+      ]
+    },
+    {
+      "name": "android-resource-discovery",
+      "domain": "resource-discovery",
+      "description": "Discover external technical resources and agent skills for Android creation, maintenance, repair and migration; search public repositories, Skills.sh and official registries, review licensing and security, and reuse verified solutions without unnecessary reinvention.",
+      "roles": [],
+      "references": [
+        "references/external-discovery.md",
+        "references/universal-resource-discovery.md",
+        "references/universal-skill-discovery.md",
+        "references/dynamic-skill-discovery.md",
+        "references/supply-chain.md",
+        "references/verification-policy.md"
+      ],
+      "tools": [
+        "scripts/skill_engine.py"
+      ]
+    }
+  ]
+}

@@ -150,7 +150,11 @@ def search(provider,query,limit=10,topic='skills',fetch=None):
             rows=fetch(provider,'projects?'+urlencode({'search':query,'visibility':'public','archived':'false','simple':'true','per_page':limit}))
             partial=len(rows)>=limit
     elif provider in FORGE:
-        data=fetch(provider,'repos/search?'+urlencode({'q':query,'limit':limit,'page':1,'private':'false'}))
+        # Apply the documented server-side visibility/source/archive filters before
+        # pagination; keep independent client-side checks below.
+        data=fetch(provider,'repos/search?'+urlencode({'q':query,'limit':limit,'page':1,
+                   'private':'false','is_private':'false','archived':'false',
+                   'mode':'source','sort':'stars','order':'desc'}))
         require(data.get('ok') is True,'Forge search did not return successful metadata')
         rows=data['data']; partial=len(rows)>=limit
     else: # Gitee's documented v5 repository search; authentication may be required by deployment.
@@ -173,7 +177,7 @@ def search(provider,query,limit=10,topic='skills',fetch=None):
         if link in seen: continue
         seen.add(link)
         out.append({'repository':name,'url':link,'description':clean_text(item.get('description') or '',500),
-                    'stars':item.get('star_count') if provider=='gitlab' else item.get('stargazers_count'),
+                    'stars':item.get('star_count') if provider=='gitlab' else (item.get('stars_count') if provider in FORGE else item.get('stargazers_count')),
                     'last_update':item.get('pushed_at') or item.get('updated_at') or item.get('last_activity_at'),
                     'status':'UNREVIEWED_REPOSITORY'})
     return {'status':'DISCOVERY_ONLY','provider':provider,'query':query,'candidates':out,'partial':partial,

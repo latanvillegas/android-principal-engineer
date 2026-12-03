@@ -12,3 +12,5 @@ Capture the precise symptom and build a repeatable signal before editing. Minimi
 
 ## Review
 Compare the patch to the acceptance criteria and baseline, check lifecycle, concurrency, data migration, localization, accessibility, security and performance as applicable. A separate reviewer can inspect the exact changed commit if the runtime supports delegation. An ordinary self-review is useful but is not independent verification. Report the distinction.
+
+Use [principal refinement](principal-refinement.md) for reuse-first implementation, risk-based diff review, measured optimization and deferred debt tracking.

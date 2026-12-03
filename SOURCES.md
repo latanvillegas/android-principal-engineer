@@ -116,3 +116,21 @@ Verified release tags and commit objects through the public GitHub API: actions/
 - https://docs.github.com/en/rest/actions/artifacts — list artifacts by run and delete by ID, Actions write permission and HTTP 204.
 - https://github.com/actions/upload-artifact/blob/cf430e030ddbb5b0abf93d22962f4752f3646cd9/action.yml — pinned Node.js 24 action; repository-default retention (0).
 Actual lifecycle probe run 46690885960 passed on 2026-12-01; no production signature claimed.
+
+## Principal refinement — 2026-12-03
+Reviewed public repository README documentation for four user-supplied sources. Adapted concepts independently for Android; no upstream code, scripts, hooks, benchmarks, reference logos or plugins are bundled. This is not a pinned source-code audit, license grant for third-party trademarks, or runtime compatibility certification.
+
+- https://github.com/pbakaus/impeccable — targeted critique, technical audit, product/design context, edge cases and reusable patterns; browser-specific tooling excluded.
+- https://github.com/DietrichGebert/ponytail — reuse-first engineering, scoped review, debt tracking and measured optimization; no forced intensity modes or borrowed benchmark results.
+- https://github.com/kaankiziltug/logo-design-skill — original identity process, small-size and monochrome checks, editable SVG; no third-party reference marks imported.
+- https://github.com/ayghri/i-have-adhd — direct action-oriented communication; no medical inference, artificial time estimates or arbitrary length caps.
+
+## External discovery refinement — 2026-12-03
+- https://github.com/vercel-labs/skills/tree/main/skills/find-skills — reviewed Find Skills instructions (SKILL.md blob a41bdd074bb587afd861332cf2f473f3154de4d7), package CLI entry and documented telemetry flags; catalog discovery and optional preinstalled CLI only.
+- User-provided internet-skill-finder.skill — reviewed SKILL.md and fetch_skills.py; adapted the existing-login search and bounded metadata cache concepts. No copied script, cache, import URL or fixed rate-limit claim.
+- User-provided github-gem-seeker.skill — reviewed SKILL.md; adapted reuse-first discovery and attribution, not automatic installation or star-based quality tiers.
+No upstream code or private cache is bundled; source and license review remain necessary for selected candidates.
+
+## Forge search pagination correction — 2026-12-03
+- https://docs.gitea.com/api/operations/repo-search/ — documented public visibility, source, archive and sort parameters; apply before pagination while retaining independent client-side checks.
+- Real integration run 47151922889: native and Compose release smoke jobs passed; GitHub, GitLab and Forgejo search/source checks passed; Gitea returned no accepted candidates. The cause of the empty result is not proven. The filtered query and aggregate response diagnostics are a corrective hypothesis, not a verified live fix until fresh CI evidence exists.

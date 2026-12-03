@@ -1,6 +1,6 @@
 # Universal Skill Discovery — 18 potential sources
 
-This extends dynamic-skill-discovery.md without changing the profile or build environment. Apply after the existing mandatory selection, only when useful for creating, recreating, migrating or debugging a project. Identify capability gaps from the actual authorized reference and technical requirements. Search generic public terms, not confidential screenshots, APKs, proprietary code, credentials, customer identities or private product specifications. Reuse sufficient existing guidance before searching. Do not make a search or additional selector a mandatory release gate.
+This extends dynamic-skill-discovery.md without changing the profile or build environment. Apply only when useful for creating, recreating, migrating or debugging a project. Identify capability gaps from the actual authorized reference and technical requirements. Search generic public terms, not confidential screenshots, APKs, proprietary code, credentials, customer identities or private product specifications. Reuse sufficient existing guidance before searching. Do not make a search or additional selector a mandatory release gate.
 
 ## Provider registry and actual capabilities
 | Source | Route implemented | Purpose |
@@ -61,3 +61,5 @@ For non-skill-specific tasks, use [Universal Resource Discovery](universal-resou
 See [actual verification policy](verification-policy.md) and scripts/verify_live_resources.py for real API probes. Provider route availability and unit-test success are distinct from observed external operation.
 
 Gitee uses web discovery by default (API returned no candidates), Codeberg is deferred due to HTTP 429; explicit API commands remain diagnostic-only. Registry api_evidence is historical evidence, not live availability. Four observed APIs are checked separately; no repeated automatic attempts against blocked sources.
+
+See [external discovery](external-discovery.md) for the optional existing-login GitHub public metadata transport, explicit expiring cache, and preinstalled Skills CLI catalog search. No automatic third-party installation.

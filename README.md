@@ -2,18 +2,20 @@
 
 # Android Principal Engineer
 
+> **v7.0.0-draft — Multi-Skill Architecture.** The source includes thirteen independent Skill manifests, a shared core and an offline installer. The released baseline remains 6.1.2; this draft is not a published GitHub release. See [modular migration and installation](docs/multi-skill.md).
+
 ### Design, Quality, Security & Autonomous Engineering Framework
 
 **Create. Improve. Secure. Optimize. Ship.**
 
-A modular Agent Skill for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
+A modular suite of Agent Skills for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
 [![Version](https://img.shields.io/badge/version-6.1.2-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
 
-[![Validation](https://img.shields.io/badge/v7%20validation-pending-yellow?style=flat-square)](tests/validation-v7-draft.md)
+[![Validation](https://img.shields.io/badge/v7%20Python%20tests-226%2F226-15803d?style=flat-square)](tests/validation-v7-multi-skill.md)
 [![Build](https://img.shields.io/badge/build-local%20or%20authorized%20CI-2088FF?style=flat-square)](references/adaptive-build.md)
 [![Language](https://img.shields.io/badge/instructions-English-475569?style=flat-square)](SKILL.md)
 [![Communication](https://img.shields.io/badge/user%20communication-Espa%C3%B1ol-475569?style=flat-square)](SKILL.md)
@@ -84,7 +86,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ### Choose your conversation profile
 
-Each new conversation starts without an active profile. Before beginning the requested engineering work, the skill must ask in Spanish which profile you want to use, unless you already explicitly chose one in your first message.
+Every new conversation starts in PRODUCTION by default and work begins immediately. Choose another profile only if you want to change the depth of engineering and verification.
 
 | Selection | Profile | Purpose |
 |---|---|---|
@@ -93,11 +95,11 @@ Each new conversation starts without an active profile. Before beginning the req
 | 3 | PRODUCTION | Production quality, security and release verification |
 | 4 | ENTERPRISE | Protected CI, controller and isolated signing |
 
-There is no default profile. Your choice stays active for the entire conversation and applies to follow-up tasks. Say `Cambia a PRODUCTION` (or any other profile) to switch immediately. A new conversation asks again. The default deliverable remains one signed release APK in every profile; choosing a profile never enables debug or AAB implicitly. See the [conversation profile contract](policies/profile-selection.md).
+PRODUCTION is the default. Explicit choices remain active throughout the conversation. Say `Cambia a FAST` (or any other profile) to switch. One signed release APK remains the default when release is requested; debug/AAB require explicit per-task requests. See the [conversation profile contract](policies/profile-selection.md).
 
 ### Choose the compilation environment
 
-The same initial selector asks which environment to use: **LOCAL**, **GITHUB ACTIONS**, or **OTHER CI/CLOUD** (name the provider or runner). No environment is preselected. Both choices must be explicit and compatible before task work. For example: `Perfil: STANDARD; entorno: LOCAL`. Change either independently during the conversation; no automatic local-to-CI fallback. ENTERPRISE supports LOCAL, GITHUB ACTIONS and OTHER CI/CLOUD with equivalent protected build/signing identities and evidence. See [portable enterprise release](references/enterprise-portable.md). Other remote environments require compatible tooling and authorization; no dedicated generator is promised. See the [build environment policy](policies/build-environment-selection.md).
+Resolve the build environment only when compilation or Gradle checks are necessary: **LOCAL**, **GITHUB ACTIONS**, or named **OTHER CI/CLOUD**. Code, design, research and static review begin without an environment choice. Prefer a compatible authorized host; ask only if a required choice or permission is missing. Previously authorized alternatives are permitted within explicit constraints. ENTERPRISE retains equivalent isolation and evidence in all three environments. See [build environment policy](policies/build-environment-selection.md) and [portable enterprise release](references/enterprise-portable.md).
 
 ### 1. Clone the complete skill
 
@@ -106,7 +108,7 @@ git clone https://github.com/latanvillegas/android-principal-engineer.git
 cd android-principal-engineer
 ```
 
-Keep the references, scripts, engines and templates together. Use a trusted Python 3.11+ environment; install a current trusted Pillow version for icon/image checks and local tests. No Android SDK is needed for offline project generation or the Python tools.
+For v7, keep the full source tree together and run the installer; it materializes each selected skill with its required common resources. Do not register the source root as a skill in addition to the v7 modules. Use a trusted Python 3.11+ environment; install a current trusted Pillow version for icon/image checks and local tests. No Android SDK is needed for offline project generation or the Python tools.
 
 ### 2. Install in your agent runtime
 
@@ -115,9 +117,9 @@ Keep the references, scripts, engines and templates together. Use a trusted Pyth
 | OpenAI Codex | `python3 scripts/installer.py codex --base "$HOME"` |
 | Claude Code | `python3 scripts/installer.py claude-code --base "$HOME"` |
 | GitHub Copilot | `python3 scripts/installer.py copilot --base /path/to/target-repo` |
-| Manus / compatible runtimes | Import the complete folder or ZIP if supported by the runtime. |
+| Manus / compatible runtimes | Import individual materialized skill folders if supported by the runtime. |
 
-The installer refuses to overwrite existing installations. Back up and retire older versions before installing. See [runtime installation and compatibility](adapters/README.md). Tool execution and independent subagents depend on runtime capabilities; dedicated plugins/hooks for other runtimes are not bundled.
+The installer installs all thirteen skills by default. Use `--skill android-ui-ux` (repeat for multiple) for selective installation or `--legacy` for the old monolithic entry. The installer refuses to overwrite existing installations. Back up and retire older versions before installing. See [runtime installation and compatibility](adapters/README.md). Tool execution and independent subagents depend on runtime capabilities; dedicated plugins/hooks for other runtimes are not bundled.
 
 ### 3. Activate the skill
 
@@ -163,6 +165,14 @@ These commands generate functional sample projects, not completed products. Impl
 This is a recent stable documentation-checked baseline, pending real build validation; see [stable toolchain](references/stable-toolchain.md). Preserve a compatible existing toolchain; see [existing project compatibility](references/compatibility-patch.md). CI provisions Gradle when a wrapper is absent; a committed wrapper must pass JAR and distribution verification. No wrapper binary is bundled.
 
 </details>
+
+## Principal refinement (unreleased)
+
+- Reuse-first implementation and risk-based review, without weakening security or test coverage.
+- Android-specific UI critique and original identity workflows, including a local `logo-audit` structural SVG check.
+- Evidence-first Spanish communication, with existing profile, build environment and release rules preserved.
+
+See [principal refinement](references/principal-refinement.md). No external plugin is installed or required.
 
 ## Capabilities
 
@@ -217,7 +227,7 @@ The [extended capabilities](references/extended-capabilities.md) support all fou
 
 ## Release pipeline
 
-For explicitly selected FAST, STANDARD or PRODUCTION and a compatible selected environment, the adaptive path is `python3 build_android.py` on LOCAL or manual `android-build.yml` on GITHUB ACTIONS; named OTHER CI/CLOUD requires compatible authorized tooling. The following protected CMS/controller pipeline is the GitHub Actions implementation of ENTERPRISE, not a prerequisite for local or other CI. Use the portable enterprise route for those environments.
+For FAST, STANDARD or PRODUCTION and a compatible authorized environment, the adaptive path is `python3 build_android.py` on LOCAL or manual `android-build.yml` on GITHUB ACTIONS; named OTHER CI/CLOUD requires compatible authorized tooling. The following protected CMS/controller pipeline is the GitHub Actions implementation of ENTERPRISE, not a prerequisite for local or other CI. Use the portable enterprise route for those environments.
 
 ```mermaid
 flowchart TD
@@ -355,9 +365,10 @@ Read [multi-store release preparation](references/distribution.md) and use [the 
 
 ```text
 android-principal-engineer/
-├── SKILL.md       # Canonical agent instructions
+├── SKILL.md       # Legacy entry and released version metadata
+├── skills/        # Twelve v7 module manifests
 ├── AGENTS.md      # Repository guidance
-├── agents/        # 24 role profiles
+├── agents/        # 25 role profiles
 ├── adapters/      # Runtime installation
 ├── engines/       # Shared offline quality modules
 ├── policies/      # Release and operational controls
@@ -514,3 +525,7 @@ No profile or compilation environment builds, downloads, installs, creates or st
 ### Final artifact lifecycle
 
 Normal GitHub CI uploads only the selected file. ENTERPRISE retains the encrypted CMS handoff for one day on failed signing, then removes it after verified final upload using a separate job with Actions write permission and no signing secrets. A successful workflow leaves exactly one app-release-apk artifact. Final retention inherits repository settings. No emulator, debug, AAB or extra Android deliverable by default. Never recompile to fix artifact cleanup; recover only the failed cleanup job.
+
+### External resource discovery
+
+Use `android-resource-discovery` for external skills, libraries, public reference apps, upstream fixes and technical research when useful. Optional `--github-cli` uses an existing authorized login for public metadata; `catalog-find` uses an already installed reviewed Skills CLI. See [external discovery](references/external-discovery.md). No automatic third-party installation.

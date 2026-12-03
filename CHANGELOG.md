@@ -7,6 +7,14 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ### Changed — proposed 7.0.0
 
+- Add android-resource-discovery as the thirteenth module, with optional read-only GitHub CLI public metadata search, explicit expiring cache reuse, preinstalled Skills CLI catalog search and reuse-first source/license review.
+
+- Start immediately with PRODUCTION by default, keep explicit profile overrides, and defer build-environment resolution until compilation is needed. Permit only compatible previously authorized alternatives, preserve signing and release controls, and remove obsolete GitHub-only maintenance guidance. The advisory router now supports non-build tasks without selectors and flags unresolved build environments.
+
+- Split the single entry point into thirteen independently installable skills with 25 preserved role profiles, shared operating controls, an explicit advisory domain router, local fallback guides and selective installation. Retain root legacy entry and 6.1.2 released metadata; new modular manifests identify 7.0.0-draft. Default installer now installs the thirteen modules; use `--legacy` for the previous layout. Existing destinations are never overwritten.
+
+- Integrate reuse-first engineering, Android-specific UI critique, original brand identity review and evidence-first communication inspired by four public projects. Add bounded offline SVG structural review (`logo-audit`), routing and regression tests without new build dependencies or altered release controls.
+
 - Retain exactly one final APK artifact on successful protected CI runs; remove the current run's encrypted CMS by immutable ID only after verified final upload, with cleanup-only recovery. Inherit repository retention for final artifacts and upload only the selected file in normal CI. Use reviewed Node.js 24 action pins; reserve three additional minutes in the protected controller for the separate cleanup job.
 
 - Remove emulator provisioning, creation, boot and automated runtime smoke execution. Keep portable isolated release validation manual-only; no emulator prerequisite or additional distributable in any profile or build environment.
@@ -103,3 +111,4 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 - Added read-only source inventory, diff, structured audit validation, static APK inventory and engineering templates.
 - Added Gradle graph task-name guard to generated workflow.
 - Added documented upstream inspiration and 20 local tests; no Android build executed.
+
