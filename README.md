@@ -84,6 +84,10 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 > **Real implementation by default:** deliver actual working functionality and verified artifacts, never simulated substitutes. Explicitly requested demos and mocks are labeled and isolated; real test fixtures do not replace production implementation. See [verification policy](references/verification-policy.md).
 
+> **Fast branch APKs:** application GitHub Actions builds on non-main/non-default branches use a separate manual `BRANCH_FAST` workflow for one real test-signed APK (Release by default, Debug only on explicit request) and user-led testing. Ask for the variant before dispatch unless already specified. Main/default branch retains all release controls. See [branch test builds](docs/branch-fast-build.md).
+
+> **DEV_FIRST:** use `dev` for development, create it from `main` if absent, and never create another branch unless requested. Recommend promotion only; explicit authorization is required for every production change. See [Git branch policy](policies/git-branch-policy.md).
+
 ## Quick start
 
 ### ChatGPT Skills — single ZIP

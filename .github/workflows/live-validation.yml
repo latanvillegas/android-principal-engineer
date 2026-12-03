@@ -1,5 +1,14 @@
 name: Real integration validation
 on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/live-validation.yml'
+      - 'engines/**'
+      - 'scripts/verify_live_resources.py'
+      - 'scripts/create_project.py'
+      - 'templates/native-kotlin/**'
+      - 'templates/jetpack-compose/**'
   pull_request:
     paths:
       - '.github/workflows/live-validation.yml'
@@ -110,6 +119,16 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 -v 4 dist/app-release.apk
           sha256sum dist/app-release.apk
           echo 'REAL_RELEASE_SMOKE_PASSED (disposable test identity; not a production release)'
+      - name: Validate the real branch test build script separately
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/ape-smoke"
+          for variant in release debug; do
+            bash build_branch_apk.sh "$variant"
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "app/build/outputs/apk/$variant/app-$variant.apk"
+            echo "REAL_BRANCH_TEST_APK_PASSED: $variant (starter validation only; not production)"
+          done
       - name: Cleanup smoke project
         if: always()
         shell: bash

@@ -1,4 +1,5 @@
 plugins { id("com.android.application") }
+val branchFast = providers.gradleProperty("apeBranchFast").map { it == "true" }.orElse(false).get()
 android {
     namespace = "__APP_ID__"
     compileSdk = 36
@@ -13,13 +14,14 @@ android {
     buildTypes {
         release {
             isDebuggable = false
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = !branchFast
+            isShrinkResources = !branchFast
+            if (branchFast) signingConfig = signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    lint { abortOnError = true; checkReleaseBuilds = true }
+    lint { abortOnError = true; checkReleaseBuilds = !branchFast }
 }
 androidComponents {
     val selected = providers.gradleProperty("apeArtifact").orElse("release").get()

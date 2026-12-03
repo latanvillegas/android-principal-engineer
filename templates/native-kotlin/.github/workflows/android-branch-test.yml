@@ -1,0 +1,58 @@
+name: Android branch test APK
+run-name: Branch test ${{ inputs.format }} APK · ${{ github.ref_name }} · ${{ github.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: Select test APK variant (Release is the default)
+        type: choice
+        required: true
+        default: release
+        options:
+          - release
+          - debug
+permissions:
+  contents: read
+concurrency:
+  group: android-branch-test-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref_type == 'branch' && github.ref_name != 'main' && (github.ref_name == 'dev' || github.ref_name != github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          gradle-version: '9.7.0'
+          cache-read-only: true
+          dependency-graph: disabled
+      - name: Provision only missing SDK components
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:?Missing Android SDK}"
+          if [[ ! -f "$sdk/platforms/android-36/android.jar" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
+          fi
+          if [[ ! -d "$sdk/build-tools/36.0.0" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          fi
+      - name: Assemble selected real APK for manual testing
+        env:
+          BRANCH_FORMAT: ${{ inputs.format }}
+        run: bash build_branch_apk.sh "$BRANCH_FORMAT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: app-branch-test-apk
+          path: ${{ inputs.format == 'release' && 'app/build/outputs/apk/release/app-release.apk' || 'app/build/outputs/apk/debug/app-debug.apk' }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 0

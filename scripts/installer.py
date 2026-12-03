@@ -43,7 +43,7 @@ def materialize(name, dest):
         other = entry['name']
         copy_checked(ROOT/'skills'/other/'SKILL.md', guides/f'{other}.md')
     # Avoid stale repository instructions referencing legacy SKILL.md as sole entry point.
-    (dest/'AGENTS.md').write_text('# Installed Android skill\n\nUse this directory’s SKILL.md and policies/multi-skill-contract.md. Preserve all shared profile, environment, authorization, release and evidence controls. Read only relevant specialist references. LEGACY-CONTRACT.md is the legacy fallback, not a separate skill.\n', encoding='utf-8')
+    (dest/'AGENTS.md').write_text('# Installed Android skill\n\nUse this directory’s SKILL.md and policies/multi-skill-contract.md. Follow policies/git-branch-policy.md: dev is the sole default working branch; recommend promotion only and never change main without explicit authorization. Preserve all shared profile, environment, authorization, release and evidence controls. Read only relevant specialist references. LEGACY-CONTRACT.md is the legacy fallback, not a separate skill.\n', encoding='utf-8')
     # Preserve optional license files when the source includes them; never invent a license.
     for path in sorted(ROOT.glob('LICENSE*')):
         if path.is_file():

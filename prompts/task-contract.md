@@ -5,3 +5,5 @@ Start immediately with PRODUCTION by default; honor explicit profiles per [conve
 Never build, package, download, install, configure, create, boot or launch an Android emulator or system image as part of app engineering or compilation. This applies to every profile, agent runtime and selected build environment. No emulator prerequisite or automatic emulator workflow. Device/runtime tests are separate, only when expressly requested and using an already available authorized device; report unexecuted checks honestly. A mandatory conflicting project policy must be reported, not silently bypassed.
 
 Apply [principal refinement](../references/principal-refinement.md): record only material decisions, use existing implementations before adding complexity, and lead the final Spanish report with the verified result or blocker. Preserve required evidence and do not invent metrics.
+
+Follow [DEV_FIRST](../policies/git-branch-policy.md) before repository changes. Work on dev by default; recommend promotion only, and never modify main or open a promotion PR without explicit authorization.
