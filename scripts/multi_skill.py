@@ -18,7 +18,7 @@ def manifest(root=ROOT):
     entries = data['skills']
     names = [e['name'] for e in entries]
     domains = [e['domain'] for e in entries]
-    if (len(names) != 12 or len(set(names)) != 12 or len(set(domains)) != 12
+    if (len(names) != 13 or len(set(names)) != 13 or len(set(domains)) != 13
             or any(not re.fullmatch(r'android-[a-z]+(?:-[a-z]+)*', n) for n in names)
             or data['orchestrator'] != 'android-principal-engineer'
             or data['orchestrator'] not in names):
@@ -68,7 +68,7 @@ def route(domains, profile='PRODUCTION', environment=None, runner=None, *, chang
         selected.add('testing')
     if build:
         selected.update(('testing', 'build-release'))
-    order = ('orchestration', 'architecture', 'product', 'branding', 'ui-ux', 'development', 'cross-platform', 'data-network', 'security', 'performance', 'testing', 'build-release')
+    order = ('orchestration', 'resource-discovery', 'architecture', 'product', 'branding', 'ui-ux', 'development', 'cross-platform', 'data-network', 'security', 'performance', 'testing', 'build-release')
     return {'status':'PLAN_ONLY', 'profile':profile, 'environment':environment, 'runner':runner,
             'skills':[dict(entries[d], **locate(entries[d]['name'], root, data['target_version'])) for d in order if d in selected], 'build_requested_or_required':bool(build),
             'build_environment_required':bool(build and environment is None),

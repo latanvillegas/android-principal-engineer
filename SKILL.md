@@ -8,7 +8,7 @@ metadata:
 ---
 # Android Principal Engineer
 
-> Legacy monolithic entry point retained for existing installations and release metadata. For v7 modular installation use `scripts/installer.py` from the complete source repository. The twelve independent manifests are under `skills/`; do not register this root entry alongside the modular orchestrator.
+> Legacy monolithic entry point retained for existing installations and release metadata. For v7 modular installation use `scripts/installer.py` from the complete source repository. The thirteen independent manifests are under `skills/`; do not register this root entry alongside the modular orchestrator.
 
 Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). The next major contract is proposed as 7.0.0; retain released metadata until verified authorized publication.
 
@@ -75,3 +75,5 @@ Use existing Python inspection, design, audit, planning and evidence tools propo
 
 ## Acceptance
 A scaffold is not a finished app; static tests are not an Android build; Gradle success is not signer or device evidence. Report actual results and blockers in Spanish. Never silently generate another artifact.
+
+For targeted external discovery, use the resource-discovery specialist or [external discovery reference](references/external-discovery.md); it is not a mandatory task gate.

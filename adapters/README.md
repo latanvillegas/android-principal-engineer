@@ -1,5 +1,5 @@
 # Runtime installation (v7 draft)
-Run the installer from the complete source repository with Python 3.11+; it installs twelve self-contained Skill folders by default. `--base` must be an existing trusted directory outside the source. No installed folder is overwritten. Back up and explicitly move old installations first. Do not install legacy and modular orchestrators into the same destination.
+Run the installer from the complete source repository with Python 3.11+; it installs thirteen self-contained Skill folders by default. `--base` must be an existing trusted directory outside the source. No installed folder is overwritten. Back up and explicitly move old installations first. Do not install legacy and modular orchestrators into the same destination.
 
 | Runtime | Command | Destination relative to base |
 |---|---|---|

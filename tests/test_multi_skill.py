@@ -18,8 +18,8 @@ class ModularSkillTests(unittest.TestCase):
     def test_manifest_and_role_ownership(self):
         data = M.manifest()
         entries = data['skills']
-        self.assertEqual(len(entries), 12)
-        self.assertEqual(len(list((ROOT/'skills').glob('*/SKILL.md'))), 12)
+        self.assertEqual(len(entries), 13)
+        self.assertEqual(len(list((ROOT/'skills').glob('*/SKILL.md'))), 13)
         self.assertEqual(sorted(role for e in entries for role in e['roles']),
                          sorted(str(p.relative_to(ROOT)) for p in (ROOT/'agents').glob('*.md')))
         self.assertEqual(sum(len(e['roles']) for e in entries), 25)
@@ -77,6 +77,22 @@ class ModularSkillTests(unittest.TestCase):
             self.assertIn('Do not block non-build work on selectors', content)
             self.assertNotIn('Obtain both explicit conversation selections', content)
 
+    def test_external_discovery_route_and_installed_skill(self):
+        result = M.route(['development', 'resource-discovery'], changes=True)
+        self.assertEqual([s['domain'] for s in result['skills']],
+                         ['resource-discovery', 'development', 'testing'])
+        self.assertFalse(result['build_environment_required'])
+        plain = M.route(['development'], changes=True)
+        self.assertNotIn('resource-discovery', [s['domain'] for s in plain['skills']])
+        with tempfile.TemporaryDirectory() as d:
+            dest, = I.install_many('portable', d, ['android-resource-discovery'])
+            self.assertTrue((dest/'engines/external_discovery.py').is_file())
+            self.assertEqual(M.route(['resource-discovery'], root=dest)['skills'][0]['instruction_source'], 'LOCAL')
+            result = subprocess.run([sys.executable, str(dest/'scripts/skill_engine.py'), 'resource-sources'],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(len(json.loads(result.stdout)['sources']), 33)
+
     def test_route_build_and_all_profiles(self):
         for profile in M.PROFILES:
             for environment in M.ENVIRONMENTS:
@@ -97,12 +113,12 @@ class ModularSkillTests(unittest.TestCase):
     def test_default_install_all_exactly_one_manifest_per_package(self):
         with tempfile.TemporaryDirectory() as d:
             dests = I.install_many('portable', d)
-            self.assertEqual(len(dests), 12)
+            self.assertEqual(len(dests), 13)
             for dest in dests:
                 self.assertEqual(list(dest.rglob('SKILL.md')), [dest/'SKILL.md'])
                 self.assertEqual((dest/'policies/release-contract.md').read_bytes(), (ROOT/'policies/release-contract.md').read_bytes())
                 self.assertEqual((dest/'policies/multi-skill-contract.md').read_bytes(), (ROOT/'policies/multi-skill-contract.md').read_bytes())
-                self.assertEqual(len(list((dest/'references/specialist-guides').glob('*.md'))), 12)
+                self.assertEqual(len(list((dest/'references/specialist-guides').glob('*.md'))), 13)
                 M.manifest(dest)
             orchestrator = dests[0]
             result = M.route(['ui-ux'], 'STANDARD', 'LOCAL', root=orchestrator)

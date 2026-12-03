@@ -124,3 +124,9 @@ Reviewed public repository README documentation for four user-supplied sources. 
 - https://github.com/DietrichGebert/ponytail — reuse-first engineering, scoped review, debt tracking and measured optimization; no forced intensity modes or borrowed benchmark results.
 - https://github.com/kaankiziltug/logo-design-skill — original identity process, small-size and monochrome checks, editable SVG; no third-party reference marks imported.
 - https://github.com/ayghri/i-have-adhd — direct action-oriented communication; no medical inference, artificial time estimates or arbitrary length caps.
+
+## External discovery refinement — 2026-12-03
+- https://github.com/vercel-labs/skills/tree/main/skills/find-skills — reviewed Find Skills instructions (SKILL.md blob a41bdd074bb587afd861332cf2f473f3154de4d7), package CLI entry and documented telemetry flags; catalog discovery and optional preinstalled CLI only.
+- User-provided internet-skill-finder.skill — reviewed SKILL.md and fetch_skills.py; adapted the existing-login search and bounded metadata cache concepts. No copied script, cache, import URL or fixed rate-limit claim.
+- User-provided github-gem-seeker.skill — reviewed SKILL.md; adapted reuse-first discovery and attribution, not automatic installation or star-based quality tiers.
+No upstream code or private cache is bundled; source and license review remain necessary for selected candidates.

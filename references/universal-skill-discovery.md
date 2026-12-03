@@ -61,3 +61,5 @@ For non-skill-specific tasks, use [Universal Resource Discovery](universal-resou
 See [actual verification policy](verification-policy.md) and scripts/verify_live_resources.py for real API probes. Provider route availability and unit-test success are distinct from observed external operation.
 
 Gitee uses web discovery by default (API returned no candidates), Codeberg is deferred due to HTTP 429; explicit API commands remain diagnostic-only. Registry api_evidence is historical evidence, not live availability. Four observed APIs are checked separately; no repeated automatic attempts against blocked sources.
+
+See [external discovery](external-discovery.md) for the optional existing-login GitHub public metadata transport, explicit expiring cache, and preinstalled Skills CLI catalog search. No automatic third-party installation.

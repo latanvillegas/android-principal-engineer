@@ -42,3 +42,5 @@ Unit tests verify intent routing, general search construction, path handling, pi
 For actual provider evidence run scripts/verify_live_resources.py (real public API calls, no mocks). Follow [actual verification policy](verification-policy.md); unverified providers must not be represented as working integrations. Unit tests are regression coverage only.
 
 Provider evidence is separate from the route catalog. Gitee automatic discovery uses web because anonymous API searches were empty; Codeberg is deferred after HTTP 429. Neither is a verified API. Explicit diagnostics may test these once without retries, respecting access restrictions. Default live checks cover GitHub, GitLab, Gitea and Forgejo only and report PASS_SELECTED plus not_checked; this cannot certify all 33 sources.
+
+For targeted external searches, use [external discovery](external-discovery.md) and the resource-discovery specialist. Optional reviewed CLI transports supplement the existing routes without adding a required tool or a new provider count.

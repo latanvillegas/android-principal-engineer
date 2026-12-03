@@ -12,6 +12,7 @@ from engines import skill_lifecycle as skill, skill_discovery as discovery
 from engines.brand import PROFILES
 from engines import universal_discovery as universal, resource_discovery as resources
 from engines.resource_paths import KINDS
+from engines import external_discovery as external
 from engines.common import json_text, read_json
 
 def main():
@@ -35,6 +36,8 @@ def main():
     s.add_parser('resource-sources')
     a=s.add_parser('resource-plan'); a.add_argument('input',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(PROFILES),required=True)
     a=s.add_parser('search-resource'); a.add_argument('provider',choices=tuple(universal.SOURCES)+tuple(resources.ADDITIONAL)); a.add_argument('query'); a.add_argument('--kind',choices=KINDS,default='any'); a.add_argument('--limit',type=int,default=10)
+    a.add_argument('--github-cli',action='store_true',help='Use existing authorized gh login for public GitHub metadata only'); a.add_argument('--cache-output',type=Path)
+    a=s.add_parser('catalog-find'); a.add_argument('query',help='Search via already installed reviewed Skills CLI; no install')
     a=s.add_parser('scan-resource'); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('repo'); a.add_argument('query'); a.add_argument('--kind',choices=KINDS,default='any')
     a=s.add_parser('inspect-resource'); a.add_argument('provider',choices=tuple(universal.SOURCES)); a.add_argument('repo'); a.add_argument('commit'); a.add_argument('path'); a.add_argument('blob_sha')
     args=p.parse_args()
@@ -57,7 +60,13 @@ def main():
         elif args.cmd=='read-cache': out=universal.cache_read(args.input,args.provider,args.query,args.max_age_minutes)
         elif args.cmd=='resource-sources': out=resources.sources()
         elif args.cmd=='resource-plan': out=resources.plan(read_json(args.input),args.profile)
-        elif args.cmd=='search-resource': out=resources.search(args.provider,args.query,args.limit,args.kind)
+        elif args.cmd=='search-resource':
+            if args.github_cli and args.provider != 'github':
+                raise ValueError('GitHub CLI is only valid for GitHub public metadata search')
+            out=resources.search(args.provider,args.query,args.limit,args.kind,fetch=external.github_search_json if args.github_cli else None)
+            if args.github_cli: out['transport']='GITHUB_CLI'
+            if args.cache_output: universal.cache_write(args.cache_output,out)
+        elif args.cmd=='catalog-find': out=external.catalog_find(args.query)
         elif args.cmd=='scan-resource': out=universal.scan(args.provider,args.repo,args.query,resource_kind=args.kind)
         elif args.cmd=='inspect-resource': out=universal.inspect(args.provider,args.repo,args.commit,args.path,args.blob_sha,resource=True)
         else: out=skill.inspect(args.repo,args.blob_sha)

@@ -254,6 +254,23 @@
         "scripts/store_ready.py",
         "scripts/release_manager.py"
       ]
+    },
+    {
+      "name": "android-resource-discovery",
+      "domain": "resource-discovery",
+      "description": "Discover external technical resources and agent skills for Android creation, maintenance, repair and migration; search public repositories, Skills.sh and official registries, review licensing and security, and reuse verified solutions without unnecessary reinvention.",
+      "roles": [],
+      "references": [
+        "references/external-discovery.md",
+        "references/universal-resource-discovery.md",
+        "references/universal-skill-discovery.md",
+        "references/dynamic-skill-discovery.md",
+        "references/supply-chain.md",
+        "references/verification-policy.md"
+      ],
+      "tools": [
+        "scripts/skill_engine.py"
+      ]
     }
   ]
 }

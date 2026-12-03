@@ -2,7 +2,7 @@
 
 # Android Principal Engineer
 
-> **v7.0.0-draft — Multi-Skill Architecture.** The source includes twelve independent Skill manifests, a shared core and an offline installer. The released baseline remains 6.1.2; this draft is not a published GitHub release. See [modular migration and installation](docs/multi-skill.md).
+> **v7.0.0-draft — Multi-Skill Architecture.** The source includes thirteen independent Skill manifests, a shared core and an offline installer. The released baseline remains 6.1.2; this draft is not a published GitHub release. See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -119,7 +119,7 @@ For v7, keep the full source tree together and run the installer; it materialize
 | GitHub Copilot | `python3 scripts/installer.py copilot --base /path/to/target-repo` |
 | Manus / compatible runtimes | Import individual materialized skill folders if supported by the runtime. |
 
-The installer installs all twelve skills by default. Use `--skill android-ui-ux` (repeat for multiple) for selective installation or `--legacy` for the old monolithic entry. The installer refuses to overwrite existing installations. Back up and retire older versions before installing. See [runtime installation and compatibility](adapters/README.md). Tool execution and independent subagents depend on runtime capabilities; dedicated plugins/hooks for other runtimes are not bundled.
+The installer installs all thirteen skills by default. Use `--skill android-ui-ux` (repeat for multiple) for selective installation or `--legacy` for the old monolithic entry. The installer refuses to overwrite existing installations. Back up and retire older versions before installing. See [runtime installation and compatibility](adapters/README.md). Tool execution and independent subagents depend on runtime capabilities; dedicated plugins/hooks for other runtimes are not bundled.
 
 ### 3. Activate the skill
 
@@ -525,3 +525,7 @@ No profile or compilation environment builds, downloads, installs, creates or st
 ### Final artifact lifecycle
 
 Normal GitHub CI uploads only the selected file. ENTERPRISE retains the encrypted CMS handoff for one day on failed signing, then removes it after verified final upload using a separate job with Actions write permission and no signing secrets. A successful workflow leaves exactly one app-release-apk artifact. Final retention inherits repository settings. No emulator, debug, AAB or extra Android deliverable by default. Never recompile to fix artifact cleanup; recover only the failed cleanup job.
+
+### External resource discovery
+
+Use `android-resource-discovery` for external skills, libraries, public reference apps, upstream fixes and technical research when useful. Optional `--github-cli` uses an existing authorized login for public metadata; `catalog-find` uses an already installed reviewed Skills CLI. See [external discovery](references/external-discovery.md). No automatic third-party installation.
