@@ -84,6 +84,10 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ## Quick start
 
+### ChatGPT Skills — single ZIP
+
+For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v7.1.0.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
+
 ### Choose your conversation profile
 
 Every new conversation starts in PRODUCTION by default and work begins immediately. Choose another profile only if you want to change the depth of engineering and verification.
