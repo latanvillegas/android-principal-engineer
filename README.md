@@ -82,6 +82,8 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 > [!IMPORTANT]
 > **Adaptive release-first contract (v7):** Default output is one signed verified `app-release.apk`. Trusted local Gradle/SDK or authorized CI is allowed. Debug, AAB and other formats require explicit per-task selection. Protected CMS/controller remain available for ENTERPRISE. See [adaptive build](references/adaptive-build.md) and [stable toolchain](references/stable-toolchain.md).
 
+> **Real implementation by default:** deliver actual working functionality and verified artifacts, never simulated substitutes. Explicitly requested demos and mocks are labeled and isolated; real test fixtures do not replace production implementation. See [verification policy](references/verification-policy.md).
+
 ## Quick start
 
 ### ChatGPT Skills — single ZIP

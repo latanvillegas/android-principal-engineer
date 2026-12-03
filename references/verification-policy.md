@@ -2,6 +2,14 @@
 
 Mandatory across FAST, STANDARD, PRODUCTION and ENTERPRISE: do not present a simulated response, mock, fixture, generated candidate, source-level check or planning output as actual execution, live connectivity, device behavior, payment operation or verified deliverable. A known provider or documented API is not proof of reachability. A passing unit test is not proof of external compatibility. Unit tests remain useful regression tests; label their scope and retain them, but never substitute them for real integration evidence.
 
+## Real implementation by default
+
+Default to REAL_IMPLEMENTATION in every profile and runtime. Deliver actual functional implementations and artifacts within the requested scope: no simulated, fictional, dummy, placeholder, mock or hardcoded-success substitutes for requested production functionality, APIs, databases, payments, authentication, builds or other deliverables. Do not use a fabricated APK, renamed archive, fixture, disposable test signer or generated sample as a production release. Verify actual compilation, artifact identity, signing and relevant functional evidence; report checks that cannot be executed separately.
+
+A demo, prototype, simulation or mock deliverable is permitted only when the user explicitly requests it for the current task. Clearly label it and isolate it from production paths; do not claim real integration or production readiness. This exception does not authorize fabricated evidence, unauthorized actions, emulators, or bypassing mandatory release/security controls. Real unit tests may use clearly scoped fixtures and test doubles, and actual CI smoke builds may use disposable test keys; these are verification inputs, never substitutes for the requested implementation or production APK.
+
+If a required real capability is unavailable, diagnose and fix it, use an already authorized compatible real alternative, or report BLOCKED with the actual evidence and missing prerequisite. Deliver any completed real work honestly; do not silently replace missing functionality with a simulation. No additional selector, build gate or mandatory external service.
+
 Before relying on a source, dependency, API, tool, version or generated artifact, verify actual existence, current official documentation and compatibility as relevant. Prefer real read-only requests, pinned source reads, actual SDK tools, and actual task-specific tests. Record exact commands or operation, source identity, date, result, scope and relevant hashes. Separate:
 - VERIFIED: actual observed operation, with scope and evidence.
 - DOCUMENTED: supported by official documentation but not executed.

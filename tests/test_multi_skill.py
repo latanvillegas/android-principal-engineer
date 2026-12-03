@@ -54,6 +54,17 @@ class ModularSkillTests(unittest.TestCase):
         for ref in ('profile-selection.md', 'build-environment-selection.md', 'release-contract.md', 'versioning.md'):
             self.assertIn(ref, common)
 
+    def test_real_implementation_default_across_shared_contracts(self):
+        for relative in ('SKILL.md', 'policies/multi-skill-contract.md',
+                         'policies/release-contract.md', 'references/verification-policy.md'):
+            with self.subTest(path=relative):
+                text = (ROOT/relative).read_text()
+                for phrase in ('Default to REAL_IMPLEMENTATION in every profile and runtime.',
+                               'only when the user explicitly requests it for the current task',
+                               'never substitutes for the requested implementation or production APK',
+                               'do not silently replace missing functionality with a simulation'):
+                    self.assertIn(phrase, text)
+
     def test_route_static_and_changes(self):
         result = M.route(['ui-ux', 'branding'], 'STANDARD', 'LOCAL')
         self.assertEqual(result['status'], 'PLAN_ONLY')
