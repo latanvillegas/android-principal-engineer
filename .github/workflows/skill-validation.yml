@@ -1,5 +1,7 @@
 name: Skill Python validation
 on:
+  push:
+    branches: [dev]
   pull_request:
   workflow_dispatch:
 permissions:

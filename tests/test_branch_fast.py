@@ -24,7 +24,7 @@ class BranchFastTests(unittest.TestCase):
                 self.assertEqual(choice['default'],'release')
                 self.assertEqual(choice['options'],['release','debug'])
                 job=workflow['jobs']['build']
-                self.assertEqual(job['if'],"github.ref_type == 'branch' && github.ref_name != 'main' && github.ref_name != github.event.repository.default_branch")
+                self.assertEqual(job['if'],"github.ref_type == 'branch' && github.ref_name != 'main' && (github.ref_name == 'dev' || github.ref_name != github.event.repository.default_branch)")
                 self.assertNotIn('environment',job)
                 self.assertNotIn('secrets.',source)
                 self.assertNotIn('pull_request_target',source)
@@ -51,7 +51,7 @@ class BranchFastTests(unittest.TestCase):
                     self.assertNotIn(forbidden,source)
                 for name in ('android-build.yml','android-release.yml'):
                     release=(workflows/name).read_text()
-                    self.assertIn("github.ref == format('refs/heads/{0}', github.event.repository.default_branch)",release)
+                    self.assertIn("github.ref == 'refs/heads/main' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)",release)
                     self.assertNotIn('build_branch_apk.sh',release)
 
     def test_policy_scope_and_real_build(self):

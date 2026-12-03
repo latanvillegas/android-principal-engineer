@@ -9,5 +9,8 @@ For successful GitHub release workflows, leave exactly one downloadable artifact
 
 Use references/principal-refinement.md for lean implementation, Android-specific visual/identity review and evidence-first Spanish communication. Preserve authorization and evidence requirements.
 
+## Default Git workflow
+DEV_FIRST: dev is the sole default working branch. Reuse dev or create it from the exact reviewed main commit if absent; preserve existing work. Never create another branch without explicit user request. Main is read-only for bootstrap/comparison unless the user expressly authorizes a particular production operation. Recommend promotion only when dev is ready, and wait; never automatically open a promotion PR, merge, push to main, enable auto-merge, tag or publish. Opening a PR is not merge authorization. Follow policies/git-branch-policy.md, including when maintaining this repository.
+
 ## Modular v7 source maintenance
 The thirteen canonical module manifests are in `skills/`; root `SKILL.md` is the backward-compatible monolithic contract, not a separate discoverable skill. Keep common resources at the repository root and use `scripts/installer.py` to materialize self-contained skill packages. Apply `policies/multi-skill-contract.md` to every module. Keep `references/multi-skill-manifest.json`, all skill manifests and tests synchronized; never install both legacy and modular orchestrator into the same target.

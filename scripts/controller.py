@@ -62,7 +62,7 @@ def job_minutes(jobs):
 def remote_plan(repo,sha,budget,api=None):
     api=api or engine.gh_api; repo=engine.repo_id(repo); sha=engine.hexstr(sha,40)
     require(type(budget) is int and budget>=0,'Invalid budget')
-    meta=api(f'repos/{repo}'); branch=meta['default_branch']; require(isinstance(branch,str) and branch and len(branch)<256,'Invalid default branch')
+    meta=api(f'repos/{repo}'); branch=meta['default_branch']; require(isinstance(branch,str) and branch and len(branch)<256,'Invalid default branch'); require(branch == 'main','Protected production release requires main as default branch; do not change settings automatically')
     from urllib.parse import quote
     head=api(f'repos/{repo}/commits/{quote(branch,safe="")}')['sha']; require(head==sha,'Reviewed commit is not current default branch')
     data=api(f'repos/{repo}/actions/workflows/android-release.yml/runs?per_page=100')

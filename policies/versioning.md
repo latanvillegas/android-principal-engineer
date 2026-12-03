@@ -4,7 +4,7 @@ This policy applies to the skill and every Android application created or mainta
 
 ## 1. Independent version streams
 
-The skill and each application have independent release histories. Never copy the skill version into an application's version. The skill's canonical released version is `metadata.version` in SKILL.md. Each application's canonical version is its effective release `versionName` and `versionCode` in its existing build configuration. Do not introduce duplicate version sources without an explicit migration. On main, unreleased changes are tracked separately from the last released version. A Git tag names an exact release commit; it is not a floating channel.
+The skill and each application have independent release histories. Never copy the skill version into an application's version. The skill's canonical released version is `metadata.version` in SKILL.md. Each application's canonical version is its effective release `versionName` and `versionCode` in its existing build configuration. Do not introduce duplicate version sources without an explicit migration. Unreleased development belongs on dev; main is reserved for explicitly authorized promotion. Follow [DEV_FIRST](git-branch-policy.md). Never merge, tag or publish merely because validation completed. A Git tag names an exact release commit; it is not a floating channel.
 
 ## 2. Select a version by compatibility
 
