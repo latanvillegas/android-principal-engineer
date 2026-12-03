@@ -130,3 +130,7 @@ Reviewed public repository README documentation for four user-supplied sources. 
 - User-provided internet-skill-finder.skill — reviewed SKILL.md and fetch_skills.py; adapted the existing-login search and bounded metadata cache concepts. No copied script, cache, import URL or fixed rate-limit claim.
 - User-provided github-gem-seeker.skill — reviewed SKILL.md; adapted reuse-first discovery and attribution, not automatic installation or star-based quality tiers.
 No upstream code or private cache is bundled; source and license review remain necessary for selected candidates.
+
+## Forge search pagination correction — 2026-12-03
+- https://docs.gitea.com/api/operations/repo-search/ — documented public visibility, source, archive and sort parameters; apply before pagination while retaining independent client-side checks.
+- Real integration run 47151922889: native and Compose release smoke jobs passed; GitHub, GitLab and Forgejo search/source checks passed; Gitea returned no accepted candidates. The cause of the empty result is not proven. The filtered query and aggregate response diagnostics are a corrective hypothesis, not a verified live fix until fresh CI evidence exists.

@@ -34,6 +34,15 @@ def verify(provider):
     try:
         def real_fetch(p,route):
             data=u.fetch_json(p,route)
+            if p in u.FORGE and isinstance(data,dict) and isinstance(data.get('data'),list):
+                rows=data['data']
+                row['checks']['response_shape']={
+                    'raw_rows':len(rows),
+                    'public_original_non_archived_rows':sum(
+                        isinstance(x,dict) and x.get('private') is False
+                        and x.get('internal') is not True and not x.get('fork')
+                        and not x.get('archived') and x.get('visibility') in (None,'public')
+                        for x in rows)}
             if p=='gitee' and isinstance(data,list):
                 row['checks']['response_shape']={'raw_rows':len(data),'visibility_fields':[{k:x[k] for k in ('private','public','visibility','internal','fork','archived') if k in x} for x in data[:5]]}
             return data

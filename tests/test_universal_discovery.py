@@ -30,6 +30,27 @@ class UniversalDiscoveryTests(unittest.TestCase):
             result=u.search(provider,'Android',fetch=fake)
             self.assertEqual(len(result['candidates']),1)
             self.assertEqual(result['status'],'DISCOVERY_ONLY')
+    def test_forge_filters_before_pagination_and_defense_in_depth(self):
+        from urllib.parse import parse_qs, urlsplit
+        for provider in u.FORGE:
+            host=u.SOURCES[provider][4]
+            def fake(p,path):
+                self.assertEqual(p,provider)
+                fields=parse_qs(urlsplit(path).query)
+                for key,value in {'private':'false','is_private':'false','archived':'false',
+                                  'mode':'source','sort':'stars','order':'desc',
+                                  'limit':'5','page':'1'}.items():
+                    self.assertEqual(fields[key],[value])
+                public={'full_name':'demo/original','private':False,
+                        'html_url':'https://'+host+'/demo/original','stars_count':27}
+                return {'ok':True,'data':[public,dict(public,private=True),
+                            dict(public,fork=True),dict(public,archived=True),
+                            dict(public,internal=True)]}
+            result=u.search(provider,'tea',limit=5,fetch=fake)
+            self.assertEqual(len(result['candidates']),1)
+            self.assertEqual(result['candidates'][0]['stars'],27)
+            self.assertTrue(result['partial'])
+
     def test_routes_not_fake_api(self):
         for provider in ('skills-sh','gitverse','sourcecraft','gitflic','gitcode','atomgit','sourceforge','gitlab-docs','azure-devops','bitbucket','aliyun-codeup','coding-net'):
             def fail(*args): self.fail('must not call an unimplemented API')
