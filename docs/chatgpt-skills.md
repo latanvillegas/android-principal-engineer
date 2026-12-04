@@ -5,13 +5,13 @@ ChatGPT Skills and the native AntiGem MCP plugin are distinct formats. Do not up
 From a complete reviewed source checkout:
 
 ```sh
-python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v7.1.0.zip"
+python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v7.1.1.zip"
 ```
 
 The exporter checks inventory, file paths, ZIP CRC and exact bytes, uses deterministic ordering/timestamps and refuses overwrite. Upload the resulting ZIP at https://chatgpt.com/skills using Add → Upload from your computer. ChatGPT scans uploaded skills; archive verification does not guarantee acceptance or that the hosted environment has Android SDK, Gradle, local MCP or shell access.
 
 Test a non-build task first: request the internal specialist inventory, the default PRODUCTION profile, and the resource-discovery guide. Verify the answer is grounded in the bundled contract. Do not assume independent subagents or automatic external installation.
 
-A successful GitHub Actions Skill Python validation run for this change also contains a downloadable artifact named android-principal-engineer-chatgpt, wrapping the single import ZIP and its SHA-256 file. Extract that outer Actions artifact; upload only the inner android-principal-engineer-chatgpt-v7.1.0.zip. CI artifacts expire according to repository retention. The existing v7.1.0 tag and release assets remain unchanged.
+A successful GitHub Actions Skill Python validation run for this change also contains a downloadable artifact named android-principal-engineer-chatgpt, wrapping the single import ZIP and its SHA-256 file. Extract that outer Actions artifact; upload only the inner android-principal-engineer-chatgpt-v7.1.1.zip. CI artifacts expire according to repository retention. Use the inner import ZIP from the matching stable release when available, not the outer CI artifact. Previously published tags and assets remain unchanged. Structural validation does not establish acceptance by the ChatGPT web importer.
 
 References: https://help.openai.com/en/articles/20001066-skills-in-chatgpt and https://developers.openai.com/api/docs/guides/tools-skills (single top-level folder convention from the API; ChatGPT web import must be tested separately).

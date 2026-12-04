@@ -2,7 +2,7 @@
 name: android-product
 description: "Define Android product acceptance, research and localization, documentation, store readiness, distribution, payments, subscriptions, retention and honest product evidence."
 metadata:
-  version: "7.1.0"
+  version: "7.1.1"
   language: "en"
   user-facing-language: "es"
 ---

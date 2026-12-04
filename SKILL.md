@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: Autonomous Android engineering for creation, repair, maintenance, modernization, auditing and signed release APK delivery with compatible stable tooling.
 metadata:
-  version: "7.1.0"
+  version: "7.1.1"
   language: "en"
   user-facing-language: "es"
 ---
@@ -10,7 +10,7 @@ metadata:
 
 > Legacy monolithic entry point retained for existing installations and release metadata. For v7 modular installation use `scripts/installer.py` from the complete source repository. The thirteen independent manifests are under `skills/`; do not register this root entry alongside the modular orchestrator.
 
-Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This source snapshot targets v7.1.0; its preceding published baseline is v7.0.0. Publication is established by its verified matching tag, assets and release, not metadata alone.
+Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This source snapshot targets v7.1.1; its preceding published baseline is v7.1.0. Publication is established by its verified matching tag, assets and release, not metadata alone.
 
 ## Autonomous task entry
 
@@ -69,8 +69,8 @@ Apply [principal refinement](references/principal-refinement.md): lean implement
 1. Immediately inspect requirements, existing files, Git state, architecture and toolchain. Preserve user changes. For existing projects run `python3 scripts/engine.py detect ROOT --details` when available. Choose appropriate stack and versions; preserve existing migrations and localization.
 2. Generate a starter only for new projects using `python3 scripts/create_project.py --help` (native or Compose). Implement actual requested functionality, replace samples and use relevant tests. No fabricated APIs or placeholder features.
 3. Apply proportional security, accessibility, performance and quality checks. Use focused tests for small changes, TDD and broader review for substantial changes. Report real evidence and pending checks. Select relevant roles only; never claim delegation unless executed.
-4. Build only when requested or required. For FAST/STANDARD/PRODUCTION, generated projects use `python3 build_android.py` for the default release APK, or the explicitly selected format. ENTERPRISE uses the protected route for the selected environment per [portable enterprise release](references/enterprise-portable.md). See [adaptive build](references/adaptive-build.md). Use existing trusted module/flavor commands on maintained projects. For selected GITHUB ACTIONS, normal CI uses `android-build.yml`; ENTERPRISE uses the existing protected `android-release.yml` and controller. LOCAL uses the trusted selected host; OTHER CI/CLOUD requires an explicitly named compatible authorized runner. Reuse matching verified artifacts; avoid duplicate builds.
-5. Verify actual package, release signer, version, hash, alignment and provenance; deliver only the selected artifact. Separate compilation, signing, tests, device behavior and publication status.
+4. Build only when requested or required. For FAST/STANDARD/PRODUCTION, generated projects use `python3 build_android.py` for the default release APK, or the explicitly selected format. ENTERPRISE uses the protected route for the selected environment per [portable enterprise release](references/enterprise-portable.md). See [adaptive build](references/adaptive-build.md). Use existing trusted module/flavor commands on maintained projects. For authorized GITHUB ACTIONS development builds on dev use BRANCH_FAST after the user's variant choice; on reviewed main, normal production CI uses `android-build.yml` and ENTERPRISE uses protected `android-release.yml` and controller. LOCAL uses the trusted selected host; OTHER CI/CLOUD requires an explicitly named compatible authorized runner. Reuse matching verified artifacts; avoid duplicate builds.
+5. For production verify actual package, release signer, version, hash, alignment and provenance; for BRANCH_FAST deliver one actual selected test-signed APK and report pending manual checks. Deliver only the selected artifact. Separate compilation, signing, tests, device behavior and publication status.
 6. For distribution consult current store rules, apply `scripts/store_ready.py` to relevant APK destinations with actual evidence, obtain publication authorization. Never generate AAB merely because a store requires it. Preserve immutable releases and separate skill/app version histories per [versioning](policies/versioning.md).
 7. For new apps prepare relevant documentation, accurate credits and legal notices; apply [app documentation](policies/app-documentation.md) for distribution. Do not block simple repair or local build on unrelated documentation.
 

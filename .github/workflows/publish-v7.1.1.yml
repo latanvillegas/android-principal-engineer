@@ -1,0 +1,161 @@
+# Explicitly authorized one-time v7.1.1 skill publication.
+# This is not an Android application build and cannot publish future versions.
+name: Package and publish authorized v7.1.1
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - '.github/workflows/publish-v7.1.1.yml'
+permissions:
+  contents: read
+concurrency:
+  group: skill-v7-1-1-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository == 'latanvillegas/android-principal-engineer' && (github.ref == 'refs/heads/dev' || (github.ref == 'refs/heads/main' && github.event.before == '8530a6022702ea09d68c22bafc956137f2ea050b'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify reviewed source identity and version
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            test "$(git rev-parse HEAD^1)" = 8530a6022702ea09d68c22bafc956137f2ea050b
+            test "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse 'HEAD^2^{tree}')"
+          fi
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('.')
+          manifest = json.loads((root/'references/multi-skill-manifest.json').read_text())
+          assert manifest['target_version'] == '7.1.1'
+          assert manifest['released_baseline'] == '7.1.0'
+          assert len(manifest['skills']) == 13
+          assert len(list((root/'agents').glob('*.md'))) == 25
+          for p in [root/'SKILL.md', *sorted((root/'skills').glob('*/SKILL.md'))]:
+              assert '\n  version: "7.1.1"' in p.read_text(), p
+          print('REVIEWED_SOURCE_IDENTITY_OK')
+          PY
+      - name: Test the exact release snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/skill-release-venv"
+          "$RUNNER_TEMP/skill-release-venv/bin/python" -m pip install --only-binary=:all: Pillow==13.0.0 PyYAML==6.0.4 openpyxl==3.1.5
+          "$RUNNER_TEMP/skill-release-venv/bin/python" -m unittest discover -s tests -v
+      - name: Generate three verified archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/skill-release"
+          mkdir "$out"
+          git archive --format=zip --prefix=android-principal-engineer/ --output="$out/android-principal-engineer-v7.1.1.zip" "$GITHUB_SHA"
+          python3 scripts/export_antigem.py "$out/android-principal-engineer-antigem-v7.1.1.zip"
+          python3 scripts/export_chatgpt.py "$out/android-principal-engineer-chatgpt-v7.1.1.zip"
+          python3 - "$out" <<'PY'
+          import json, subprocess, sys, zipfile
+          from pathlib import Path
+          out = Path(sys.argv[1])
+          base = 'android-principal-engineer'
+          tracked = subprocess.check_output(['git','ls-tree','-r','--name-only','-z','HEAD']).decode().split('\0')
+          expected = {base+'/'+p for p in tracked if p}
+          names = [f'{base}-v7.1.1.zip',f'{base}-antigem-v7.1.1.zip',f'{base}-chatgpt-v7.1.1.zip']
+          assert {p.name for p in out.iterdir()} == set(names)
+          for name in names:
+              with zipfile.ZipFile(out/name) as z:
+                  assert z.testzip() is None, name
+                  files = {x.filename for x in z.infolist() if not x.is_dir()}
+                  assert len(files) == sum(not x.is_dir() for x in z.infolist()), name
+                  if name == names[0]:
+                      assert files == expected, 'Source ZIP inventory mismatch'
+                      for path in sorted(files):
+                          blob = subprocess.check_output(['git','show','HEAD:'+path.removeprefix(base+'/')])
+                          assert z.read(path) == blob, path
+                  elif name == names[1]:
+                      assert json.loads(z.read('manifest.json'))['version'] == '7.1.1'
+                      assert len([x for x in files if x.startswith('skills/') and x.count('/') == 1 and x.endswith('.md')]) == 13
+                  else:
+                      assert [x for x in files if x.rsplit('/',1)[-1].casefold() == 'skill.md'] == [base+'/SKILL.md']
+                      assert '\n  version: "7.1.1"' in z.read(base+'/SKILL.md').decode()
+                      assert len([x for x in files if x.startswith(base+'/references/specialist-guides/') and x.endswith('.md')]) == 13
+                  print(name, len(files), 'CRC and inventory OK')
+          PY
+          cd "$out"
+          for zip in *.zip; do
+            sha256sum "$zip" > "${zip%.zip}.sha256"
+            sha256sum -c "${zip%.zip}.sha256"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: skill-v7.1.1-packages
+          path: ${{ runner.temp }}/skill-release/*
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    needs: package
+    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/main' && github.event.before == '8530a6022702ea09d68c22bafc956137f2ea050b'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: skill-v7.1.1-packages
+          path: ${{ runner.temp }}/skill-release
+      - name: Publish only the expressly authorized v7.1.1 after verification
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag=v7.1.1
+          cd "$RUNNER_TEMP/skill-release"
+          files=(android-principal-engineer-v7.1.1.zip android-principal-engineer-v7.1.1.sha256 android-principal-engineer-antigem-v7.1.1.zip android-principal-engineer-antigem-v7.1.1.sha256 android-principal-engineer-chatgpt-v7.1.1.zip android-principal-engineer-chatgpt-v7.1.1.sha256)
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 6
+          for f in "${files[@]}"; do test -s "$f"; done
+          sha256sum -c -- *.sha256
+          test "$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$repo/releases/latest" --jq .tag_name)" = v7.1.0
+          assert_missing() {
+            local response
+            if response="$(gh api --include "$1" 2>&1)"; then
+              echo "Refusing to overwrite existing object: $1" >&2
+              exit 1
+            fi
+            grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)' <<< "$response" || { echo "Could not establish absence: $1" >&2; exit 1; }
+          }
+          assert_missing "repos/$repo/git/ref/tags/$tag"
+          assert_missing "repos/$repo/releases/tags/$tag"
+          tag_sha="$(gh api -X POST "repos/$repo/git/tags" -f tag="$tag" -f message='Android Principal Engineer v7.1.1 - authorized release' -f object="$GITHUB_SHA" -f type=commit --jq .sha)"
+          gh api -X POST "repos/$repo/git/refs" -f ref="refs/tags/$tag" -f sha="$tag_sha" --jq .ref
+          test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$tag_sha"
+          test "$(gh api "repos/$repo/git/tags/$tag_sha" --jq .object.sha)" = "$GITHUB_SHA"
+          notes="$(printf '%s\n' 'DEV_FIRST, BRANCH_FAST and REAL_IMPLEMENTATION; separate Release/Debug branch builds; Codex/portable, AntiGem and ChatGPT ZIPs.' '' "Exact source commit: $GITHUB_SHA" "Release checks: https://github.com/$repo/actions/runs/$GITHUB_RUN_ID" 'ChatGPT ZIP structure verified; web import and physical-device app tests remain separate.')"
+          gh release create "$tag" "${files[@]}" --repo "$repo" --verify-tag --draft --title 'Android Principal Engineer v7.1.1' --notes "$notes"
+          id="$(gh release view "$tag" --repo "$repo" --json databaseId --jq .databaseId)"
+          metadata="$RUNNER_TEMP/draft-release.json"
+          gh api "repos/$repo/releases/$id" > "$metadata"
+          jq -e --arg tag "$tag" '.tag_name == $tag and .draft == true and .prerelease == false and (.assets|length) == 6' "$metadata" >/dev/null
+          verified="$(mktemp -d)"
+          for f in "${files[@]}"; do
+            asset_id="$(jq -er --arg f "$f" '.assets[] | select(.name == $f and .state == "uploaded") | .id' "$metadata")"
+            digest="$(sha256sum "$f" | cut -d' ' -f1)"
+            jq -e --arg f "$f" --arg hash "sha256:$digest" '.assets[] | select(.name == $f) | .digest == $hash' "$metadata" >/dev/null
+            gh api -H 'Accept: application/octet-stream' "repos/$repo/releases/assets/$asset_id" > "$verified/$f"
+            cmp -- "$f" "$verified/$f"
+            echo "Verified uploaded asset: $f"
+          done
+          (cd "$verified"; sha256sum -c -- *.sha256)
+          gh release edit "$tag" --repo "$repo" --draft=false --latest
+          gh api "repos/$repo/releases/tags/$tag" --jq '{tag_name,draft,prerelease,assets:[.assets[]|{name,size,digest}]}'
+          gh api "repos/$repo/releases/tags/$tag" | jq -e --arg tag "$tag" '.tag_name == $tag and .draft == false and .prerelease == false and (.assets|length) == 6' >/dev/null
+          echo 'STABLE_SKILL_RELEASE_V7_1_1_PUBLISHED'

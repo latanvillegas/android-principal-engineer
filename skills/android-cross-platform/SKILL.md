@@ -2,7 +2,7 @@
 name: android-cross-platform
 description: "Maintain Android targets of Flutter, React Native, Capacitor and existing cross-platform stacks, JNI, NDK, C/C++ and native ABI or ELF compatibility."
 metadata:
-  version: "7.1.0"
+  version: "7.1.1"
   language: "en"
   user-facing-language: "es"
 ---
