@@ -2,7 +2,7 @@
 
 # Android Principal Engineer
 
-> **v7.1.0 — Resource Intelligence and AntiGem.** Thirteen independent Skill manifests, shared core, offline installer, optional ranked discovery, backed-up upgrades and native AntiGem export. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
+> **v7.1.1 — Real implementation, dev-first development and fast branch APKs.** Thirteen independent Skill manifests, shared core, explicit production promotion, test-signed Release/Debug selection on development branches, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -10,7 +10,7 @@
 
 A modular suite of Agent Skills for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
-[![Version](https://img.shields.io/badge/version-7.1.0-2563eb?style=flat-square)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-7.1.1-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
@@ -92,7 +92,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ### ChatGPT Skills — single ZIP
 
-For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v7.1.0.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
+Download the versioned packages from [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases/tag/v7.1.1) once published; each ZIP has a matching SHA-256 file. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v7.1.1.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
 
 ### Choose your conversation profile
 

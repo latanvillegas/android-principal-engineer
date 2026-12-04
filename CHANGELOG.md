@@ -4,19 +4,23 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
-- DEV_FIRST: sole default development branch dev, non-destructive bootstrap from main, preserve existing work, and explicit authorization for any main promotion or production operation.
+## [7.1.1] - 2026-12-03
+
+### Changed
+
+- DEV_FIRST makes dev the sole default development branch, bootstraps it from reviewed main when missing, preserves existing work, and requires explicit authorization for production operations and promotion to main.
+- BRANCH_FAST requests an explicit Release (default) or Debug choice for each authorized development-branch APK build. Both variants are actual test-signed APKs without automated release gates or production keys. The production workflows retain their full checks and are restricted to reviewed main.
+- REAL_IMPLEMENTATION makes actual functional implementation the default across every profile and runtime. Explicitly requested simulations or prototypes are isolated and labeled; they never replace actual production functionality or evidence.
 
 ### Added
 
-- Separate fast, manually dispatched non-main/non-default branch APK workflow for generated Android projects. Ask Release (default) or Debug before each branch build unless already specified; real selected-variant assembly without automated release gates or production credentials; preserve full main/default-branch release workflows and actual implementation requirements.
+- A single ChatGPT Agent Skills ZIP containing the shared core, 13 specialist guides and 25 role profiles, with structural validation and CI packaging. Actual web-host import remains a separate compatibility check.
+- Separate fast branch workflow and generated Android repository instructions. Native and Compose templates support real branch Release/Debug assembly while leaving ordinary production Gradle configuration in place.
+- Publish three independently usable archives and matching SHA-256 files from the exact reviewed source commit: full Codex/portable source, AntiGem, and ChatGPT.
 
-### Clarified
+### Release decision
 
-- Real implementation is mandatory by default across all profiles and runtimes; explicitly requested simulations or prototypes must be labeled and isolated, and never substitute for actual production functionality or evidence.
-
-### Added
-
-- Single ZIP export for ChatGPT Agent Skills, retaining the complete modular core as one registered skill with 13 internal guides and 25 profiles. Add structural validation and a CI package artifact; ChatGPT web upload remains a separate host check.
+- v7.1.1 is the explicitly approved version for these operating-policy corrections and additive packaging/workflow capabilities. The install layout, public CLI commands, application identity and production release contract are retained. Default development-branch behavior intentionally changes; no existing branch or installed skill is automatically overwritten.
 
 ## [7.1.0] - 2026-12-03
 

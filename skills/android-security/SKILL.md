@@ -2,7 +2,7 @@
 name: android-security
 description: "Perform authorized Android security audits, defensive APK analysis, dependency and supply-chain review, secrets and permission checks, hardening and safe reverse engineering."
 metadata:
-  version: "7.1.0"
+  version: "7.1.1"
   language: "en"
   user-facing-language: "es"
 ---
