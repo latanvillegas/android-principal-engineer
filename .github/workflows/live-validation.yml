@@ -23,6 +23,10 @@ on:
         description: "I accept Gradle terms and public disclosure for ONE synthetic dev Release APK scan (scan-only run)"
         type: boolean
         default: false
+      authenticated_gitea:
+        description: "Run four provider checks only; use authorized Gitea read-only environment secret (no Android build)"
+        type: boolean
+        default: false
       include_gitee:
         description: Explicitly diagnose Gitee public API (not a required integration)
         type: boolean
@@ -38,7 +42,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   live-resource-api:
-    if: github.event_name != 'workflow_dispatch' || !inputs.accept_public_scan_terms
+    if: github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea)
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
@@ -55,7 +59,7 @@ jobs:
           path: ${{ runner.temp }}/live-resource-evidence.json
           if-no-files-found: error
   optional-api-diagnostics:
-    if: github.event_name == 'workflow_dispatch' && !inputs.accept_public_scan_terms && (inputs.include_gitee || inputs.include_codeberg)
+    if: github.event_name == 'workflow_dispatch' && !inputs.accept_public_scan_terms && !inputs.authenticated_gitea && (inputs.include_gitee || inputs.include_codeberg)
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
@@ -74,7 +78,7 @@ jobs:
           if [[ "$INCLUDE_CODEBERG" == true ]]; then args+=(--provider codeberg); fi
           python3 scripts/verify_live_resources.py "${args[@]}"
   release-smoke:
-    if: github.event_name != 'workflow_dispatch' || !inputs.accept_public_scan_terms
+    if: github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -163,7 +167,7 @@ jobs:
           fi
           rm -rf -- "${RUNNER_TEMP:?}/ape-smoke"
   public-build-scan:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.accept_public_scan_terms == true
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.accept_public_scan_terms == true && !inputs.authenticated_gitea && !inputs.include_gitee && !inputs.include_codeberg
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -208,3 +212,31 @@ jobs:
       - name: Remove disposable project and local scan log
         if: always()
         run: rm -rf -- "${RUNNER_TEMP:?}/ape-scan-fixture" "$RUNNER_TEMP/ape-scan.log"
+  reject_conflicting_modes:
+    if: github.event_name == 'workflow_dispatch' && ((inputs.accept_public_scan_terms && inputs.authenticated_gitea) || ((inputs.accept_public_scan_terms || inputs.authenticated_gitea) && (github.ref != 'refs/heads/dev' || inputs.include_gitee || inputs.include_codeberg)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo 'Choose exactly one dev-only mode; do not combine with other optional checks.' >&2
+          exit 1
+  authenticated-provider-validation:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.authenticated_gitea && !inputs.accept_public_scan_terms && !inputs.include_gitee && !inputs.include_codeberg
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    environment: gitea-readonly-validation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate all four required providers with authorized Gitea read-only access
+        env:
+          APE_GITEA_READONLY_TOKEN: ${{ secrets.APE_GITEA_READONLY_TOKEN }}
+        run: python3 scripts/verify_live_resources.py --authenticated-gitea --output "$RUNNER_TEMP/live-resource-evidence.json"
+      - name: Retain evidence even when the token or provider is blocked
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: live-resource-authenticated-evidence
+          path: ${{ runner.temp }}/live-resource-evidence.json
+          if-no-files-found: error

@@ -26,6 +26,7 @@ def assess(commit, evidence, base):
             raise ValueError("Unknown or duplicate runtime ID")
         by_runtime[runtime]=row
     suite=load(SUITE)
+    sessions=set(); traces=set(); grades=set()
     for runtime in RUNTIMES:
         if runtime not in by_runtime:
             blockers.append(runtime+": independent evaluation missing")
@@ -54,17 +55,16 @@ def assess(commit, evidence, base):
         if regressions or candidate["regressed_pairs"]:
             blockers.append(runtime+": observed regression")
         # Validate separate review records bound to each arm and transcript.
-        sessions=set(); traces=set(); grades=set()
         for manifest,path_key in zip(manifests,("previous","candidate")):
             folder=(base/row[path_key]["path"]).resolve().parent
             for run in manifest["runs"]:
                 session=run.get("session_id")
                 if not isinstance(session,str) or not session.strip() or session in sessions or run.get("fresh_context") is not True:
-                    raise ValueError("Distinct fresh session identities required across version comparison")
+                    raise ValueError("Distinct fresh session identities required across all runtime and version comparisons")
                 sessions.add(session)
                 trace=run["trace"]["sha256"]; grade=run["grade"]["sha256"]
                 if trace in traces or grade in grades or trace in grades or grade in traces:
-                    raise ValueError("Evidence reused across version comparison")
+                    raise ValueError("Evidence reused across runtime or version comparison")
                 traces.add(trace); grades.add(grade)
                 review=load(folder/run["grade"]["path"])
                 expected={"case":run["case"],"condition":run["condition"],"repetition":run["repetition"],"outcome":run["outcome"],"trace_sha256":trace,"session_id":session,"skill_commit":manifest["skill_commit"],"suite_sha256":manifest["suite_sha256"]}

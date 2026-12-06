@@ -106,3 +106,39 @@ class ScanEvidenceTests(unittest.TestCase):
         from verify_scan_evidence import inspect
         log="\x1b[32mBUILD SUCCESSFUL in 1s\x1b[0m\nhttps://gradle.com/s/fixture\nhttps://gradle.com/s/fixture\n"
         self.assertEqual(inspect(log,"a"*40,"1")["scan_url"],"https://gradle.com/s/fixture")
+
+
+class AuthenticatedGiteaTests(unittest.TestCase):
+    def test_authentication_is_explicit_and_no_fallback(self):
+        with patch.object(live.u,"fetch_json") as anonymous,patch.object(live.authenticated,"fetch_json",side_effect=HTTPError("https://gitea.com/api/v1/repos/search",429,"limited",None,None)) as auth:
+            row=live.verify("gitea",gitea_token="fictional-token-123456")
+            self.assertEqual(row["status"],"UNVERIFIED")
+            self.assertEqual(row["checks"]["transport"]["mode"],"AUTHENTICATED_PUBLIC_GITEA")
+            self.assertEqual(auth.call_count,1)
+            anonymous.assert_not_called()
+            self.assertNotIn("fictional-token-123456",str(row))
+        with patch.object(live.authenticated,"fetch_json") as auth,patch.object(live.u,"fetch_json") as anonymous:
+            self.assertEqual(live.verify("gitea",gitea_token="")["status"],"UNVERIFIED")
+            self.assertEqual(live.verify("github",gitea_token="fictional-token-123456")["status"],"UNVERIFIED")
+            auth.assert_not_called();anonymous.assert_not_called()
+
+    def test_fixed_routes_and_header_only(self):
+        from gitea_readonly_probe import fetch_json,validate_route
+        from unittest.mock import MagicMock
+        route="repos/search?q=tea&private=false&is_private=false"
+        response=MagicMock()
+        response.geturl.return_value="https://gitea.com/api/v1/"+route
+        response.read.return_value=b'{"ok":true,"data":[]}'
+        opener=MagicMock();opener.open.return_value.__enter__.return_value=response
+        with patch("gitea_readonly_probe.build_opener",return_value=opener):
+            self.assertEqual(fetch_json("gitea",route,"fictional-token-123456")["ok"],True)
+        request=opener.open.call_args.args[0]
+        self.assertEqual(request.get_header("Authorization"),"token fictional-token-123456")
+        self.assertEqual(request.get_method(),"GET")
+        self.assertNotIn("fictional",request.full_url)
+        for bad in ("https://evil.example/","repos/other/private","repos/gitea/tea/../private",
+                    "repos/gitea/tea/contents/%2e%2e/private","repos/search?q=secret&private=false&is_private=false",
+                    "repos/search?q=tea&private=true&is_private=false","repos/gitea/tea?token=leak"):
+            with self.subTest(route=bad),self.assertRaises(ValueError):
+                validate_route("gitea",bad)
+        with self.assertRaises(ValueError): validate_route("forgejo",route)

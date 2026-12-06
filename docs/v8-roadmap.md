@@ -17,3 +17,5 @@ Fifth increment: default build intelligence for new/resumed projects; automatic 
 Sixth increment: private CI signing storage for APK/AAB/CMS keys, explicit cleanup, known secret environment isolation and branch/scan guards; portable signing helper included. No blanket guarantee of secret detection, deletion or real public scan publication. Existing 56 evaluation scenarios remain unchanged.
 
 Seventh increment: synchronize candidate version metadata, prepare 7,840 planned independent sessions across the previous and candidate paired suites, and add a dev-only explicit-consent public scan verification job for one synthetic Release APK. Model evaluations remain NOT_RUN and scan publication unverified until authorized execution. No CI or fixture result substitutes for independent agent evidence.
+
+Next validation increment: authenticated Gitea provider-only mode is optional and requires a reviewed protected environment token. Add POSIX bounded batch collection for the exact comparative plan; no real model sessions are available in the current host. Prevent trace/grade/session reuse across runtimes. No publication or promotion on incomplete evidence.

@@ -4,6 +4,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+- Add explicit public-read-only Gitea diagnostic mode with fixed host and pinned repository routes; retain anonymous checks and no-retry behavior. Add bounded POSIX batch evaluation collection, exclusive private evidence files and cross-runtime evidence reuse rejection. External evaluation and authenticated provider execution still require authorized host/credentials.
+
 - Correct Build Scan evidence validation to accept standalone HTTPS links from gradle.com and scans.gradle.com, reject ambiguous/spoofed links, and replay trusted historical single-step logs without recompilation.
 
 Target: 8.0.0 candidate (not published).
