@@ -8,10 +8,10 @@ case "${1:-}" in
   *) echo 'Select release (default) or debug explicitly before compiling.' >&2; exit 2 ;;
 esac
 [[ $# -ge 1 && $# -le 2 ]] || exit 2
-diagnostics=(--no-scan)
+diagnostics=(--no-scan --profile)
 case "${2:-}" in
-  '') ;;
-  --profile) diagnostics+=(--profile) ;;
+  ''|--profile) ;;
+  --no-profile) diagnostics=(--no-scan) ;;
   --scan)
     # Only the explicitly opted-in manual CI build can publish externally.
     [[ "${GITHUB_ACTIONS:-}" == true && "${APE_SCAN_AUTHORIZED:-}" == true ]] || {

@@ -12,7 +12,12 @@ on:
           - release
           - debug
       publish_build_scan:
-        description: Publish build data to scans.gradle.com (accept Gradle terms and authorize external disclosure)
+        description: Explicitly consent to public Build Scan for this run (Gradle terms and disclosure)
+        type: boolean
+        required: false
+        default: false
+      disable_build_scan:
+        description: Disable public Build Scan for this run, even with stored project consent
         type: boolean
         required: false
         default: false
@@ -39,9 +44,9 @@ jobs:
           gradle-version: '9.7.0'
           cache-read-only: true
           dependency-graph: disabled
-          build-scan-publish: ${{ inputs.publish_build_scan }}
-          build-scan-terms-of-use-url: ${{ inputs.publish_build_scan && 'https://gradle.com/terms-of-service' || '' }}
-          build-scan-terms-of-use-agree: ${{ inputs.publish_build_scan && 'yes' || '' }}
+          build-scan-publish: ${{ (inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan }}
+          build-scan-terms-of-use-url: ${{ ((inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan) && 'https://gradle.com/terms-of-service' || '' }}
+          build-scan-terms-of-use-agree: ${{ ((inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan) && 'yes' || '' }}
       - name: Provision only missing SDK components
         shell: bash
         run: |
@@ -56,7 +61,7 @@ jobs:
       - name: Assemble selected real APK for manual testing
         env:
           BRANCH_FORMAT: ${{ inputs.format }}
-          APE_SCAN_AUTHORIZED: ${{ inputs.publish_build_scan }}
+          APE_SCAN_AUTHORIZED: ${{ (inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan }}
         shell: bash
         run: |
           set -euo pipefail

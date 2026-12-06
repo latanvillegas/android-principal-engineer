@@ -77,7 +77,7 @@ def gradle_command():
     return [gradle]
 
 
-def compile_selected(kind, sdk, profile=False):
+def compile_selected(kind, sdk, profile=True):
     env = clean_env()
     env['ANDROID_HOME'] = str(sdk)
     env['ANDROID_SDK_ROOT'] = str(sdk)
@@ -228,7 +228,10 @@ def main():
     parser.add_argument('--format', choices=tuple(TASKS), default='release')
     parser.add_argument('--phase', choices=('all', 'build', 'package'), default='all',
                         help='build/package are internal phases for authorized CI')
-    parser.add_argument('--profile-build', action='store_true', help='Local Gradle HTML profile; no external Build Scan')
+    profile_options = parser.add_mutually_exclusive_group()
+    profile_options.add_argument('--profile-build', dest='profile_build', action='store_true', help='Local Gradle HTML profile (default for compilation); no external Build Scan')
+    profile_options.add_argument('--no-profile-build', dest='profile_build', action='store_false', help='Disable local profiling for this build')
+    parser.set_defaults(profile_build=None)
     parser.add_argument('--sdk')
     parser.add_argument('--output', type=Path, default=ROOT/'dist')
     parser.add_argument('--new-key', action='store_true', help='Provision a persistent local key only for an authorized never-published new app')
@@ -238,7 +241,7 @@ def main():
                 'Separate internal phases are for CI only')
         require(not args.new_key or (args.format != 'debug' and args.phase == 'all'),
                 'New signing key requires a complete release/AAB build')
-        require(not args.profile_build or args.phase != 'package', 'Profiling requires compilation, not signing/package only')
+        require(args.profile_build is not True or args.phase != 'package', 'Profiling requires compilation, not signing/package only')
         sdk = sdk_path(args.sdk)
         output = args.output.expanduser().absolute()
         if args.phase != 'build':
@@ -247,7 +250,7 @@ def main():
             if args.format != 'debug':
                 signing_inputs(args.new_key)
         if args.phase != 'package':
-            compile_selected(args.format, sdk, profile=args.profile_build)
+            compile_selected(args.format, sdk, profile=args.profile_build is not False)
         if args.phase != 'build':
             artifact = package_selected(args.format, sdk, output)
             print('Artifact:', artifact)

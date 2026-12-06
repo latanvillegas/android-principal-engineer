@@ -21,5 +21,5 @@ The test signer may differ between hosted runners. Do not install over a product
 
 The skill repository's own CI validates these templates, including real native and Compose assembly of both test variants, separately from the user's fast branch workflow.
 
-## Optional build intelligence
-Apply ../policies/build-intelligence.md: Build Scan is off by default, only explicit authorized branch CI opt-in may publish externally, and local profiling is available without external publication. Preserve one APK, selected variant, no extra builds and no production signing data.
+## Default build intelligence
+Apply ../policies/build-intelligence.md: Apply build intelligence by default for new and resumed projects. Reuse matching existing evidence; prefer Build Scan for eligible authorized branch builds (stored project consent or per-run consent, with explicit opt-out). Otherwise profile the necessary existing Gradle invocation locally without external publication. No rebuild merely for diagnostics. Preserve one APK, selected variant, no extra builds and no production signing data.

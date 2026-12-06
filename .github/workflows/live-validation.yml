@@ -105,6 +105,8 @@ jobs:
           python3 scripts/create_project.py --output "$RUNNER_TEMP/ape-smoke" --app-name "APE release smoke" --application-id org.example.ape.release.smoke --ui "$UI"
           cd "$RUNNER_TEMP/ape-smoke"
           python3 build_android.py --phase build
+          test -n "$(find build/reports/profile -maxdepth 1 -type f -name '*.html' -size +0c -print -quit)"
+          echo 'REAL_LOCAL_GRADLE_PROFILE_PRESENT'
       - name: Sign with disposable test key and independently verify real APK
         shell: bash
         run: |

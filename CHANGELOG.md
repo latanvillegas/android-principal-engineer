@@ -4,6 +4,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+- Make build intelligence the default for new and resumed projects, with automatic branch Build Scan only under explicit project/per-run consent, per-run revocation override, local profiling fallback, and no rebuild for existing evidence.
+
 - Add optional, explicit-consent public Build Scan for manual development-branch builds, local Gradle profiling, default no-scan safeguards, and eight build-intelligence benchmark scenarios. No external scan has been published by the repository validation.
 
 - Preserve live-provider failure evidence and rate-limit diagnostics, reduce redundant requests without automatic retries, package commit-named development snapshots for three hosts, and add strict comparative release evidence preflight.

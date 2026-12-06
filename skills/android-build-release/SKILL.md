@@ -38,5 +38,5 @@ Tools: `scripts/engine.py`, `scripts/controller.py`, `scripts/release_manager.py
 ## Handoff and acceptance
 Read `references/multi-skill-manifest.json` to identify relevant specialists when scope crosses domains. Use installed skills or the source `skills/` directory when available. If a required specialist is missing, read the matching `references/specialist-guides/NAME.md` if installed, apply the shared references and role guidance or report the gap; do not install anything automatically. Return actual changed files, executed checks, evidence, unresolved risks and the next concrete action. A plan, static check or fixture is not proof of runtime success. Do not claim independent review unless independently executed.
 
-## Optional build intelligence
-Apply CORE/policies/build-intelligence.md: Build Scan is off by default, only explicit authorized branch CI opt-in may publish externally, and local profiling is available without external publication. Preserve one APK, selected variant, no extra builds and no production signing data.
+## Default build intelligence
+Apply CORE/policies/build-intelligence.md: Apply build intelligence by default for new and resumed projects. Reuse matching existing evidence; prefer Build Scan for eligible authorized branch builds (stored project consent or per-run consent, with explicit opt-out). Otherwise profile the necessary existing Gradle invocation locally without external publication. No rebuild merely for diagnostics. Preserve one APK, selected variant, no extra builds and no production signing data.

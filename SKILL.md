@@ -107,5 +107,5 @@ Apply [knowledge awareness](policies/knowledge-awareness.md) for every task, inc
 
 Apply [adaptive execution](policies/adaptive-execution.md) for complex task checkpoints, scoped recovery and context/capability planning; no new mandatory gate.
 
-## Optional build intelligence
-Apply policies/build-intelligence.md: Build Scan is off by default, only explicit authorized branch CI opt-in may publish externally, and local profiling is available without external publication. Preserve one APK, selected variant, no extra builds and no production signing data.
+## Default build intelligence
+Apply policies/build-intelligence.md: Apply build intelligence by default for new and resumed projects. Reuse matching existing evidence; prefer Build Scan for eligible authorized branch builds (stored project consent or per-run consent, with explicit opt-out). Otherwise profile the necessary existing Gradle invocation locally without external publication. No rebuild merely for diagnostics. Preserve one APK, selected variant, no extra builds and no production signing data.
