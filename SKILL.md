@@ -101,3 +101,6 @@ A scaffold is not a finished app; static tests are not an Android build; Gradle 
 For targeted external discovery, use the resource-discovery specialist or [external discovery reference](references/external-discovery.md); it is not a mandatory task gate.
 
 For targeted typed search, use the optional ranking and pinned license evidence described in [resource intelligence](references/resource-intelligence.md). Do not make discovery a mandatory gate.
+
+## Knowledge awareness (v8 development)
+Apply [knowledge awareness](policies/knowledge-awareness.md) for every task, including current official verification, recent news, global multilingual and manufacturer-independent discovery. Use actual authorized host tools; plans and date metadata are not live results. See [benchmark contract](policies/benchmark-contract.md) for real paired evaluation. Existing release rules remain unchanged.

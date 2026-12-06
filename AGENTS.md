@@ -14,3 +14,6 @@ DEV_FIRST: dev is the sole default working branch. Reuse dev or create it from t
 
 ## Modular v7 source maintenance
 The thirteen canonical module manifests are in `skills/`; root `SKILL.md` is the backward-compatible monolithic contract, not a separate discoverable skill. Keep common resources at the repository root and use `scripts/installer.py` to materialize self-contained skill packages. Apply `policies/multi-skill-contract.md` to every module. Keep `references/multi-skill-manifest.json`, all skill manifests and tests synchronized; never install both legacy and modular orchestrator into the same target.
+
+## v8 development
+Apply policies/knowledge-awareness.md and policies/benchmark-contract.md. Preserve existing manifests, installation contracts and release safeguards. Do not report a benchmark score from fixtures or publish a v8 release without actual evaluation and explicit promotion.

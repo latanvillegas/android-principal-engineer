@@ -20,7 +20,10 @@
         "references/universal-resource-discovery.md",
         "references/universal-skill-discovery.md",
         "references/dynamic-skill-discovery.md",
-        "docs/upgrade-antigem.md"
+        "docs/upgrade-antigem.md",
+        "policies/knowledge-awareness.md",
+        "docs/v8-roadmap.md",
+        "policies/benchmark-contract.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -28,7 +31,9 @@
         "scripts/quality_engine.py",
         "scripts/multi_skill.py",
         "scripts/skill_update.py",
-        "scripts/export_antigem.py"
+        "scripts/export_antigem.py",
+        "scripts/knowledge_engine.py",
+        "scripts/benchmark_v8.py"
       ]
     },
     {
@@ -270,10 +275,13 @@
         "references/dynamic-skill-discovery.md",
         "references/supply-chain.md",
         "references/verification-policy.md",
-        "references/resource-intelligence.md"
+        "references/resource-intelligence.md",
+        "policies/knowledge-awareness.md",
+        "docs/v8-roadmap.md"
       ],
       "tools": [
-        "scripts/skill_engine.py"
+        "scripts/skill_engine.py",
+        "scripts/knowledge_engine.py"
       ]
     }
   ]

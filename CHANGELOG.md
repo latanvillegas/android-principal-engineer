@@ -4,6 +4,10 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+### Added
+
+- Initial v8 knowledge-awareness policy, open-world multilingual research and date classification, 48 proposed agent benchmark scenarios and paired external evidence validator. No v8 release or agent certification claimed.
+
 ## [7.1.1] - 2026-12-03
 
 ### Changed

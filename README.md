@@ -539,3 +539,6 @@ Normal GitHub CI uploads only the selected file. ENTERPRISE retains the encrypte
 ### External resource discovery
 
 Use `android-resource-discovery` for external skills, libraries, public reference apps, upstream fixes and technical research when useful. Optional `--github-cli` uses an existing authorized login for public metadata; `catalog-find` uses an already installed reviewed Skills CLI. See [external discovery](references/external-discovery.md). No automatic third-party installation.
+
+## v8 development roadmap (unreleased)
+The first knowledge-awareness increment adds mandatory current verification, open-world multilingual research, recent technology news and manufacturer-neutral discovery. See [roadmap](docs/v8-roadmap.md), [knowledge policy](policies/knowledge-awareness.md), and [paired benchmark suite](benchmarks/README.md). No v8 certification or real agent score is claimed. Existing 13 modules and release contracts remain in place.
