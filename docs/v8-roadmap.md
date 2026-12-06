@@ -1,6 +1,6 @@
 # v8.0.0 development roadmap
 
-Status: sixth implementation increment, unreleased. Existing version metadata remains unchanged until a reviewed release candidate is ready. Preserve all 13 manifests, 25 roles, installation paths, legacy entry, CLI interfaces, production signing, DEV_FIRST, BRANCH_FAST and no-emulator rules. No publication or main promotion authorized by this work.
+Status: seventh implementation increment, unreleased v8.0.0 candidate. Source metadata identifies v8.0.0; the actual published stable release remains v7.1.1. Preserve all 13 manifests, 25 roles, installation paths, legacy entry, CLI interfaces, production signing, DEV_FIRST, BRANCH_FAST and no-emulator rules. User requests completion and eventual promotion; all acceptance gates must pass first. No main update or stable publication while gates remain blocked.
 
 Implemented in this increment: shared knowledge-awareness policy, open-world multilingual host search routing, date and freshness classification, source metadata and revalidation, 48 evaluation scenarios and a paired-run report validator. These deterministic tools assist a host agent; they are not a live search service or model runtime. The existing host web/search tools and resource discovery adapters perform actual retrieval. No claim of live evaluation or 10/10.
 
@@ -15,3 +15,5 @@ Fourth increment: optional Build Scan for generated manual branch CI with explic
 Fifth increment: default build intelligence for new/resumed projects; automatic public branch scans only with explicit project-level consent marker or per-run authorization, with opt-out precedence. Without consent, profile the same build locally. Preserve existing evidence and do not rebuild solely for diagnostics. Production remains no-public-scan. This change supersedes the earlier optional-only diagnostic default; no external scan is published by validation.
 
 Sixth increment: private CI signing storage for APK/AAB/CMS keys, explicit cleanup, known secret environment isolation and branch/scan guards; portable signing helper included. No blanket guarantee of secret detection, deletion or real public scan publication. Existing 56 evaluation scenarios remain unchanged.
+
+Seventh increment: synchronize candidate version metadata, prepare 7,840 planned independent sessions across the previous and candidate paired suites, and add a dev-only explicit-consent public scan verification job for one synthetic Release APK. Model evaluations remain NOT_RUN and scan publication unverified until authorized execution. No CI or fixture result substitutes for independent agent evidence.

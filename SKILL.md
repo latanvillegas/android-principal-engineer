@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: Autonomous Android engineering for creation, repair, maintenance, modernization, auditing and signed release APK delivery with compatible stable tooling.
 metadata:
-  version: "7.1.1"
+  version: "8.0.0"
   language: "en"
   user-facing-language: "es"
 ---

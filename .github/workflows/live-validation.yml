@@ -19,6 +19,10 @@ on:
       - 'templates/jetpack-compose/**'
   workflow_dispatch:
     inputs:
+      accept_public_scan_terms:
+        description: "I accept Gradle terms and public disclosure for ONE synthetic dev Release APK scan (scan-only run)"
+        type: boolean
+        default: false
       include_gitee:
         description: Explicitly diagnose Gitee public API (not a required integration)
         type: boolean
@@ -34,6 +38,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   live-resource-api:
+    if: github.event_name != 'workflow_dispatch' || !inputs.accept_public_scan_terms
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
@@ -50,7 +55,7 @@ jobs:
           path: ${{ runner.temp }}/live-resource-evidence.json
           if-no-files-found: error
   optional-api-diagnostics:
-    if: github.event_name == 'workflow_dispatch' && (inputs.include_gitee || inputs.include_codeberg)
+    if: github.event_name == 'workflow_dispatch' && !inputs.accept_public_scan_terms && (inputs.include_gitee || inputs.include_codeberg)
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
@@ -69,6 +74,7 @@ jobs:
           if [[ "$INCLUDE_CODEBERG" == true ]]; then args+=(--provider codeberg); fi
           python3 scripts/verify_live_resources.py "${args[@]}"
   release-smoke:
+    if: github.event_name != 'workflow_dispatch' || !inputs.accept_public_scan_terms
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -156,3 +162,49 @@ jobs:
             python3 "$RUNNER_TEMP/ape-smoke/.github/release-tools/signing_security.py" cleanup
           fi
           rm -rf -- "${RUNNER_TEMP:?}/ape-smoke"
+  public-build-scan:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.accept_public_scan_terms == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Refuse known sensitive environment before scan instrumentation
+        run: python3 templates/native-kotlin/.github/release-tools/signing_security.py guard-scan
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          gradle-version: '9.7.0'
+          cache-disabled: true
+          dependency-graph: disabled
+          build-scan-publish: true
+          build-scan-terms-of-use-url: 'https://gradle.com/terms-of-service'
+          build-scan-terms-of-use-agree: 'yes'
+      - name: Provision SDK for the synthetic project
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Compile only the synthetic Release APK and require a real scan URL
+        env:
+          APE_SCAN_AUTHORIZED: 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/create_project.py --output "$RUNNER_TEMP/ape-scan-fixture" --app-name "Public diagnostic fixture" --application-id org.example.ape.scan.fixture --ui native
+          cd "$RUNNER_TEMP/ape-scan-fixture"
+          bash build_branch_apk.sh release --scan 2>&1 | tee "$RUNNER_TEMP/ape-scan.log"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify app/build/outputs/apk/release/app-release.apk
+          python3 "$GITHUB_WORKSPACE/scripts/verify_scan_evidence.py" "$RUNNER_TEMP/ape-scan.log" "$RUNNER_TEMP/public-scan-evidence.json"
+      - name: Retain only the synthetic scan evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-build-scan-evidence
+          path: ${{ runner.temp }}/public-scan-evidence.json
+          if-no-files-found: error
+      - name: Remove disposable project and local scan log
+        if: always()
+        run: rm -rf -- "${RUNNER_TEMP:?}/ape-scan-fixture" "$RUNNER_TEMP/ape-scan.log"

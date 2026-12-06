@@ -2,7 +2,7 @@
 
 # Android Principal Engineer
 
-> **v7.1.1 — Real implementation, dev-first development and fast branch APKs.** Thirteen independent Skill manifests, shared core, explicit production promotion, test-signed Release/Debug selection on development branches, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
+> **v8.0.0 development candidate (unreleased) — Real implementation, build intelligence and secure dev-first engineering.** Latest published stable release: v7.1.1. Thirteen independent Skill manifests, shared core, explicit production promotion, test-signed Release/Debug selection on development branches, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -10,7 +10,7 @@
 
 A modular suite of Agent Skills for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
-[![Version](https://img.shields.io/badge/version-7.1.1-2563eb?style=flat-square)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-8.0.0-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
@@ -92,7 +92,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ### ChatGPT Skills — single ZIP
 
-Download the versioned packages from [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases/tag/v7.1.1) once published; each ZIP has a matching SHA-256 file. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v7.1.1.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
+The current published stable packages remain at [v7.1.1](https://github.com/latanvillegas/android-principal-engineer/releases/tag/v7.1.1); each ZIP has a matching SHA-256 file. The current source metadata identifies an unreleased v8.0.0 candidate. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v8.0.0-candidate.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
 
 ### Choose your conversation profile
 
@@ -118,7 +118,7 @@ git clone https://github.com/latanvillegas/android-principal-engineer.git
 cd android-principal-engineer
 ```
 
-For v7, keep the full source tree together and run the installer; it materializes each selected skill with its required common resources. Do not register the source root as a skill in addition to the v7 modules. Use a trusted Python 3.11+ environment; install a current trusted Pillow version for icon/image checks and local tests. No Android SDK is needed for offline project generation or the Python tools.
+For v7 and v8, keep the full source tree together and run the installer; it materializes each selected skill with its required common resources. Do not register the source root as a skill in addition to the modular skills. Use a trusted Python 3.11+ environment; install a current trusted Pillow version for icon/image checks and local tests. No Android SDK is needed for offline project generation or the Python tools.
 
 ### 2. Install in your agent runtime
 

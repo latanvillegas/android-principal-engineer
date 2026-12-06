@@ -72,7 +72,7 @@ def assess(commit, evidence, base):
                     raise ValueError("Grade not bound to session and locked rubric")
         details.append({"runtime":runtime,"regressions":regressions,"candidate_complete_cases":candidate["complete_cases"],"previous_complete_cases":previous["complete_cases"]})
     # CI claims must be corroborated independently from the actual host run.
-    for gate in ("python_tests","native_smoke","compose_smoke","live_providers","portable_package","chatgpt_package","antigem_package"):
+    for gate in ("python_tests","native_smoke","compose_smoke","live_providers","portable_package","chatgpt_package","antigem_package","public_build_scan"):
         row=evidence.get("gates",{}).get(gate)
         if not isinstance(row,dict) or row.get("status")!="PASS" or row.get("commit")!=commit:
             blockers.append(gate+": missing passing evidence for exact commit")

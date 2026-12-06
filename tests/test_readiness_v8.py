@@ -38,7 +38,7 @@ class ReadinessTests(unittest.TestCase):
         result=ready.assess("a"*40,{"candidate_commit":"a"*40},ROOT)
         self.assertEqual(result["status"],"BLOCKED")
         self.assertFalse(result["promotion_authorized"])
-        self.assertEqual(len(result["blockers"]),14)
+        self.assertEqual(len(result["blockers"]),15)
     def test_wrong_commit_rejected(self):
         with self.assertRaises(ValueError):
             ready.assess("a"*40,{"candidate_commit":"b"*40},ROOT)
@@ -54,3 +54,13 @@ class ReadinessTests(unittest.TestCase):
             data={"schema_version":1,"model":"fixture","runtime":"fixture","environment":"fixture","grader":"fixture","budget_id":"fixture","skill_commit":"a"*40,"suite_sha256":hashlib.sha256(bench.SUITE.read_bytes()).hexdigest(),"runs":rows}
             with self.assertRaises(ValueError):
                 bench.evaluate(data,base,suite)
+
+class ScanEvidenceTests(unittest.TestCase):
+    def test_parser_fixture_not_live_evidence(self):
+        from verify_scan_evidence import inspect
+        r=inspect("BUILD SUCCESSFUL in 1s\nhttps://scans.gradle.com/s/fixture\n","a"*40,"1")
+        self.assertEqual(r["status"],"PUBLICATION_REPORTED_BY_GRADLE")
+        for log in ("BUILD SUCCESSFUL in 1s\n", "BUILD FAILED\nhttps://scans.gradle.com/s/fixture\n",
+                    "BUILD SUCCESSFUL in 1s\nhttps://example.org/s/fixture\n"):
+            with self.assertRaises(ValueError):
+                inspect(log,"a"*40,"1")
