@@ -25,8 +25,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/chatgpt-export"
           cd "$RUNNER_TEMP/chatgpt-export"
-          version=$(python3 -c 'import json,os; print(json.load(open(os.environ["GITHUB_WORKSPACE"]+"/references/multi-skill-manifest.json"))["target_version"])')
-          package="android-principal-engineer-chatgpt-v${version}.zip"
+          package="android-principal-engineer-chatgpt-dev-${GITHUB_SHA:0:12}.zip"
           python3 "$GITHUB_WORKSPACE/scripts/export_chatgpt.py" "$PWD/$package"
           sha256sum "$package" > "${package%.zip}.sha256"
           sha256sum -c "${package%.zip}.sha256"
@@ -34,4 +33,23 @@ jobs:
         with:
           name: android-principal-engineer-chatgpt
           path: ${{ runner.temp }}/chatgpt-export/*
+          if-no-files-found: error
+      - name: Package reviewed development snapshot for portable and AntiGem
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dev-export"
+          python3 scripts/export_antigem.py "$RUNNER_TEMP/dev-export/android-principal-engineer-antigem-dev-${GITHUB_SHA:0:12}.zip"
+          git archive --format=zip --prefix=android-principal-engineer/ --output="$RUNNER_TEMP/dev-export/android-principal-engineer-dev-${GITHUB_SHA:0:12}.zip" "$GITHUB_SHA"
+          cd "$RUNNER_TEMP/dev-export"
+          for zip in *.zip; do
+            python3 -m zipfile -t "$zip"
+            sha256sum "$zip" > "${zip%.zip}.sha256"
+            sha256sum -c "${zip%.zip}.sha256"
+          done
+          printf 'Unreleased development snapshot: %s\n' "$GITHUB_SHA" > SOURCE-COMMIT.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: android-principal-engineer-dev-packages
+          path: ${{ runner.temp }}/dev-export/*
           if-no-files-found: error

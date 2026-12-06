@@ -4,6 +4,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+- Preserve live-provider failure evidence and rate-limit diagnostics, reduce redundant requests without automatic retries, package commit-named development snapshots for three hosts, and add strict comparative release evidence preflight.
+
 - Add v8 adaptive checkpoints, capability and context budgeting, conservative claim conflict triage and actual external adapter trace collection; no agent benchmark score claimed.
 
 ### Added

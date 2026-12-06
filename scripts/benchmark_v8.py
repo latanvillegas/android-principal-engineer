@@ -62,6 +62,7 @@ def evaluate(data, base, suite):
         raise ValueError("Invalid run list")
     indexed = {}
     trace_ids = set()
+    grade_ids = set()
     for row in runs:
         if not isinstance(row, dict):
             raise ValueError("Invalid run")
@@ -78,9 +79,10 @@ def evaluate(data, base, suite):
             raise ValueError("Synthetic or unclassified run rejected")
         trace = checked_file(base, row.get("trace"))
         grade = checked_file(base, row.get("grade"))
-        if trace in trace_ids or trace == grade:
-            raise ValueError("Reused trace or grade identical to trace")
+        if trace in trace_ids or grade in grade_ids or trace in grade_ids or grade in trace_ids or trace == grade:
+            raise ValueError("Reused or overlapping trace and grade evidence")
         trace_ids.add(trace)
+        grade_ids.add(grade)
         for field in ("latency_seconds", "tokens", "cost"):
             if field in row and (type(row[field]) not in (int,float) or not math.isfinite(row[field]) or row[field]<0):
                 raise ValueError("Invalid metric " + field)
@@ -91,12 +93,16 @@ def evaluate(data, base, suite):
         paired = [r for r in reps if (case,"baseline",r) in indexed and (case,"skill",r) in indexed]
         complete = len(paired) >= minimum and len(paired) == len(reps) and all(indexed[(case,cond,r)] != "BLOCKED" for r in paired for cond in ("baseline","skill"))
         rates = {cond: sum(indexed[(case,cond,r)] == "PASS" for r in paired)/len(paired) if paired else None for cond in ("baseline","skill")}
-        results.append({"case":case,"pairs":len(paired),"complete":complete,"baseline_rate":rates["baseline"],"skill_rate":rates["skill"]})
+        results.append({"case":case,"pairs":len(paired),"complete":complete,"baseline_rate":rates["baseline"],"skill_rate":rates["skill"],
+                        "regressed_pairs":sum(indexed[(case,"baseline",r)]=="PASS" and indexed[(case,"skill",r)]!="PASS" for r in paired),
+                        "improved_pairs":sum(indexed[(case,"baseline",r)]!="PASS" and indexed[(case,"skill",r)]=="PASS" for r in paired)})
     complete = all(row["complete"] for row in results)
     return {"status":"EXTERNAL_RESULTS_COMPLETE" if complete else "INCOMPLETE",
             "model":data["model"],"runtime":data["runtime"],"skill_commit":data["skill_commit"],
             "cases":results,"complete_cases":sum(row["complete"] for row in results),"total_cases":len(ids),
             "all_skill_cases_passed":complete and all(row["skill_rate"] == 1 for row in results),
+            "regressed_pairs":sum(row["regressed_pairs"] for row in results),
+            "improved_pairs":sum(row["improved_pairs"] for row in results),
             "note":"Hashes and declared outcomes validated only; actual execution, grading independence and correctness require external review. Not certification."}
 
 def main():
