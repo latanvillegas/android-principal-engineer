@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: "Coordinate end-to-end Android engineering, multi-domain requests, profile/environment selection, task planning, authorized resource discovery and evidence-based delivery."
 metadata:
-  version: "7.1.1"
+  version: "8.0.0"
   language: "en"
   user-facing-language: "es"
 ---
@@ -31,3 +31,6 @@ Tools: `scripts/engine.py`, `scripts/skill_engine.py`, `scripts/quality_engine.p
 
 ## Handoff and acceptance
 Read `references/multi-skill-manifest.json` to identify relevant specialists when scope crosses domains. Use installed skills or the source `skills/` directory when available. If a required specialist is missing, read the matching `references/specialist-guides/NAME.md` if installed, apply the shared references and role guidance or report the gap; do not install anything automatically. Return actual changed files, executed checks, evidence, unresolved risks and the next concrete action. A plan, static check or fixture is not proof of runtime success. Do not claim independent review unless independently executed.
+
+## Knowledge-aware routing
+Apply CORE/policies/knowledge-awareness.md. Mandatory temporal verification triggers apply even when model confidence is high; route global multilingual current technology discovery through actual authorized host tools. See CORE/docs/v8-roadmap.md.

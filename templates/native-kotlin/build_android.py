@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / '.github/release-tools'))
 import check_wrapper
 import release_apk
+import signing_security as security
 
 APP_ID = '__APP_ID__'
 GRADLE_VERSION = '9.7.0'
@@ -43,7 +44,7 @@ def run(args, env=None, capture=False):
 
 
 def clean_env():
-    return {k: v for k, v in os.environ.items() if k not in SIGNING_VARS}
+    return security.clean_env(os.environ)
 
 
 def sdk_path(value):
@@ -77,12 +78,13 @@ def gradle_command():
     return [gradle]
 
 
-def compile_selected(kind, sdk):
+def compile_selected(kind, sdk, profile=True):
     env = clean_env()
     env['ANDROID_HOME'] = str(sdk)
     env['ANDROID_SDK_ROOT'] = str(sdk)
+    diagnostics = ['--no-scan'] + (['--profile'] if profile else [])
     run(gradle_command() + ['--no-daemon', '--no-configuration-cache', '--build-cache',
-                            '-PapeArtifact=' + kind, *TASKS[kind]], env=env)
+                            *diagnostics, '-PapeArtifact=' + kind, *TASKS[kind]], env=env)
 
 
 def fingerprint_from_keytool(text):
@@ -197,12 +199,9 @@ def package_selected(kind, sdk, output):
     source = only_file(ROOT/'app/build/outputs/bundle/release', '.aab', 'app-release.aab')
     jarsigner, keytool = shutil.which('jarsigner'), shutil.which('keytool')
     require(jarsigner and keytool, 'JDK jarsigner and keytool are required for AAB signing')
-    with tempfile.TemporaryDirectory(dir=output.parent) as temporary:
-        temporary = Path(temporary)
+    with security.private_temp() as temporary:
         key, signed = temporary/'release-key', temporary/'app-release.aab'
-        with key.open('xb') as handle:
-            os.chmod(key, 0o600)
-            handle.write(base64.b64decode(os.environ['ANDROID_KEYSTORE_BASE64'], validate=True))
+        security.write_private(key, base64.b64decode(os.environ['ANDROID_KEYSTORE_BASE64'], validate=True))
         env = clean_env()
         for name in ('ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_PASSWORD'):
             env[name] = os.environ[name]
@@ -227,6 +226,10 @@ def main():
     parser.add_argument('--format', choices=tuple(TASKS), default='release')
     parser.add_argument('--phase', choices=('all', 'build', 'package'), default='all',
                         help='build/package are internal phases for authorized CI')
+    profile_options = parser.add_mutually_exclusive_group()
+    profile_options.add_argument('--profile-build', dest='profile_build', action='store_true', help='Local Gradle HTML profile (default for compilation); no external Build Scan')
+    profile_options.add_argument('--no-profile-build', dest='profile_build', action='store_false', help='Disable local profiling for this build')
+    parser.set_defaults(profile_build=None)
     parser.add_argument('--sdk')
     parser.add_argument('--output', type=Path, default=ROOT/'dist')
     parser.add_argument('--new-key', action='store_true', help='Provision a persistent local key only for an authorized never-published new app')
@@ -236,6 +239,7 @@ def main():
                 'Separate internal phases are for CI only')
         require(not args.new_key or (args.format != 'debug' and args.phase == 'all'),
                 'New signing key requires a complete release/AAB build')
+        require(args.profile_build is not True or args.phase != 'package', 'Profiling requires compilation, not signing/package only')
         sdk = sdk_path(args.sdk)
         output = args.output.expanduser().absolute()
         if args.phase != 'build':
@@ -244,7 +248,7 @@ def main():
             if args.format != 'debug':
                 signing_inputs(args.new_key)
         if args.phase != 'package':
-            compile_selected(args.format, sdk)
+            compile_selected(args.format, sdk, profile=args.profile_build is not False)
         if args.phase != 'build':
             artifact = package_selected(args.format, sdk, output)
             print('Artifact:', artifact)

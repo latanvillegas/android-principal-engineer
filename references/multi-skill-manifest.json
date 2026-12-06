@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "target_version": "7.1.1",
-  "released_baseline": "7.1.0",
+  "target_version": "8.0.0",
+  "released_baseline": "7.1.1",
   "orchestrator": "android-principal-engineer",
   "skills": [
     {
@@ -20,7 +20,14 @@
         "references/universal-resource-discovery.md",
         "references/universal-skill-discovery.md",
         "references/dynamic-skill-discovery.md",
-        "docs/upgrade-antigem.md"
+        "docs/upgrade-antigem.md",
+        "policies/knowledge-awareness.md",
+        "docs/v8-roadmap.md",
+        "policies/benchmark-contract.md",
+        "policies/adaptive-execution.md",
+        "policies/build-intelligence.md",
+        "docs/build-intelligence.md",
+        "policies/build-security-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -28,7 +35,11 @@
         "scripts/quality_engine.py",
         "scripts/multi_skill.py",
         "scripts/skill_update.py",
-        "scripts/export_antigem.py"
+        "scripts/export_antigem.py",
+        "scripts/knowledge_engine.py",
+        "scripts/benchmark_v8.py",
+        "scripts/adaptive_engine.py",
+        "scripts/eval_sessions.py"
       ]
     },
     {
@@ -139,7 +150,8 @@
         "references/security-v6.md",
         "references/security-audit.md",
         "references/supply-chain.md",
-        "references/apk-review.md"
+        "references/apk-review.md",
+        "policies/build-security-intelligence.md"
       ],
       "tools": [
         "scripts/security_engine.py",
@@ -157,7 +169,10 @@
       "references": [
         "references/performance.md",
         "references/quality-v5.md",
-        "references/advanced-engineering.md"
+        "references/advanced-engineering.md",
+        "policies/build-intelligence.md",
+        "docs/build-intelligence.md",
+        "policies/build-security-intelligence.md"
       ],
       "tools": [
         "scripts/performance.py",
@@ -203,7 +218,10 @@
         "references/ci-economy.md",
         "references/automation-v3.md",
         "references/compatibility-patch.md",
-        "references/distribution.md"
+        "references/distribution.md",
+        "policies/build-intelligence.md",
+        "docs/build-intelligence.md",
+        "policies/build-security-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -270,10 +288,13 @@
         "references/dynamic-skill-discovery.md",
         "references/supply-chain.md",
         "references/verification-policy.md",
-        "references/resource-intelligence.md"
+        "references/resource-intelligence.md",
+        "policies/knowledge-awareness.md",
+        "docs/v8-roadmap.md"
       ],
       "tools": [
-        "scripts/skill_engine.py"
+        "scripts/skill_engine.py",
+        "scripts/knowledge_engine.py"
       ]
     }
   ]

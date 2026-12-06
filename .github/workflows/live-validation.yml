@@ -19,6 +19,14 @@ on:
       - 'templates/jetpack-compose/**'
   workflow_dispatch:
     inputs:
+      accept_public_scan_terms:
+        description: "I accept Gradle terms and public disclosure for ONE synthetic dev Release APK scan (scan-only run)"
+        type: boolean
+        default: false
+      authenticated_gitea:
+        description: "Run four provider checks only; use authorized Gitea read-only environment secret (no Android build)"
+        type: boolean
+        default: false
       include_gitee:
         description: Explicitly diagnose Gitee public API (not a required integration)
         type: boolean
@@ -34,6 +42,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   live-resource-api:
+    if: github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea)
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
@@ -41,9 +50,16 @@ jobs:
         with:
           persist-credentials: false
       - name: Query four previously observed public APIs and verify source hashes
-        run: python3 scripts/verify_live_resources.py
+        run: python3 scripts/verify_live_resources.py --output "$RUNNER_TEMP/live-resource-evidence.json"
+      - name: Retain real provider evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: live-resource-evidence
+          path: ${{ runner.temp }}/live-resource-evidence.json
+          if-no-files-found: error
   optional-api-diagnostics:
-    if: github.event_name == 'workflow_dispatch' && (inputs.include_gitee || inputs.include_codeberg)
+    if: github.event_name == 'workflow_dispatch' && !inputs.accept_public_scan_terms && !inputs.authenticated_gitea && (inputs.include_gitee || inputs.include_codeberg)
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
@@ -62,6 +78,7 @@ jobs:
           if [[ "$INCLUDE_CODEBERG" == true ]]; then args+=(--provider codeberg); fi
           python3 scripts/verify_live_resources.py "${args[@]}"
   release-smoke:
+    if: github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea)
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -98,6 +115,8 @@ jobs:
           python3 scripts/create_project.py --output "$RUNNER_TEMP/ape-smoke" --app-name "APE release smoke" --application-id org.example.ape.release.smoke --ui "$UI"
           cd "$RUNNER_TEMP/ape-smoke"
           python3 build_android.py --phase build
+          test -n "$(find build/reports/profile -maxdepth 1 -type f -name '*.html' -size +0c -print -quit)"
+          echo 'REAL_LOCAL_GRADLE_PROFILE_PRESENT'
       - name: Sign with disposable test key and independently verify real APK
         shell: bash
         run: |
@@ -111,7 +130,16 @@ jobs:
           keytool -genkeypair -storetype PKCS12 -keystore "$tmp/smoke.p12" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD -alias smoke -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=Disposable CI smoke key' -noprompt
           export ANDROID_KEYSTORE_BASE64="$(base64 -w0 "$tmp/smoke.p12")"
           export EXPECTED_CERT_SHA256="$(keytool -exportcert -keystore "$tmp/smoke.p12" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias smoke | sha256sum | cut -d' ' -f1)"
+          python3 - <<'PYCODE'
+          import os, sys
+          sys.path.insert(0, '.github/release-tools')
+          from signing_security import mask_ci
+          for name in ('ANDROID_KEYSTORE_PASSWORD','ANDROID_KEYSTORE_BASE64'):
+              mask_ci(os.environ[name])
+          PYCODE
           python3 build_android.py --phase package
+          test ! -e "$RUNNER_TEMP/ape-signing-private"
+          echo 'REAL_SIGNING_TEMP_CLEANUP_OBSERVED'
           test "$(find dist -type f | wc -l)" -eq 1
           test -f dist/app-release.apk
           test -z "$(find app/build/outputs -type f \( -name '*.aab' -o -name '*debug*.apk' -o -name '*.apks' -o -name '*.xapk' \) -print -quit)"
@@ -132,4 +160,83 @@ jobs:
       - name: Cleanup smoke project
         if: always()
         shell: bash
-        run: rm -rf -- "${RUNNER_TEMP:?}/ape-smoke"
+        run: |
+          set -euo pipefail
+          if [[ -f "$RUNNER_TEMP/ape-smoke/.github/release-tools/signing_security.py" ]]; then
+            python3 "$RUNNER_TEMP/ape-smoke/.github/release-tools/signing_security.py" cleanup
+          fi
+          rm -rf -- "${RUNNER_TEMP:?}/ape-smoke"
+  public-build-scan:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.accept_public_scan_terms == true && !inputs.authenticated_gitea && !inputs.include_gitee && !inputs.include_codeberg
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Refuse known sensitive environment before scan instrumentation
+        run: python3 templates/native-kotlin/.github/release-tools/signing_security.py guard-scan
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          gradle-version: '9.7.0'
+          cache-disabled: true
+          dependency-graph: disabled
+          build-scan-publish: true
+          build-scan-terms-of-use-url: 'https://gradle.com/terms-of-service'
+          build-scan-terms-of-use-agree: 'yes'
+      - name: Provision SDK for the synthetic project
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Compile only the synthetic Release APK and require a real scan URL
+        env:
+          APE_SCAN_AUTHORIZED: 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/create_project.py --output "$RUNNER_TEMP/ape-scan-fixture" --app-name "Public diagnostic fixture" --application-id org.example.ape.scan.fixture --ui native
+          cd "$RUNNER_TEMP/ape-scan-fixture"
+          bash build_branch_apk.sh release --scan 2>&1 | tee "$RUNNER_TEMP/ape-scan.log"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify app/build/outputs/apk/release/app-release.apk
+          python3 "$GITHUB_WORKSPACE/scripts/verify_scan_evidence.py" "$RUNNER_TEMP/ape-scan.log" "$RUNNER_TEMP/public-scan-evidence.json"
+      - name: Retain only the synthetic scan evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-build-scan-evidence
+          path: ${{ runner.temp }}/public-scan-evidence.json
+          if-no-files-found: error
+      - name: Remove disposable project and local scan log
+        if: always()
+        run: rm -rf -- "${RUNNER_TEMP:?}/ape-scan-fixture" "$RUNNER_TEMP/ape-scan.log"
+  reject_conflicting_modes:
+    if: github.event_name == 'workflow_dispatch' && ((inputs.accept_public_scan_terms && inputs.authenticated_gitea) || ((inputs.accept_public_scan_terms || inputs.authenticated_gitea) && (github.ref != 'refs/heads/dev' || inputs.include_gitee || inputs.include_codeberg)))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo 'Choose exactly one dev-only mode; do not combine with other optional checks.' >&2
+          exit 1
+  authenticated-provider-validation:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/dev' && inputs.authenticated_gitea && !inputs.accept_public_scan_terms && !inputs.include_gitee && !inputs.include_codeberg
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    environment: gitea-readonly-validation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate all four required providers with authorized Gitea read-only access
+        env:
+          APE_GITEA_READONLY_TOKEN: ${{ secrets.APE_GITEA_READONLY_TOKEN }}
+        run: python3 scripts/verify_live_resources.py --authenticated-gitea --output "$RUNNER_TEMP/live-resource-evidence.json"
+      - name: Retain evidence even when the token or provider is blocked
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: live-resource-authenticated-evidence
+          path: ${{ runner.temp }}/live-resource-evidence.json
+          if-no-files-found: error

@@ -46,3 +46,17 @@ FAST: direct focused work and relevant verification. STANDARD: broader engineeri
 
 ## Shared evidence and authorization
 Follow [actual verification](../references/verification-policy.md), [release contract](release-contract.md), [task contract](../prompts/task-contract.md), [versioning](versioning.md), and [principal refinement](../references/principal-refinement.md). Communicate in Spanish, outcome and evidence first. Only real authorized agent tools may spawn agents. Skill activation is not authorization, execution, or proof of independent review. Do not install external skills or execute discovered content automatically. The no-emulator policy and profile/environment selections apply to all specialists.
+
+## Knowledge awareness (v8 development)
+Apply [knowledge awareness](knowledge-awareness.md) across every specialist. Mandatory current verification triggers are independent of perceived confidence. Use actual authorized host search for recent technology and open-world multilingual discovery; use the deterministic knowledge CLI only for planning/date metadata. Preserve all profile, authorization and release rules. Follow [benchmark contract](benchmark-contract.md) for real agent evaluation; never claim scores from unit tests.
+
+## Adaptive execution (v8 development)
+Follow [adaptive execution](adaptive-execution.md) for proportional checkpoints, scope-preserving recovery, capability and context budgeting and scoped conflict triage. No extra selectors, mandatory external tool or implicit authorization.
+
+## Default build intelligence
+Apply build-intelligence.md: Apply build intelligence by default for new and resumed projects. Reuse matching existing evidence; prefer Build Scan for eligible authorized branch builds (stored project consent or per-run consent, with explicit opt-out). Otherwise profile the necessary existing Gradle invocation locally without external publication. No rebuild merely for diagnostics. Preserve one APK, selected variant, no extra builds and no production signing data.
+
+## Build Security Intelligence
+Apply build-security-intelligence.md for new and resumed projects. Keep CI private signing files in RUNNER_TEMP, enforce known credential isolation and cleanup, and never rely on log masking or Build Scan redaction alone. Preserve signer identity and existing release/authorization policies.
+
+Skill release technical validation and independent comparative certification are distinct; follow [benchmark contract](benchmark-contract.md). No automatic paid model evaluations, no certification claim from technical tests. Existing Android production, security and authorization rules remain unchanged.

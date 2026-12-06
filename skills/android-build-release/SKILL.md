@@ -2,7 +2,7 @@
 name: android-build-release
 description: "Handle Android Gradle, JDK, SDK, local or authorized CI builds, GitHub Actions, enterprise protected signing, APK verification, artifact recovery and release engineering."
 metadata:
-  version: "7.1.1"
+  version: "8.0.0"
   language: "en"
   user-facing-language: "es"
 ---
@@ -37,3 +37,9 @@ Tools: `scripts/engine.py`, `scripts/controller.py`, `scripts/release_manager.py
 
 ## Handoff and acceptance
 Read `references/multi-skill-manifest.json` to identify relevant specialists when scope crosses domains. Use installed skills or the source `skills/` directory when available. If a required specialist is missing, read the matching `references/specialist-guides/NAME.md` if installed, apply the shared references and role guidance or report the gap; do not install anything automatically. Return actual changed files, executed checks, evidence, unresolved risks and the next concrete action. A plan, static check or fixture is not proof of runtime success. Do not claim independent review unless independently executed.
+
+## Default build intelligence
+Apply CORE/policies/build-intelligence.md: Apply build intelligence by default for new and resumed projects. Reuse matching existing evidence; prefer Build Scan for eligible authorized branch builds (stored project consent or per-run consent, with explicit opt-out). Otherwise profile the necessary existing Gradle invocation locally without external publication. No rebuild merely for diagnostics. Preserve one APK, selected variant, no extra builds and no production signing data.
+
+## Build Security Intelligence
+Apply CORE/policies/build-security-intelligence.md for new and resumed projects. Keep CI private signing files in RUNNER_TEMP, enforce known credential isolation and cleanup, and never rely on log masking or Build Scan redaction alone. Preserve signer identity and existing release/authorization policies.

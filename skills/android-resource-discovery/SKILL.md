@@ -2,7 +2,7 @@
 name: android-resource-discovery
 description: "Discover external technical resources and agent skills for Android creation, maintenance, repair and migration; search public repositories, Skills.sh and official registries, review licensing and security, and reuse verified solutions without unnecessary reinvention."
 metadata:
-  version: "7.1.1"
+  version: "8.0.0"
   language: "en"
   user-facing-language: "es"
 ---
@@ -22,3 +22,6 @@ Locate CORE in this installed package, two directories above this source manifes
 
 ## Resources
 Read relevant references relative to CORE: `references/resource-intelligence.md`, `references/external-discovery.md`, `references/universal-resource-discovery.md`, `references/universal-skill-discovery.md`, `references/dynamic-skill-discovery.md`, `references/supply-chain.md`, `references/verification-policy.md`. Use `scripts/skill_engine.py --help`. Provider routes and local caches do not establish live availability. Do not claim tool use unless executed. No new mandatory selector or build dependency.
+
+## Current and open-world discovery
+Apply CORE/policies/knowledge-awareness.md. Search actual current sources in task-relevant languages, including unknown OEMs, platforms, domains and new technologies outside the registered catalog. For news separate event date, original publication, update and retrieval; do not relabel historical items as recent. Use scripts/knowledge_engine.py for metadata/planning only, not as a search adapter.

@@ -2,7 +2,7 @@
 
 # Android Principal Engineer
 
-> **v7.1.1 — Real implementation, dev-first development and fast branch APKs.** Thirteen independent Skill manifests, shared core, explicit production promotion, test-signed Release/Debug selection on development branches, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
+> **v8.0.0 — Real implementation, build intelligence and secure dev-first engineering.** Technical release track; comparative agent certification NOT_RUN. Previous stable baseline: v7.1.1. Publication is established only by the matching verified GitHub Release and tag. Thirteen independent Skill manifests, shared core, explicit production promotion, test-signed Release/Debug selection on development branches, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -10,7 +10,7 @@
 
 A modular suite of Agent Skills for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
-[![Version](https://img.shields.io/badge/version-7.1.1-2563eb?style=flat-square)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-8.0.0-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
@@ -92,7 +92,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ### ChatGPT Skills — single ZIP
 
-Download the versioned packages from [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases/tag/v7.1.1) once published; each ZIP has a matching SHA-256 file. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v7.1.1.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
+Use [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases) to obtain published versioned packages and their matching SHA-256 files. The source targets v8.0.0; v7.1.1 is its previous stable baseline. A development artifact alone is not a release. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v8.0.0-candidate.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
 
 ### Choose your conversation profile
 
@@ -118,7 +118,7 @@ git clone https://github.com/latanvillegas/android-principal-engineer.git
 cd android-principal-engineer
 ```
 
-For v7, keep the full source tree together and run the installer; it materializes each selected skill with its required common resources. Do not register the source root as a skill in addition to the v7 modules. Use a trusted Python 3.11+ environment; install a current trusted Pillow version for icon/image checks and local tests. No Android SDK is needed for offline project generation or the Python tools.
+For v7 and v8, keep the full source tree together and run the installer; it materializes each selected skill with its required common resources. Do not register the source root as a skill in addition to the modular skills. Use a trusted Python 3.11+ environment; install a current trusted Pillow version for icon/image checks and local tests. No Android SDK is needed for offline project generation or the Python tools.
 
 ### 2. Install in your agent runtime
 
@@ -539,3 +539,17 @@ Normal GitHub CI uploads only the selected file. ENTERPRISE retains the encrypte
 ### External resource discovery
 
 Use `android-resource-discovery` for external skills, libraries, public reference apps, upstream fixes and technical research when useful. Optional `--github-cli` uses an existing authorized login for public metadata; `catalog-find` uses an already installed reviewed Skills CLI. See [external discovery](references/external-discovery.md). No automatic third-party installation.
+
+## v8 development roadmap and evidence history
+The first knowledge-awareness increment adds mandatory current verification, open-world multilingual research, recent technology news and manufacturer-neutral discovery. See [roadmap](docs/v8-roadmap.md), [knowledge policy](policies/knowledge-awareness.md), and [paired benchmark suite](benchmarks/README.md). No v8 certification or real agent score is claimed. Existing 13 modules and release contracts remain in place.
+
+The second v8 increment adds [adaptive execution](policies/adaptive-execution.md), scoped evidence conflict triage and an optional real external session collector. No agent benchmark has been certified.
+
+Third v8 increment: commit-named development archives, real provider diagnostics and comparative release evidence preflight. See [benchmark instructions](benchmarks/README.md). These are unreleased development snapshots; do not label them v8 stable or replace the published v7.1.1 package.
+
+Default build intelligence for new and resumed projects: automatic Build Scan for eligible manual branch builds with explicit stored project or per-run consent; otherwise local Gradle profiling. See [build intelligence](docs/build-intelligence.md). No production public scans or unauthorized disclosure.
+
+Build Security Intelligence: [shared policy](policies/build-security-intelligence.md), private CI signing storage, known credential guards before branch instrumentation, explicit cleanup and masking of used PEM components. No absolute redaction or deletion guarantee.
+
+### Technical validation vs comparative certification
+A technically validated skill release requires the full technical gates and explicit review/authorization, not 7,840 independent model sessions. The full comparative protocol remains available and unchanged, separately budget-authorized. No model score or universal runtime compatibility is implied by technical release. See [candidate validation](docs/v8-candidate-validation.md) and [benchmark contract](policies/benchmark-contract.md).

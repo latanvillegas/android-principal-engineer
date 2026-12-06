@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Real read-only API probes. Never inject mock responses or use authenticated sessions."""
+"""Real read-only API probes; explicit scoped Gitea authentication is optional."""
 import argparse
 import datetime
 import json
+import os
+import re
 import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -11,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from engines import universal_discovery as u, resource_discovery as r
+import gitea_readonly_probe as authenticated
 
 PROBES={
     'github':('chrisbanes','chrisbanes/skills'),
@@ -23,17 +26,42 @@ PROBES={
 
 def failure(exc):
     if isinstance(exc,HTTPError):
-        return {'error':'HTTPError','http_status':exc.code}
+        result={'error':'HTTPError','http_status':exc.code,'action':'STOP_NO_RETRY'}
+        # Only bounded public rate-limit metadata; never dump headers, bodies or tokens.
+        for name in ('Retry-After','X-RateLimit-Limit','X-RateLimit-Remaining','X-RateLimit-Reset'):
+            value=exc.headers.get(name) if exc.headers else None
+            if isinstance(value,str) and re.fullmatch(r'[0-9]{1,15}',value):
+                result[name.lower()]=int(value)
+        if exc.code==429 or result.get('x-ratelimit-remaining')==0:
+            result['category']='RATE_LIMIT'
+        elif exc.code in (401,403):
+            result['category']='ACCESS_RESTRICTED_OR_LIMIT'
+        else:
+            result['category']='HTTP_FAILURE'
+        return result
     if isinstance(exc,URLError):
         return {'error':'URLError','reason':type(exc.reason).__name__}
     return {'error':type(exc).__name__,'reason':str(exc)[:160] if isinstance(exc,ValueError) else None}
 
-def verify(provider):
+def verify(provider, *, gitea_token=None):
     query,selected=PROBES[provider]
     row={'provider':provider,'query':query,'mode':'LIVE_HTTP','status':'UNVERIFIED','checks':{}}
     try:
+        if gitea_token is not None:
+            if provider!='gitea': raise ValueError('Token cannot be used with another provider')
+            authenticated.validate_token(gitea_token)
+        cache={}
+        row['checks']['transport']={'requests':0,'cache_hits':0,'last_stage':'search','mode':'AUTHENTICATED_PUBLIC_GITEA' if gitea_token is not None else 'ANONYMOUS_PUBLIC_HTTP'}
         def real_fetch(p,route):
-            data=u.fetch_json(p,route)
+            key=(p,route)
+            if key in cache:
+                row['checks']['transport']['cache_hits']+=1
+                return cache[key]
+            row['checks']['transport']['requests']+=1
+            data=authenticated.fetch_json(p,route,gitea_token) if gitea_token is not None else u.fetch_json(p,route)
+            # Cache only identical responses for this probe, never across runs.
+            # The pinned commit and verified content checks remain mandatory.
+            cache[key]=data
             if p in u.FORGE and isinstance(data,dict) and isinstance(data.get('data'),list):
                 rows=data['data']
                 row['checks']['response_shape']={
@@ -57,12 +85,14 @@ def verify(provider):
             return row
         repo=selected or candidates[0]['repository']
         row['repository']=repo
-        found=u.scan(provider,repo,'README',resource_kind='documentation')
+        row['checks']['transport']['last_stage']='tree'
+        found=u.scan(provider,repo,'README',fetch=real_fetch,resource_kind='documentation')
         matches=found['matches']
         row['checks']['tree']={'status':'PASS' if matches else 'EMPTY','commit':found['commit'],'matches':len(matches),'partial':found['partial']}
         if not matches: return row
         item=min(matches,key=lambda x:(x['path'].count('/'),len(x['path']),x['path']))
-        result=u.inspect(provider,repo,item['commit'],item['path'],item['blob_sha'],resource=True)
+        row['checks']['transport']['last_stage']='content'
+        result=u.inspect(provider,repo,item['commit'],item['path'],item['blob_sha'],fetch=real_fetch,resource=True)
         if result['status']!='SOURCE_ONLY' or not result.get('content'):
             row['checks']['content']={'status':'UNVERIFIED'}
             return row
@@ -77,13 +107,19 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--provider',choices=tuple(PROBES),action='append')
     p.add_argument('--output',type=Path)
+    p.add_argument('--authenticated-gitea',action='store_true',help='Explicit authorized Gitea public-read probe using APE_GITEA_READONLY_TOKEN; no fallback')
     a=p.parse_args()
     selected=list(dict.fromkeys(a.provider or ['github','gitlab','gitea','forgejo']))
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        rows=list(pool.map(verify,selected))
+    token=None
+    if a.authenticated_gitea:
+        if 'gitea' not in selected: p.error('Authenticated probe requires Gitea in selected providers')
+        token=os.environ.pop('APE_GITEA_READONLY_TOKEN','')
+    # Never propagate the credential to another provider. Invalid/missing token is UNVERIFIED.
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        rows=list(pool.map(lambda provider: verify(provider,gitea_token=token if provider=='gitea' else None),selected))
     report={'not_checked':[p for p in PROBES if p not in selected],'mode':'LIVE_HTTP','checked_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),
             'providers':rows,'status':('PASS_SELECTED' if set(selected)!=set(PROBES) else 'PASS') if all(x['status'].startswith('VERIFIED_') for x in rows) else 'INCOMPLETE',
-            'note':'Real public requests only. Verification limited to these operations, repositories, time and runner. Unverified does not mean nonexistent.'}
+            'note':'Real public resource requests only. Explicit authenticated Gitea is reported separately from anonymous transport. No fallback or retry. Verification limited to these operations, repositories, time and runner.'}
     content=json.dumps(report,indent=2,ensure_ascii=True)+'\n'
     print(content,end='')
     if a.output:

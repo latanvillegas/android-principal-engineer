@@ -20,3 +20,6 @@ Execute only the selected command. Download app-branch-test-apk containing exact
 The test signer may differ between hosted runners. Do not install over a production app or automatically uninstall or clear data. Use a separate test device/profile or explicitly authorized test identity when necessary. A production release request must follow the full production route; alternative formats retain their separate policies.
 
 The skill repository's own CI validates these templates, including real native and Compose assembly of both test variants, separately from the user's fast branch workflow.
+
+## Default build intelligence
+Apply ../policies/build-intelligence.md: Apply build intelligence by default for new and resumed projects. Reuse matching existing evidence; prefer Build Scan for eligible authorized branch builds (stored project consent or per-run consent, with explicit opt-out). Otherwise profile the necessary existing Gradle invocation locally without external publication. No rebuild merely for diagnostics. Preserve one APK, selected variant, no extra builds and no production signing data.

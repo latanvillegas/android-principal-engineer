@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: Autonomous Android engineering for creation, repair, maintenance, modernization, auditing and signed release APK delivery with compatible stable tooling.
 metadata:
-  version: "7.1.1"
+  version: "8.0.0"
   language: "en"
   user-facing-language: "es"
 ---
@@ -10,7 +10,7 @@ metadata:
 
 > Legacy monolithic entry point retained for existing installations and release metadata. For v7 modular installation use `scripts/installer.py` from the complete source repository. The thirteen independent manifests are under `skills/`; do not register this root entry alongside the modular orchestrator.
 
-Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This source snapshot targets v7.1.1; its preceding published baseline is v7.1.0. Publication is established by its verified matching tag, assets and release, not metadata alone.
+Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This source snapshot targets v8.0.0; the preceding published baseline is v7.1.1. Publication is established by its verified matching tag, assets and release, not metadata alone.
 
 ## Autonomous task entry
 
@@ -101,3 +101,16 @@ A scaffold is not a finished app; static tests are not an Android build; Gradle 
 For targeted external discovery, use the resource-discovery specialist or [external discovery reference](references/external-discovery.md); it is not a mandatory task gate.
 
 For targeted typed search, use the optional ranking and pinned license evidence described in [resource intelligence](references/resource-intelligence.md). Do not make discovery a mandatory gate.
+
+## Knowledge awareness (v8 development)
+Apply [knowledge awareness](policies/knowledge-awareness.md) for every task, including current official verification, recent news, global multilingual and manufacturer-independent discovery. Use actual authorized host tools; plans and date metadata are not live results. See [benchmark contract](policies/benchmark-contract.md) for real paired evaluation. Existing release rules remain unchanged.
+
+Apply [adaptive execution](policies/adaptive-execution.md) for complex task checkpoints, scoped recovery and context/capability planning; no new mandatory gate.
+
+## Default build intelligence
+Apply policies/build-intelligence.md: Apply build intelligence by default for new and resumed projects. Reuse matching existing evidence; prefer Build Scan for eligible authorized branch builds (stored project consent or per-run consent, with explicit opt-out). Otherwise profile the necessary existing Gradle invocation locally without external publication. No rebuild merely for diagnostics. Preserve one APK, selected variant, no extra builds and no production signing data.
+
+## Build Security Intelligence
+Apply policies/build-security-intelligence.md for new and resumed projects. Keep CI private signing files in RUNNER_TEMP, enforce known credential isolation and cleanup, and never rely on log masking or Build Scan redaction alone. Preserve signer identity and existing release/authorization policies.
+
+Skill release validation and independent comparative certification are separate per [benchmark contract](policies/benchmark-contract.md). Do not dispatch paid model evaluations without explicit budget authorization. Never claim comparative certification from technical tests or permit this policy to weaken Android application release gates.

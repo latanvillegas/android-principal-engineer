@@ -11,6 +11,16 @@ on:
         options:
           - release
           - debug
+      publish_build_scan:
+        description: Explicitly consent to public Build Scan for this run (Gradle terms and disclosure)
+        type: boolean
+        required: false
+        default: false
+      disable_build_scan:
+        description: Disable public Build Scan for this run, even with stored project consent
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -29,11 +39,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Check known signing and scan environment before instrumentation
+        env:
+          APE_SCAN_AUTHORIZED: ${{ (inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$APE_SCAN_AUTHORIZED" == true ]]; then
+            python3 .github/release-tools/signing_security.py guard-scan
+          else
+            python3 .github/release-tools/signing_security.py guard-branch
+          fi
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
           gradle-version: '9.7.0'
           cache-read-only: true
           dependency-graph: disabled
+          build-scan-publish: ${{ (inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan }}
+          build-scan-terms-of-use-url: ${{ ((inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan) && 'https://gradle.com/terms-of-service' || '' }}
+          build-scan-terms-of-use-agree: ${{ ((inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan) && 'yes' || '' }}
       - name: Provision only missing SDK components
         shell: bash
         run: |
@@ -48,7 +72,15 @@ jobs:
       - name: Assemble selected real APK for manual testing
         env:
           BRANCH_FORMAT: ${{ inputs.format }}
-        run: bash build_branch_apk.sh "$BRANCH_FORMAT"
+          APE_SCAN_AUTHORIZED: ${{ (inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$APE_SCAN_AUTHORIZED" == true ]]; then
+            bash build_branch_apk.sh "$BRANCH_FORMAT" --scan
+          else
+            bash build_branch_apk.sh "$BRANCH_FORMAT"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: app-branch-test-apk

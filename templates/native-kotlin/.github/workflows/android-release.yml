@@ -44,6 +44,7 @@ jobs:
           cache-disabled: false
           cache-read-only: false
           dependency-graph: disabled
+          build-scan-publish: false
       - name: Prepare Android SDK
         shell: bash
         run: |
@@ -60,9 +61,9 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -f gradle/wrapper/gradle-wrapper.jar ]]; then
-            java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon --build-cache --init-script .github/release-tools/release-only.init.gradle --init-script .github/release-tools/release-inventory.init.gradle :app:releaseDependencyInventory :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
+            java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon --no-scan --profile --build-cache --init-script .github/release-tools/release-only.init.gradle --init-script .github/release-tools/release-inventory.init.gradle :app:releaseDependencyInventory :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
           else
-            gradle --no-daemon --build-cache --init-script .github/release-tools/release-only.init.gradle --init-script .github/release-tools/release-inventory.init.gradle :app:releaseDependencyInventory :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
+            gradle --no-daemon --no-scan --profile --build-cache --init-script .github/release-tools/release-only.init.gradle --init-script .github/release-tools/release-inventory.init.gradle :app:releaseDependencyInventory :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
           fi
       - name: Encrypt sole unsigned release intermediate
         id: transfer
@@ -161,6 +162,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf -- "${RUNNER_TEMP:?}/unsigned" "$RUNNER_TEMP/transfer" "$RUNNER_TEMP/verified-apk"
+          python3 .github/release-tools/signing_security.py cleanup
   cleanup:
     needs: [build, sign]
     runs-on: ubuntu-24.04

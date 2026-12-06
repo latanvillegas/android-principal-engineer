@@ -39,7 +39,18 @@ class AdaptiveBuildTests(unittest.TestCase):
                         args = run.call_args.args[0]
                         self.assertIn('-PapeArtifact=' + kind, args)
                         self.assertIn(task, args)
+                        self.assertIn('--profile', args)
+                        self.assertIn('--no-scan', args)
                         self.assertEqual(set(args) & {':app:assembleRelease', ':app:assembleDebug', ':app:bundleRelease'}, {task})
+
+    def test_explicit_profile_opt_out(self):
+        with tempfile.TemporaryDirectory() as d:
+            project = create_project.generate(Path(d)/'app', 'Test', 'org.example.test')
+            builder = self.load(project/'build_android.py')
+            with patch.object(builder, 'gradle_command', return_value=['gradle']), patch.object(builder, 'run') as run:
+                builder.compile_selected('release', project, profile=False)
+                self.assertNotIn('--profile', run.call_args.args[0])
+                self.assertIn('--no-scan', run.call_args.args[0])
 
     def test_standard_ci_release_default_and_enterprise_isolation(self):
         project = ROOT/'templates/native-kotlin'
@@ -61,6 +72,10 @@ class AdaptiveBuildTests(unittest.TestCase):
             builder = self.load(project/'build_android.py')
             with patch.dict(os.environ, {name: 'example' for name in builder.SIGNING_VARS}):
                 self.assertTrue(all(name not in builder.clean_env() for name in builder.SIGNING_VARS))
+            with patch.dict(os.environ, {'TRANSPORT_PRIVATE_KEY':'fixture','ORG_GRADLE_PROJECT_signingPassword':'fixture','ANDROID_HOME':'sdk'}):
+                self.assertNotIn('TRANSPORT_PRIVATE_KEY', builder.clean_env())
+                self.assertNotIn('ORG_GRADLE_PROJECT_signingPassword', builder.clean_env())
+                self.assertEqual(builder.clean_env()['ANDROID_HOME'], 'sdk')
 
     def test_existing_key_is_not_replaced(self):
         import os

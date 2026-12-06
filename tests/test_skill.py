@@ -114,7 +114,8 @@ class ReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d); inp=p/'input'; inp.mkdir(); make_apk(inp/'app-release-unsigned.apk')
             a=SimpleNamespace(input_dir=inp,output_dir=p/'out',sdk=p/'sdk',application_id=APP)
-            env={'GITHUB_ACTIONS':'true','CI':'true','EXPECTED_CERT_SHA256':CERT,'ANDROID_KEYSTORE_BASE64':'a2V5','ANDROID_KEYSTORE_PASSWORD':'pass','ANDROID_KEY_ALIAS':'alias','ANDROID_KEY_PASSWORD':'keypass'}
+            runner=p/'runner'; runner.mkdir()
+            env={'RUNNER_TEMP':str(runner),'GITHUB_ACTIONS':'true','CI':'true','EXPECTED_CERT_SHA256':CERT,'ANDROID_KEYSTORE_BASE64':'a2V5','ANDROID_KEYSTORE_PASSWORD':'pass','ANDROID_KEY_ALIAS':'alias','ANDROID_KEY_PASSWORD':'keypass'}
             def fake(*args,**kw):
                 if args[1]=='-P': shutil.copyfile(args[-2],args[-1])
                 if args[1]=='sign': shutil.copyfile(args[-1],args[-2])
@@ -123,6 +124,7 @@ class ReleaseTests(unittest.TestCase):
                 return None
             with patch.dict(os.environ,env,clear=True),patch.object(V,'run',side_effect=fake): V.release(a)
             self.assertEqual([x.name for x in a.output_dir.iterdir()],['app-release.apk'])
-            self.assertEqual(len(list(p.iterdir())),2)
+            self.assertEqual(len(list(p.iterdir())),3)
+            self.assertEqual(list(runner.iterdir()),[])
 
 if __name__=='__main__': unittest.main()
