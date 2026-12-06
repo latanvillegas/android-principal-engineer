@@ -4,6 +4,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+- Add v8 adaptive checkpoints, capability and context budgeting, conservative claim conflict triage and actual external adapter trace collection; no agent benchmark score claimed.
+
 ### Added
 
 - Initial v8 knowledge-awareness policy, open-world multilingual research and date classification, 48 proposed agent benchmark scenarios and paired external evidence validator. No v8 release or agent certification claimed.

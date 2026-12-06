@@ -49,3 +49,6 @@ Follow [actual verification](../references/verification-policy.md), [release con
 
 ## Knowledge awareness (v8 development)
 Apply [knowledge awareness](knowledge-awareness.md) across every specialist. Mandatory current verification triggers are independent of perceived confidence. Use actual authorized host search for recent technology and open-world multilingual discovery; use the deterministic knowledge CLI only for planning/date metadata. Preserve all profile, authorization and release rules. Follow [benchmark contract](benchmark-contract.md) for real agent evaluation; never claim scores from unit tests.
+
+## Adaptive execution (v8 development)
+Follow [adaptive execution](adaptive-execution.md) for proportional checkpoints, scope-preserving recovery, capability and context budgeting and scoped conflict triage. No extra selectors, mandatory external tool or implicit authorization.

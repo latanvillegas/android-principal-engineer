@@ -23,7 +23,8 @@
         "docs/upgrade-antigem.md",
         "policies/knowledge-awareness.md",
         "docs/v8-roadmap.md",
-        "policies/benchmark-contract.md"
+        "policies/benchmark-contract.md",
+        "policies/adaptive-execution.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -33,7 +34,9 @@
         "scripts/skill_update.py",
         "scripts/export_antigem.py",
         "scripts/knowledge_engine.py",
-        "scripts/benchmark_v8.py"
+        "scripts/benchmark_v8.py",
+        "scripts/adaptive_engine.py",
+        "scripts/eval_sessions.py"
       ]
     },
     {

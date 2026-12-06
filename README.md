@@ -542,3 +542,5 @@ Use `android-resource-discovery` for external skills, libraries, public referenc
 
 ## v8 development roadmap (unreleased)
 The first knowledge-awareness increment adds mandatory current verification, open-world multilingual research, recent technology news and manufacturer-neutral discovery. See [roadmap](docs/v8-roadmap.md), [knowledge policy](policies/knowledge-awareness.md), and [paired benchmark suite](benchmarks/README.md). No v8 certification or real agent score is claimed. Existing 13 modules and release contracts remain in place.
+
+The second v8 increment adds [adaptive execution](policies/adaptive-execution.md), scoped evidence conflict triage and an optional real external session collector. No agent benchmark has been certified.

@@ -104,3 +104,5 @@ For targeted typed search, use the optional ranking and pinned license evidence 
 
 ## Knowledge awareness (v8 development)
 Apply [knowledge awareness](policies/knowledge-awareness.md) for every task, including current official verification, recent news, global multilingual and manufacturer-independent discovery. Use actual authorized host tools; plans and date metadata are not live results. See [benchmark contract](policies/benchmark-contract.md) for real paired evaluation. Existing release rules remain unchanged.
+
+Apply [adaptive execution](policies/adaptive-execution.md) for complex task checkpoints, scoped recovery and context/capability planning; no new mandatory gate.

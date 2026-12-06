@@ -17,3 +17,5 @@ The thirteen canonical module manifests are in `skills/`; root `SKILL.md` is the
 
 ## v8 development
 Apply policies/knowledge-awareness.md and policies/benchmark-contract.md. Preserve existing manifests, installation contracts and release safeguards. Do not report a benchmark score from fixtures or publish a v8 release without actual evaluation and explicit promotion.
+
+Apply policies/adaptive-execution.md for complex work, preserving all existing constraints. Never count captured traces as independently graded benchmarks.
