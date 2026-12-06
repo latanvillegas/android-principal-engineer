@@ -26,7 +26,8 @@
         "policies/benchmark-contract.md",
         "policies/adaptive-execution.md",
         "policies/build-intelligence.md",
-        "docs/build-intelligence.md"
+        "docs/build-intelligence.md",
+        "policies/build-security-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -149,7 +150,8 @@
         "references/security-v6.md",
         "references/security-audit.md",
         "references/supply-chain.md",
-        "references/apk-review.md"
+        "references/apk-review.md",
+        "policies/build-security-intelligence.md"
       ],
       "tools": [
         "scripts/security_engine.py",
@@ -169,7 +171,8 @@
         "references/quality-v5.md",
         "references/advanced-engineering.md",
         "policies/build-intelligence.md",
-        "docs/build-intelligence.md"
+        "docs/build-intelligence.md",
+        "policies/build-security-intelligence.md"
       ],
       "tools": [
         "scripts/performance.py",
@@ -217,7 +220,8 @@
         "references/compatibility-patch.md",
         "references/distribution.md",
         "policies/build-intelligence.md",
-        "docs/build-intelligence.md"
+        "docs/build-intelligence.md",
+        "policies/build-security-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",

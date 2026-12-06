@@ -72,6 +72,10 @@ class AdaptiveBuildTests(unittest.TestCase):
             builder = self.load(project/'build_android.py')
             with patch.dict(os.environ, {name: 'example' for name in builder.SIGNING_VARS}):
                 self.assertTrue(all(name not in builder.clean_env() for name in builder.SIGNING_VARS))
+            with patch.dict(os.environ, {'TRANSPORT_PRIVATE_KEY':'fixture','ORG_GRADLE_PROJECT_signingPassword':'fixture','ANDROID_HOME':'sdk'}):
+                self.assertNotIn('TRANSPORT_PRIVATE_KEY', builder.clean_env())
+                self.assertNotIn('ORG_GRADLE_PROJECT_signingPassword', builder.clean_env())
+                self.assertEqual(builder.clean_env()['ANDROID_HOME'], 'sdk')
 
     def test_existing_key_is_not_replaced(self):
         import os

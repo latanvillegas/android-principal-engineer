@@ -21,6 +21,12 @@ case "${2:-}" in
     ;;
   *) echo 'Unsupported diagnostic mode.' >&2; exit 2 ;;
 esac
+security_guard="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/.github/release-tools/signing_security.py"
+if [[ "${2:-}" == --scan ]]; then
+  python3 "$security_guard" guard-scan
+else
+  python3 "$security_guard" guard-branch
+fi
 gradle "${diagnostics[@]}" --build-cache --parallel -PapeArtifact="$variant" -PapeBranchFast=true ":app:$task"
 apk="app/build/outputs/apk/$variant/app-$variant.apk"
 test -s "$apk"

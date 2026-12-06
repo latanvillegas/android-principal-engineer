@@ -28,7 +28,7 @@ sudo install -d -m 700 -o apesign -g apesign "$base/signer"
 sudo install -d -m 755 "$base/trusted"
 sudo chmod 755 "$base/trusted"
 # The operator supplies immutable reviewed signing tools, not code from the build account.
-for tool in transfer.py release_apk.py; do
+for tool in transfer.py release_apk.py signing_security.py; do
   sudo install -m 644 "$root/templates/native-kotlin/.github/release-tools/$tool" "$base/trusted/$tool"
 done
 # setup-gradle may install its distribution beneath the runner's private home.
@@ -64,6 +64,7 @@ build test -r "$base/transport.pem"
 build test ! -r "$base/signer/transport.key"
 build test ! -w "$base/trusted/transfer.py"
 build test ! -w "$base/trusted/release_apk.py"
+build test ! -w "$base/trusted/signing_security.py"
 sign test ! -r "$base/build"
 echo "ISOLATION_CHECK_PASSED build_uid=$build_uid signer_uid=$sign_uid (separate OS users, shared test host)"
 # Generate exactly the normal starter and hand it to the build identity.

@@ -162,6 +162,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf -- "${RUNNER_TEMP:?}/unsigned" "$RUNNER_TEMP/transfer" "$RUNNER_TEMP/verified-apk"
+          python3 .github/release-tools/signing_security.py cleanup
   cleanup:
     needs: [build, sign]
     runs-on: ubuntu-24.04

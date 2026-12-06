@@ -4,6 +4,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+- Add shared Build Security Intelligence: fail-closed CI private signing storage, exclusive private key files, cleanup on failure, known credential isolation and scan preflight, PEM component masking and regression tests.
+
 - Make build intelligence the default for new and resumed projects, with automatic branch Build Scan only under explicit project/per-run consent, per-run revocation override, local profiling fallback, and no rebuild for existing evidence.
 
 - Add optional, explicit-consent public Build Scan for manual development-branch builds, local Gradle profiling, default no-scan safeguards, and eight build-intelligence benchmark scenarios. No external scan has been published by the repository validation.

@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / '.github/release-tools'))
 import check_wrapper
 import release_apk
+import signing_security as security
 
 APP_ID = '__APP_ID__'
 GRADLE_VERSION = '9.7.0'
@@ -43,7 +44,7 @@ def run(args, env=None, capture=False):
 
 
 def clean_env():
-    return {k: v for k, v in os.environ.items() if k not in SIGNING_VARS}
+    return security.clean_env(os.environ)
 
 
 def sdk_path(value):
@@ -198,12 +199,9 @@ def package_selected(kind, sdk, output):
     source = only_file(ROOT/'app/build/outputs/bundle/release', '.aab', 'app-release.aab')
     jarsigner, keytool = shutil.which('jarsigner'), shutil.which('keytool')
     require(jarsigner and keytool, 'JDK jarsigner and keytool are required for AAB signing')
-    with tempfile.TemporaryDirectory(dir=output.parent) as temporary:
-        temporary = Path(temporary)
+    with security.private_temp() as temporary:
         key, signed = temporary/'release-key', temporary/'app-release.aab'
-        with key.open('xb') as handle:
-            os.chmod(key, 0o600)
-            handle.write(base64.b64decode(os.environ['ANDROID_KEYSTORE_BASE64'], validate=True))
+        security.write_private(key, base64.b64decode(os.environ['ANDROID_KEYSTORE_BASE64'], validate=True))
         env = clean_env()
         for name in ('ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_PASSWORD'):
             env[name] = os.environ[name]

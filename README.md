@@ -548,3 +548,5 @@ The second v8 increment adds [adaptive execution](policies/adaptive-execution.md
 Third v8 increment: commit-named development archives, real provider diagnostics and comparative release evidence preflight. See [benchmark instructions](benchmarks/README.md). These are unreleased development snapshots; do not label them v8 stable or replace the published v7.1.1 package.
 
 Default build intelligence for new and resumed projects: automatic Build Scan for eligible manual branch builds with explicit stored project or per-run consent; otherwise local Gradle profiling. See [build intelligence](docs/build-intelligence.md). No production public scans or unauthorized disclosure.
+
+Build Security Intelligence: [shared policy](policies/build-security-intelligence.md), private CI signing storage, known credential guards before branch instrumentation, explicit cleanup and masking of used PEM components. No absolute redaction or deletion guarantee.

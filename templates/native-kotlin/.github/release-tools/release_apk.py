@@ -10,9 +10,12 @@ import re
 import shutil
 import struct
 import subprocess
-import tempfile
+import sys
 import xml.etree.ElementTree as ET
 import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import signing_security as security
 
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 
@@ -97,8 +100,8 @@ def verify_cert(output, expected):
         raise ValueError('Unexpected signing certificate or signer count')
 
 
-def run(*args, capture=False, env=None):
-    result = subprocess.run([str(x) for x in args], check=True, text=True, stdout=subprocess.PIPE if capture else None, env=env, timeout=180)
+def run(*args, capture=False, env=None, quiet=False):
+    result = subprocess.run([str(x) for x in args], check=True, text=True, stdout=subprocess.DEVNULL if quiet else subprocess.PIPE if capture else None, stderr=subprocess.DEVNULL if quiet else None, env=env, timeout=180)
     return result.stdout
 
 
@@ -129,16 +132,13 @@ def release(a):
     analyzer = executable(a.sdk/'cmdline-tools/latest/bin/apkanalyzer')
     if a.output_dir.exists() or a.output_dir.is_symlink():
         raise ValueError('Output directory must not exist')
-    clean_env = {k:v for k,v in os.environ.items() if k not in required}
+    clean_env = security.clean_env(os.environ)
     sign_env = dict(clean_env, ANDROID_KEYSTORE_PASSWORD=os.environ['ANDROID_KEYSTORE_PASSWORD'], ANDROID_KEY_PASSWORD=os.environ['ANDROID_KEY_PASSWORD'])
-    with tempfile.TemporaryDirectory(dir=a.output_dir.parent) as temp:
-        temp = Path(temp)
+    with security.private_temp() as temp:
         key = temp/'signing-key'; aligned = temp/'aligned.apk'; signed = temp/'app-release.apk'
-        with key.open('xb') as f:
-            os.chmod(key,0o600)
-            f.write(base64.b64decode(os.environ['ANDROID_KEYSTORE_BASE64'], validate=True))
+        security.write_private(key, base64.b64decode(os.environ['ANDROID_KEYSTORE_BASE64'], validate=True))
         run(align,'-P','16','-f','4',source,aligned,env=clean_env)
-        run(signer,'sign','--ks',key,'--ks-key-alias',os.environ['ANDROID_KEY_ALIAS'],'--ks-pass','env:ANDROID_KEYSTORE_PASSWORD','--key-pass','env:ANDROID_KEY_PASSWORD','--out',signed,aligned,env=sign_env)
+        run(signer,'sign','--ks',key,'--ks-key-alias',os.environ['ANDROID_KEY_ALIAS'],'--ks-pass','env:ANDROID_KEYSTORE_PASSWORD','--key-pass','env:ANDROID_KEY_PASSWORD','--out',signed,aligned,env=sign_env,quiet=True)
         key.unlink()
         run(align,'-c','-P','16','4',signed,env=clean_env)
         verify_cert(run(signer,'verify','--verbose','--print-certs',signed,capture=True,env=clean_env),expected)
@@ -168,6 +168,6 @@ def main():
     except (ValueError,OSError,subprocess.SubprocessError,ET.ParseError,zipfile.BadZipFile) as e:
         # Do not echo subprocess arguments, credential values or untrusted output.
         if isinstance(e, subprocess.SubprocessError): p.exit(1,'Release command failed; inspect the trusted CI log.\n')
-        p.exit(1,f'Release verification failed: {type(e).__name__}: {e}\n')
+        p.exit(1,f'Release verification failed: {type(e).__name__}; inspect trusted configuration.\n')
 
 if __name__ == '__main__': main()

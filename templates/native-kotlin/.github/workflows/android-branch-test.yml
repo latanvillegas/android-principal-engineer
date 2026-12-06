@@ -39,6 +39,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Check known signing and scan environment before instrumentation
+        env:
+          APE_SCAN_AUTHORIZED: ${{ (inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$APE_SCAN_AUTHORIZED" == true ]]; then
+            python3 .github/release-tools/signing_security.py guard-scan
+          else
+            python3 .github/release-tools/signing_security.py guard-branch
+          fi
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
           gradle-version: '9.7.0'

@@ -120,7 +120,16 @@ jobs:
           keytool -genkeypair -storetype PKCS12 -keystore "$tmp/smoke.p12" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD -alias smoke -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=Disposable CI smoke key' -noprompt
           export ANDROID_KEYSTORE_BASE64="$(base64 -w0 "$tmp/smoke.p12")"
           export EXPECTED_CERT_SHA256="$(keytool -exportcert -keystore "$tmp/smoke.p12" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias smoke | sha256sum | cut -d' ' -f1)"
+          python3 - <<'PYCODE'
+          import os, sys
+          sys.path.insert(0, '.github/release-tools')
+          from signing_security import mask_ci
+          for name in ('ANDROID_KEYSTORE_PASSWORD','ANDROID_KEYSTORE_BASE64'):
+              mask_ci(os.environ[name])
+          PYCODE
           python3 build_android.py --phase package
+          test ! -e "$RUNNER_TEMP/ape-signing-private"
+          echo 'REAL_SIGNING_TEMP_CLEANUP_OBSERVED'
           test "$(find dist -type f | wc -l)" -eq 1
           test -f dist/app-release.apk
           test -z "$(find app/build/outputs -type f \( -name '*.aab' -o -name '*debug*.apk' -o -name '*.apks' -o -name '*.xapk' \) -print -quit)"
@@ -141,4 +150,9 @@ jobs:
       - name: Cleanup smoke project
         if: always()
         shell: bash
-        run: rm -rf -- "${RUNNER_TEMP:?}/ape-smoke"
+        run: |
+          set -euo pipefail
+          if [[ -f "$RUNNER_TEMP/ape-smoke/.github/release-tools/signing_security.py" ]]; then
+            python3 "$RUNNER_TEMP/ape-smoke/.github/release-tools/signing_security.py" cleanup
+          fi
+          rm -rf -- "${RUNNER_TEMP:?}/ape-smoke"
