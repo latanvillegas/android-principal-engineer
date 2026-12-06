@@ -52,3 +52,6 @@ Apply [knowledge awareness](knowledge-awareness.md) across every specialist. Man
 
 ## Adaptive execution (v8 development)
 Follow [adaptive execution](adaptive-execution.md) for proportional checkpoints, scope-preserving recovery, capability and context budgeting and scoped conflict triage. No extra selectors, mandatory external tool or implicit authorization.
+
+## Optional build intelligence
+Apply build-intelligence.md: Build Scan is off by default, only explicit authorized branch CI opt-in may publish externally, and local profiling is available without external publication. Preserve one APK, selected variant, no extra builds and no production signing data.

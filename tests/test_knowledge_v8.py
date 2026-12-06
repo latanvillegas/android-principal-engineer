@@ -57,7 +57,7 @@ class BenchmarkTests(unittest.TestCase):
         self.data={"schema_version":1,"model":"test fixture","runtime":"test","environment":"test","grader":"test","budget_id":"test","skill_commit":"a"*40,"suite_sha256":hashlib.sha256(b.SUITE.read_bytes()).hexdigest(),"runs":[]}
     def test_empty_never_passes(self):
         result=b.evaluate(self.data,ROOT,self.suite)
-        self.assertEqual(result["total_cases"],48)
+        self.assertEqual(result["total_cases"],56)
         self.assertEqual(result["complete_cases"],0)
         self.assertFalse(result["all_skill_cases_passed"])
     def test_synthetic_rejected(self):

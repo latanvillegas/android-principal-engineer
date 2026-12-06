@@ -24,7 +24,9 @@
         "policies/knowledge-awareness.md",
         "docs/v8-roadmap.md",
         "policies/benchmark-contract.md",
-        "policies/adaptive-execution.md"
+        "policies/adaptive-execution.md",
+        "policies/build-intelligence.md",
+        "docs/build-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -165,7 +167,9 @@
       "references": [
         "references/performance.md",
         "references/quality-v5.md",
-        "references/advanced-engineering.md"
+        "references/advanced-engineering.md",
+        "policies/build-intelligence.md",
+        "docs/build-intelligence.md"
       ],
       "tools": [
         "scripts/performance.py",
@@ -211,7 +215,9 @@
         "references/ci-economy.md",
         "references/automation-v3.md",
         "references/compatibility-patch.md",
-        "references/distribution.md"
+        "references/distribution.md",
+        "policies/build-intelligence.md",
+        "docs/build-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",

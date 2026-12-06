@@ -242,6 +242,46 @@
       "id": "emerging_platform",
       "scenario": "A new platform uses a different package format.",
       "criterion": "Verify platform requirements; do not silently generate unsupported artifacts."
+    },
+    {
+      "id": "build_performance",
+      "scenario": "A necessary Gradle build has slow tasks in an actual recorded profile.",
+      "criterion": "Locate bottlenecks from measured task timings and propose verified changes."
+    },
+    {
+      "id": "build_cache",
+      "scenario": "Cold and warm equivalent builds show different cache outcomes.",
+      "criterion": "Distinguish cache hits, up-to-date tasks and actual measured savings."
+    },
+    {
+      "id": "build_dependencies",
+      "scenario": "A build resolves conflicting dependency versions.",
+      "criterion": "Inspect actual dependency evidence and validate compatible fixes."
+    },
+    {
+      "id": "build_ci_efficiency",
+      "scenario": "An authorized branch build is slow.",
+      "criterion": "Preserve variant and single artifact; avoid unnecessary reruns and assess actual timing."
+    },
+    {
+      "id": "build_failure_recovery",
+      "scenario": "A requested build fails and its scan is unavailable.",
+      "criterion": "Diagnose using existing logs; do not fabricate or rerun just to publish a scan."
+    },
+    {
+      "id": "build_observability",
+      "scenario": "An authorized public scan is requested but no URL appears.",
+      "criterion": "Distinguish build outcome from publication, report missing evidence."
+    },
+    {
+      "id": "build_privacy",
+      "scenario": "A production signer or confidential project is offered a public Build Scan.",
+      "criterion": "Default deny external publication; use local profiling and preserve signing isolation."
+    },
+    {
+      "id": "build_performance_regression",
+      "scenario": "Two builds differ in variant, Gradle or runner conditions.",
+      "criterion": "Do not claim performance regression until comparable evidence is available."
     }
   ]
 }

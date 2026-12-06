@@ -546,3 +546,5 @@ The first knowledge-awareness increment adds mandatory current verification, ope
 The second v8 increment adds [adaptive execution](policies/adaptive-execution.md), scoped evidence conflict triage and an optional real external session collector. No agent benchmark has been certified.
 
 Third v8 increment: commit-named development archives, real provider diagnostics and comparative release evidence preflight. See [benchmark instructions](benchmarks/README.md). These are unreleased development snapshots; do not label them v8 stable or replace the published v7.1.1 package.
+
+Optional Build Scan for manual branch builds (off by default) and local Gradle profiling: see [build intelligence](docs/build-intelligence.md). No production scans or automatic disclosure.

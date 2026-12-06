@@ -106,3 +106,6 @@ For targeted typed search, use the optional ranking and pinned license evidence 
 Apply [knowledge awareness](policies/knowledge-awareness.md) for every task, including current official verification, recent news, global multilingual and manufacturer-independent discovery. Use actual authorized host tools; plans and date metadata are not live results. See [benchmark contract](policies/benchmark-contract.md) for real paired evaluation. Existing release rules remain unchanged.
 
 Apply [adaptive execution](policies/adaptive-execution.md) for complex task checkpoints, scoped recovery and context/capability planning; no new mandatory gate.
+
+## Optional build intelligence
+Apply policies/build-intelligence.md: Build Scan is off by default, only explicit authorized branch CI opt-in may publish externally, and local profiling is available without external publication. Preserve one APK, selected variant, no extra builds and no production signing data.

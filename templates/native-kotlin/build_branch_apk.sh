@@ -7,8 +7,21 @@ case "${1:-}" in
   debug) task=assembleDebug; variant=debug ;;
   *) echo 'Select release (default) or debug explicitly before compiling.' >&2; exit 2 ;;
 esac
-[[ $# == 1 ]] || exit 2
-gradle --build-cache --parallel -PapeArtifact="$variant" -PapeBranchFast=true ":app:$task"
+[[ $# -ge 1 && $# -le 2 ]] || exit 2
+diagnostics=(--no-scan)
+case "${2:-}" in
+  '') ;;
+  --profile) diagnostics+=(--profile) ;;
+  --scan)
+    # Only the explicitly opted-in manual CI build can publish externally.
+    [[ "${GITHUB_ACTIONS:-}" == true && "${APE_SCAN_AUTHORIZED:-}" == true ]] || {
+      echo 'Public Build Scan requires explicit authorized CI opt-in.' >&2; exit 2;
+    }
+    diagnostics=(--scan)
+    ;;
+  *) echo 'Unsupported diagnostic mode.' >&2; exit 2 ;;
+esac
+gradle "${diagnostics[@]}" --build-cache --parallel -PapeArtifact="$variant" -PapeBranchFast=true ":app:$task"
 apk="app/build/outputs/apk/$variant/app-$variant.apk"
 test -s "$apk"
 printf 'REAL BRANCH TEST APK (non-production signer): %s\n' "$apk"
