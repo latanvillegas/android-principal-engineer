@@ -550,3 +550,6 @@ Third v8 increment: commit-named development archives, real provider diagnostics
 Default build intelligence for new and resumed projects: automatic Build Scan for eligible manual branch builds with explicit stored project or per-run consent; otherwise local Gradle profiling. See [build intelligence](docs/build-intelligence.md). No production public scans or unauthorized disclosure.
 
 Build Security Intelligence: [shared policy](policies/build-security-intelligence.md), private CI signing storage, known credential guards before branch instrumentation, explicit cleanup and masking of used PEM components. No absolute redaction or deletion guarantee.
+
+### Technical validation vs comparative certification
+A technically validated skill release requires the full technical gates and explicit review/authorization, not 7,840 independent model sessions. The full comparative protocol remains available and unchanged, separately budget-authorized. No model score or universal runtime compatibility is implied by technical release. See [candidate validation](docs/v8-candidate-validation.md) and [benchmark contract](policies/benchmark-contract.md).

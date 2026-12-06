@@ -142,3 +142,87 @@ class AuthenticatedGiteaTests(unittest.TestCase):
             with self.subTest(route=bad),self.assertRaises(ValueError):
                 validate_route("gitea",bad)
         with self.assertRaises(ValueError): validate_route("forgejo",route)
+
+
+class TechnicalReleaseTests(unittest.TestCase):
+    def test_technical_missing_benchmarks_not_a_pass(self):
+        report=ready.assess("a"*40,{"candidate_commit":"a"*40},ROOT,mode="technical")
+        self.assertEqual(report["status"],"BLOCKED")
+        self.assertEqual(len(report["blockers"]),8)
+        self.assertEqual(len(report["comparative_blockers"]),7)
+        self.assertEqual(report["comparative_status"],"NOT_RUN")
+        self.assertEqual(report["comparative_sessions_recorded"],0)
+        self.assertFalse(report["comparative_certified"])
+        self.assertFalse(report["promotion_authorized"])
+
+    def test_exact_technical_gates_and_default_certification(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d)
+            def ref(name):
+                raw=("synthetic test fixture "+name).encode()
+                (base/name).write_bytes(raw)
+                return {"path":name,"sha256":hashlib.sha256(raw).hexdigest()}
+            commit="a"*40
+            data={"candidate_commit":commit,"gates":{g:{"status":"PASS","commit":commit,"evidence":ref(g)} for g in ready.GATES}}
+            report=ready.assess(commit,data,base,mode="technical")
+            self.assertEqual(report["status"],"EVIDENCE_REVIEW_REQUIRED")
+            self.assertEqual(report["comparative_status"],"NOT_RUN")
+            self.assertFalse(report["promotion_authorized"])
+            self.assertEqual(ready.assess(commit,data,base)["status"],"BLOCKED")
+            data["gates"]["native_smoke"]["status"]="FAIL"
+            self.assertEqual(ready.assess(commit,data,base,mode="technical")["status"],"BLOCKED")
+
+    def test_known_candidate_failure_blocks_technical(self):
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d);commit="a"*40
+            suite_hash=hashlib.sha256(bench.SUITE.read_bytes()).hexdigest()
+            case=bench.load(bench.SUITE)["cases"][0]["id"]
+            def ref(name,value):
+                raw=json.dumps(value).encode()
+                (base/name).write_bytes(raw)
+                return {"path":name,"sha256":hashlib.sha256(raw).hexdigest()}
+            def manifest(label,sha,outcome):
+                trace=ref(label+".trace",{"fixture":label})
+                session="fixture-"+label
+                grade=ref(label+".grade",{"case":case,"condition":"skill","repetition":1,"outcome":outcome,"trace_sha256":trace["sha256"],"session_id":session,"skill_commit":sha,"suite_sha256":suite_hash,"reviewer":"synthetic fixture"})
+                run={"case":case,"condition":"skill","repetition":1,"outcome":outcome,"origin":"ACTUAL_EXTERNAL_RUN","trace":trace,"grade":grade,"session_id":session,"fresh_context":True}
+                return ref(label+".json",{"schema_version":1,"model":"fixture","runtime":"fixture","environment":"fixture","grader":"fixture","budget_id":"fixture","skill_commit":sha,"suite_sha256":suite_hash,"runs":[run]})
+            data={"candidate_commit":commit,"gates":{g:{"status":"PASS","commit":commit,"evidence":ref(g,{"fixture":g})} for g in ready.GATES},
+                  "comparisons":[{"runtime_id":"codex","previous":manifest("previous",ready.BASELINE,"PASS"),"candidate":manifest("candidate",commit,"FAIL")}]}
+            report=ready.assess(commit,data,base,mode="technical")
+            self.assertEqual(report["status"],"BLOCKED")
+            self.assertEqual(report["comparative_status"],"OBSERVED_FAILURE")
+            self.assertTrue(any("observed candidate skill failure" in x for x in report["blockers"]))
+
+    def test_historical_scope_only_for_integration(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d); repo=base/"repo";repo.mkdir()
+            def git(*args):
+                return subprocess.run(["git","-C",str(repo),*args],check=True,capture_output=True).stdout.decode().strip()
+            git("init");git("config","user.name","Fixture");git("config","user.email","fixture@example.invalid")
+            (repo/"README.md").write_text("before")
+            (repo/"build.py").write_text("unchanged")
+            git("add",".");git("commit","-m","source")
+            source=git("rev-parse","HEAD")
+            (repo/"README.md").write_text("policy only")
+            git("add",".");git("commit","-m","policy")
+            candidate=git("rev-parse","HEAD")
+            def ref(name,value):
+                raw=json.dumps(value).encode()
+                (base/name).write_bytes(raw)
+                return {"path":name,"sha256":hashlib.sha256(raw).hexdigest()}
+            scope={"source_commit":source,"candidate_commit":candidate,"changed_paths":["README.md"],"decision":"INTEGRATION_SCOPE_UNCHANGED","reviewer":"synthetic fixture"}
+            data={"candidate_commit":candidate,"scope_review":{"source_commit":source,"evidence":ref("scope",scope)},"gates":{g:{"status":"PASS","commit":source if g in ready.SCOPED_GATES else candidate,"evidence":ref(g,{"fixture":g})} for g in ready.GATES}}
+            result=ready.assess(candidate,data,base,mode="technical",repo=repo)
+            self.assertEqual(result["status"],"EVIDENCE_REVIEW_REQUIRED")
+            self.assertEqual(sum(x["status"]=="HISTORICAL_SCOPE_EVIDENCE" for x in result["technical_gate_details"]),4)
+            self.assertEqual(ready.assess(candidate,data,base)["status"],"BLOCKED")
+            data["gates"]["python_tests"]["commit"]=source
+            self.assertEqual(ready.assess(candidate,data,base,mode="technical",repo=repo)["status"],"BLOCKED")
+            (repo/"build.py").write_text("changed")
+            git("add",".");git("commit","-m","integration changed")
+            with self.assertRaises(ValueError):
+                ready.git_scope(source,git("rev-parse","HEAD"),repo)
+            with self.assertRaises(ValueError):
+                ready.git_scope(candidate,source,repo)

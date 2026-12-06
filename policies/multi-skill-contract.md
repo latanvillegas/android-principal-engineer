@@ -58,3 +58,5 @@ Apply build-intelligence.md: Apply build intelligence by default for new and res
 
 ## Build Security Intelligence
 Apply build-security-intelligence.md for new and resumed projects. Keep CI private signing files in RUNNER_TEMP, enforce known credential isolation and cleanup, and never rely on log masking or Build Scan redaction alone. Preserve signer identity and existing release/authorization policies.
+
+Skill release technical validation and independent comparative certification are distinct; follow [benchmark contract](benchmark-contract.md). No automatic paid model evaluations, no certification claim from technical tests. Existing Android production, security and authorization rules remain unchanged.

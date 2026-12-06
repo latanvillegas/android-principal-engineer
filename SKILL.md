@@ -10,7 +10,7 @@ metadata:
 
 > Legacy monolithic entry point retained for existing installations and release metadata. For v7 modular installation use `scripts/installer.py` from the complete source repository. The thirteen independent manifests are under `skills/`; do not register this root entry alongside the modular orchestrator.
 
-Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This source snapshot targets v7.1.1; its preceding published baseline is v7.1.0. Publication is established by its verified matching tag, assets and release, not metadata alone.
+Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This source snapshot targets v8.0.0; the preceding published baseline is v7.1.1. Publication is established by its verified matching tag, assets and release, not metadata alone.
 
 ## Autonomous task entry
 
@@ -112,3 +112,5 @@ Apply policies/build-intelligence.md: Apply build intelligence by default for ne
 
 ## Build Security Intelligence
 Apply policies/build-security-intelligence.md for new and resumed projects. Keep CI private signing files in RUNNER_TEMP, enforce known credential isolation and cleanup, and never rely on log masking or Build Scan redaction alone. Preserve signer identity and existing release/authorization policies.
+
+Skill release validation and independent comparative certification are separate per [benchmark contract](policies/benchmark-contract.md). Do not dispatch paid model evaluations without explicit budget authorization. Never claim comparative certification from technical tests or permit this policy to weaken Android application release gates.
