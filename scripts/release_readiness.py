@@ -13,6 +13,7 @@ BASELINE="074439edc326296a09cc2cf4e6cf116cd4df3f28"
 GATES=("python_tests","native_smoke","compose_smoke","live_providers","portable_package",
        "chatgpt_package","antigem_package","public_build_scan")
 SCOPED_GATES=frozenset(("native_smoke","compose_smoke","live_providers","public_build_scan"))
+ONE_TIME_PUBLICATION_PATH=".github/workflows/publish-v8.0.0.yml"
 # Exact, deliberately narrow policy-only allowance. No application code, runtime engines,
 # scripts used by integration, build templates, workflow, dependency or suite changes.
 POLICY_ONLY_PATHS=frozenset((
@@ -49,13 +50,14 @@ def git_scope(source, candidate, repo):
         raise ValueError("Invalid Git scope records")
     changes=[]
     for status,path in zip(parts[::2],parts[1::2]):
-        if status!="M" or path not in POLICY_ONLY_PATHS:
+        publication_addition=status=="A" and path==ONE_TIME_PUBLICATION_PATH
+        if not publication_addition and (status!="M" or path not in POLICY_ONLY_PATHS):
             raise ValueError("Historical integration scope changed: "+path)
         # Only ordinary tracked regular files, with unchanged mode. A symlink or
         # executable/type transition cannot be accepted as policy-only evidence.
         before=run("ls-tree",source,"--",path).split()
         after=run("ls-tree",candidate,"--",path).split()
-        if len(before)<4 or len(after)<4 or before[0]!=b"100644" or after[0]!=b"100644" or before[1]!=b"blob" or after[1]!=b"blob":
+        if len(after)<4 or after[0]!=b"100644" or after[1]!=b"blob" or (not publication_addition and (len(before)<4 or before[0]!=b"100644" or before[1]!=b"blob")) or (publication_addition and before):
             raise ValueError("Policy scope contains a non-regular or executable file")
         changes.append(path)
     if not changes:

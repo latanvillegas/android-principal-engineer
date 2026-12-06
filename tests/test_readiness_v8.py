@@ -226,3 +226,21 @@ class TechnicalReleaseTests(unittest.TestCase):
                 ready.git_scope(source,git("rev-parse","HEAD"),repo)
             with self.assertRaises(ValueError):
                 ready.git_scope(candidate,source,repo)
+
+
+    def test_only_named_publication_addition_allowed(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            repo=Path(d)
+            def git(*args):
+                return subprocess.run(["git","-C",str(repo),*args],check=True,capture_output=True).stdout.decode().strip()
+            git("init");git("config","user.name","Fixture");git("config","user.email","fixture@example.invalid")
+            (repo/"README.md").write_text("source")
+            git("add",".");git("commit","-m","source");source=git("rev-parse","HEAD")
+            workflow=repo/ready.ONE_TIME_PUBLICATION_PATH
+            workflow.parent.mkdir(parents=True);workflow.write_text("synthetic publication-only fixture")
+            git("add",".");git("commit","-m","publication")
+            self.assertEqual(ready.git_scope(source,git("rev-parse","HEAD"),repo),[ready.ONE_TIME_PUBLICATION_PATH])
+            (workflow.parent/"live-validation.yml").write_text("not permitted")
+            git("add",".");git("commit","-m","integration change")
+            with self.assertRaises(ValueError):ready.git_scope(source,git("rev-parse","HEAD"),repo)

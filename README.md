@@ -2,7 +2,7 @@
 
 # Android Principal Engineer
 
-> **v8.0.0 development candidate (unreleased) — Real implementation, build intelligence and secure dev-first engineering.** Latest published stable release: v7.1.1. Thirteen independent Skill manifests, shared core, explicit production promotion, test-signed Release/Debug selection on development branches, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
+> **v8.0.0 — Real implementation, build intelligence and secure dev-first engineering.** Technical release track; comparative agent certification NOT_RUN. Previous stable baseline: v7.1.1. Publication is established only by the matching verified GitHub Release and tag. Thirteen independent Skill manifests, shared core, explicit production promotion, test-signed Release/Debug selection on development branches, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -92,7 +92,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ### ChatGPT Skills — single ZIP
 
-The current published stable packages remain at [v7.1.1](https://github.com/latanvillegas/android-principal-engineer/releases/tag/v7.1.1); each ZIP has a matching SHA-256 file. The current source metadata identifies an unreleased v8.0.0 candidate. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v8.0.0-candidate.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
+Use [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases) to obtain published versioned packages and their matching SHA-256 files. The source targets v8.0.0; v7.1.1 is its previous stable baseline. A development artifact alone is not a release. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v8.0.0-candidate.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
 
 ### Choose your conversation profile
 
@@ -540,7 +540,7 @@ Normal GitHub CI uploads only the selected file. ENTERPRISE retains the encrypte
 
 Use `android-resource-discovery` for external skills, libraries, public reference apps, upstream fixes and technical research when useful. Optional `--github-cli` uses an existing authorized login for public metadata; `catalog-find` uses an already installed reviewed Skills CLI. See [external discovery](references/external-discovery.md). No automatic third-party installation.
 
-## v8 development roadmap (unreleased)
+## v8 development roadmap and evidence history
 The first knowledge-awareness increment adds mandatory current verification, open-world multilingual research, recent technology news and manufacturer-neutral discovery. See [roadmap](docs/v8-roadmap.md), [knowledge policy](policies/knowledge-awareness.md), and [paired benchmark suite](benchmarks/README.md). No v8 certification or real agent score is claimed. Existing 13 modules and release contracts remain in place.
 
 The second v8 increment adds [adaptive execution](policies/adaptive-execution.md), scoped evidence conflict triage and an optional real external session collector. No agent benchmark has been certified.

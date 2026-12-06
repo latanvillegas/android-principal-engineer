@@ -4,13 +4,17 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+## [8.0.0] - 2026-12-06
+
+Technical release target; publication requires the verified tag and six verified assets. Comparative certification: NOT_RUN (0 of 7,840 planned sessions). Previous stable baseline: v7.1.1. Preserve the 13 modules, 25 roles, installer layout and production application signing/authorization rules. Intentional operating-contract changes: default local build profiling and fail-closed branch signing credential protection; authorized public Build Scan only. Opt-outs and migration are documented. No claim of universal runtime compatibility or comparative performance.
+
 - Separate technical skill publication from exhaustive comparative certification by owner decision. Preserve all eight technical gates and the default strict 56-case, seven-runtime comparative preflight. Add explicit technical mode with separate NOT_RUN/incomplete/failure reporting, narrow reviewed unchanged integration scope reuse, and no automatic credit consumption or promotion.
 
 - Add explicit public-read-only Gitea diagnostic mode with fixed host and pinned repository routes; retain anonymous checks and no-retry behavior. Add bounded POSIX batch evaluation collection, exclusive private evidence files and cross-runtime evidence reuse rejection. External evaluation and authenticated provider execution still require authorized host/credentials.
 
 - Correct Build Scan evidence validation to accept standalone HTTPS links from gradle.com and scans.gradle.com, reject ambiguous/spoofed links, and replay trusted historical single-step logs without recompilation.
 
-Target: 8.0.0 candidate (not published).
+Release evidence: see the exact source commit, scoped integration observations and actual publication run linked in GitHub Release notes.
 
 - Synchronize candidate version 8.0.0 across canonical skill metadata, preserve published 7.1.1 baseline, prepare the full comparative evaluation matrix, and add a consent-gated synthetic public Build Scan test. No release or main promotion is performed.
 
