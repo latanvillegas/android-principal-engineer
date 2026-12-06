@@ -4,6 +4,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+- Correct Build Scan evidence validation to accept standalone HTTPS links from gradle.com and scans.gradle.com, reject ambiguous/spoofed links, and replay trusted historical single-step logs without recompilation.
+
 Target: 8.0.0 candidate (not published).
 
 - Synchronize candidate version 8.0.0 across canonical skill metadata, preserve published 7.1.1 baseline, prepare the full comparative evaluation matrix, and add a consent-gated synthetic public Build Scan test. No release or main promotion is performed.

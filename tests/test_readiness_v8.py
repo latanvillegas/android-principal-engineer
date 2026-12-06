@@ -64,3 +64,45 @@ class ScanEvidenceTests(unittest.TestCase):
                     "BUILD SUCCESSFUL in 1s\nhttps://example.org/s/fixture\n"):
             with self.assertRaises(ValueError):
                 inspect(log,"a"*40,"1")
+
+
+    def test_both_official_hosts(self):
+        from verify_scan_evidence import inspect
+        for host in ("gradle.com","scans.gradle.com"):
+            with self.subTest(host=host):
+                url=f"https://{host}/s/fixture123"
+                r=inspect("BUILD SUCCESSFUL in 1s\n"+url+"\n", "a"*40,"1")
+                self.assertEqual(r["scan_url"],url)
+                self.assertEqual(r["log_format"],"GRADLE_OUTPUT")
+
+    def test_reject_spoofed_and_ambiguous_urls(self):
+        from verify_scan_evidence import inspect
+        for url in ("http://gradle.com/s/fixture","https://gradle.com.evil.example/s/fixture",
+                    "https://evil.example/https://gradle.com/s/fixture",
+                    "https://gradle.com@evil.example/s/fixture",
+                    "https://gradle.com:443/s/fixture","https://gradle.com/s/fixture?x=1",
+                    "https://gradle.com/s/fixture/extra","https://gradle.com/s/fixture#fragment",
+                    "echo https://gradle.com/s/fixture",
+                    "https://gradle.com/s/one\nhttps://scans.gradle.com/s/two"):
+            with self.subTest(url=url),self.assertRaises(ValueError):
+                inspect("BUILD SUCCESSFUL in 1s\n"+url+"\n","a"*40,"1")
+
+    def test_single_invocation_and_timestamped_replay(self):
+        from verify_scan_evidence import inspect
+        log=("2026-12-06T16:02:21.3450416Z BUILD SUCCESSFUL in 1m 16s\n"
+             "2026-12-06T16:02:21.4365590Z Publishing Build Scan to Develocity...\n"
+             "2026-12-06T16:02:21.8369229Z https://gradle.com/s/fixture123\n")
+        with self.assertRaises(ValueError):
+            inspect(log,"a"*40,"1")
+        r=inspect(log,"a"*40,"1",github_step_log=True)
+        self.assertEqual(r["scan_url"],"https://gradle.com/s/fixture123")
+        self.assertEqual(r["log_format"],"GITHUB_SINGLE_STEP_EXCERPT")
+        self.assertEqual(r["log_sha256"],hashlib.sha256(log.encode()).hexdigest())
+        for tail in ("BUILD FAILED in 1s\n","BUILD SUCCESSFUL in 2s\n"):
+            with self.assertRaises(ValueError):
+                inspect("BUILD SUCCESSFUL in 1s\nhttps://gradle.com/s/fixture\n"+tail,"a"*40,"1")
+
+    def test_duplicate_identical_url_and_ansi(self):
+        from verify_scan_evidence import inspect
+        log="\x1b[32mBUILD SUCCESSFUL in 1s\x1b[0m\nhttps://gradle.com/s/fixture\nhttps://gradle.com/s/fixture\n"
+        self.assertEqual(inspect(log,"a"*40,"1")["scan_url"],"https://gradle.com/s/fixture")
