@@ -17,7 +17,9 @@ jobs:
       - name: Prepare isolated Python test environment
         run: |
           python3 -m venv "$RUNNER_TEMP/skill-venv"
+          "$RUNNER_TEMP/skill-venv/bin/python" -m pip install --only-binary=:all: --require-hashes --upgrade -r requirements-ci-bootstrap.txt
           "$RUNNER_TEMP/skill-venv/bin/python" -m pip install --only-binary=:all: -r requirements-ci.txt
+          "$RUNNER_TEMP/skill-venv/bin/python" -m pip check
       - name: Run skill tests (no Android compilation)
         run: |
           python3 scripts/toolchain_contract.py

@@ -189,3 +189,5 @@ Release evidence: see the exact source commit, scoped integration observations a
 - BREAKING CHANGE: Codeberg is no longer an accepted public discovery provider or live-diagnostic option; use the retained GitHub, GitLab, Gitea, Gitee and Forgejo routes. No automatic fallback to Codeberg or removal of specialist modules.
 - New optional capability registry, protected dev provider diagnostics and direct Compose compiler resolution. Gradle 9.9.3 security-maintenance candidate, with checked starter version pins and official hashes. Exact compatibility and vulnerability evidence must pass before publication.
 - Synchronize modular capability references and prepare scoped dependency inventory, CycloneDX SBOM and OSV results for the synthetic starter and Python CI. No host certification, licensing grant, promotion or publication implied.
+
+- First isolated Python SCA identified advisory matches on the runner's pip 24.0; pin and verify the official pip 26.3 wheel before installing test dependencies, lock the observed transitive et-xmlfile version and check installed dependency consistency. Keep the real audit gate enabled.
