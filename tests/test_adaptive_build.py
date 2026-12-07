@@ -1,4 +1,5 @@
 import importlib.util
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -23,7 +24,7 @@ class AdaptiveBuildTests(unittest.TestCase):
                 project = create_project.generate(Path(d)/'app', 'Test', 'org.example.test', ui)
                 builder = self.load(project/'build_android.py')
                 self.assertEqual(builder.APP_ID, 'org.example.test')
-                self.assertEqual(builder.GRADLE_VERSION, '9.8.1')
+                self.assertEqual(builder.GRADLE_VERSION, json.loads((ROOT/'references/starter-toolchain.json').read_text())['gradle'])
                 self.assertEqual(builder.TASKS['release'][-1], ':app:assembleRelease')
                 self.assertNotIn(':app:assembleDebug', builder.TASKS['release'])
                 self.assertNotIn(':app:bundleRelease', builder.TASKS['release'])

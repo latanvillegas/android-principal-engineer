@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "target": "8.0.0",
+  "target": "9.0.0",
   "minimum_repetitions": 5,
   "cases": [
     {

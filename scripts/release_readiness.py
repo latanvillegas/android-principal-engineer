@@ -9,9 +9,11 @@ import re
 from benchmark_v8 import SUITE, checked_file, evaluate, load
 
 RUNTIMES=("chatgpt","codex","claude-code","gemini-cli","antigravity","copilot","local")
-BASELINE="074439edc326296a09cc2cf4e6cf116cd4df3f28"
+BASELINE="078e4fffeb87afc75bc83c5f5c986027f4a132e2"
 GATES=("python_tests","native_smoke","compose_smoke","live_providers","portable_package",
-       "chatgpt_package","antigem_package","public_build_scan")
+       "chatgpt_package","antigem_package","public_build_scan",
+       "gitee_direct","python_sca","native_sca","compose_sca",
+       "chatgpt_host","antigem_host","portable_host","license_review")
 SCOPED_GATES=frozenset(("native_smoke","compose_smoke","live_providers","public_build_scan"))
 ONE_TIME_PUBLICATION_PATH=".github/workflows/publish-v8.0.0.yml"
 # Exact, deliberately narrow policy-only allowance. No application code, runtime engines,

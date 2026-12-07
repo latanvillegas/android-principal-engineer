@@ -21,7 +21,7 @@ import release_apk
 import signing_security as security
 
 APP_ID = '__APP_ID__'
-GRADLE_VERSION = '9.8.1'
+GRADLE_VERSION = '9.9.3'
 BUILD_TOOLS = '36.0.0'
 TASKS = {
     'release': (':app:testReleaseUnitTest', ':app:lintRelease', ':app:assembleRelease'),

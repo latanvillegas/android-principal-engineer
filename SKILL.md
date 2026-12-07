@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: Autonomous Android engineering for creation, repair, maintenance, modernization, auditing and signed release APK delivery with compatible stable tooling.
 metadata:
-  version: "8.0.0"
+  version: "9.0.0"
   language: "en"
   user-facing-language: "es"
 ---
@@ -10,7 +10,7 @@ metadata:
 
 > Legacy monolithic entry point retained for existing installations and release metadata. For v7 modular installation use `scripts/installer.py` from the complete source repository. The thirteen independent manifests are under `skills/`; do not register this root entry alongside the modular orchestrator.
 
-Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This source snapshot targets v8.0.0; the preceding published baseline is v7.1.1. Publication is established by its verified matching tag, assets and release, not metadata alone.
+Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This source snapshot targets v9.0.0; the preceding published baseline is v8.0.0. This is an unreleased candidate. Publication is established by its verified matching tag, assets and release, not metadata alone.
 
 ## Autonomous task entry
 

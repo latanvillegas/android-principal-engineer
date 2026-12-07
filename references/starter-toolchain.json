@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "gradle": "9.9.3",
+  "kotlin": "2.5.0",
+  "agp": "9.4.1",
+  "jdk": 17,
+  "compile_sdk": 36,
+  "target_sdk": 36,
+  "min_sdk": 24,
+  "build_tools": "36.0.0",
+  "compose_bom": "2026.06.01",
+  "activity_compose": "1.12.4",
+  "junit": "4.13.2",
+  "gradle_wrapper_sha256": "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8",
+  "gradle_bin_sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
+}

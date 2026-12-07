@@ -184,3 +184,8 @@ Release evidence: see the exact source commit, scoped integration observations a
 ## Dev reliability and stable compatibility — 2026-12-07
 - Use the already configured protected Gitea read-only environment for owner-repository dev integration, preventing recurring anonymous-search quota failures where authenticated access succeeds. Separate PR/fork anonymous jobs; preserve strict evidence and no retry/fallback.
 - Update new starter candidate to stable Kotlin/Compose compiler 2.5.0, AGP 9.4.1 and Gradle 9.8.1 within published compatibility limits. Synchronize generated workflows and local build pins, add official wrapper checksums, and require real smoke evidence. Retain SDK 36-compatible libraries and no beta by default.
+
+## 9.0.0 — Unreleased
+- BREAKING CHANGE: Codeberg is no longer an accepted public discovery provider or live-diagnostic option; use the retained GitHub, GitLab, Gitea, Gitee and Forgejo routes. No automatic fallback to Codeberg or removal of specialist modules.
+- New optional capability registry, protected dev provider diagnostics and direct Compose compiler resolution. Gradle 9.9.3 security-maintenance candidate, with checked starter version pins and official hashes. Exact compatibility and vulnerability evidence must pass before publication.
+- Synchronize modular capability references and prepare scoped dependency inventory, CycloneDX SBOM and OSV results for the synthetic starter and Python CI. No host certification, licensing grant, promotion or publication implied.

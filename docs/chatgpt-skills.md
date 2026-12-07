@@ -5,7 +5,7 @@ ChatGPT Skills and the native AntiGem MCP plugin are distinct formats. Do not up
 From a complete reviewed source checkout:
 
 ```sh
-python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v8.0.0-candidate.zip"
+python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v9.0.0-candidate.zip"
 ```
 
 The exporter checks inventory, file paths, ZIP CRC and exact bytes, uses deterministic ordering/timestamps and refuses overwrite. Upload the resulting ZIP at https://chatgpt.com/skills using Add → Upload from your computer. ChatGPT scans uploaded skills; archive verification does not guarantee acceptance or that the hosted environment has Android SDK, Gradle, local MCP or shell access.

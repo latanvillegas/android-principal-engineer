@@ -3,7 +3,7 @@
 This is a functional persistent-counter starter, not a completed product. Replace sample functionality and document the actual app.
 
 ## Build
-Default: one verified, signed release APK. Use a trusted JDK 17, Gradle 9.8.1 (or verified wrapper), Android SDK API 36 and Build Tools 36.0.0. Configure ANDROID_HOME. For an existing app use its persistent signing key through secure environment variables: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, EXPECTED_CERT_SHA256. Never commit these values or change the signer. For a never-published new app on a trusted POSIX host, explicitly opt into a new persistent local release identity using `python3 build_android.py --new-key`; securely back up the private key and credentials. Ordinary subsequent builds reuse that identity. Use a credential store for production.
+Default: one verified, signed release APK. Use a trusted JDK 17, Gradle 9.9.3 (or verified wrapper), Android SDK API 36 and Build Tools 36.0.0. Configure ANDROID_HOME. For an existing app use its persistent signing key through secure environment variables: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, EXPECTED_CERT_SHA256. Never commit these values or change the signer. For a never-published new app on a trusted POSIX host, explicitly opt into a new persistent local release identity using `python3 build_android.py --new-key`; securely back up the private key and credentials. Ordinary subsequent builds reuse that identity. Use a credential store for production.
 
 ```sh
 python3 build_android.py

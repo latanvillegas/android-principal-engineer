@@ -9,6 +9,10 @@ on:
       - 'scripts/github_readonly_probe.py'
       - 'scripts/gitea_readonly_probe.py'
       - 'scripts/create_project.py'
+      - 'scripts/audit_dependencies.py'
+      - 'scripts/supply_chain.py'
+      - 'scripts/resolved-inventory.init.gradle'
+      - 'references/starter-toolchain.json'
       - 'templates/native-kotlin/**'
       - 'templates/jetpack-compose/**'
   pull_request:
@@ -19,6 +23,10 @@ on:
       - 'scripts/github_readonly_probe.py'
       - 'scripts/gitea_readonly_probe.py'
       - 'scripts/create_project.py'
+      - 'scripts/audit_dependencies.py'
+      - 'scripts/supply_chain.py'
+      - 'scripts/resolved-inventory.init.gradle'
+      - 'references/starter-toolchain.json'
       - 'templates/native-kotlin/**'
       - 'templates/jetpack-compose/**'
   workflow_dispatch:
@@ -121,7 +129,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
-          gradle-version: '9.8.1'
+          gradle-version: '9.9.3'
           cache-disabled: true
           dependency-graph: disabled
       - name: Provision stable Android SDK
@@ -183,6 +191,23 @@ jobs:
             "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "app/build/outputs/apk/$variant/app-$variant.apk"
             echo "REAL_BRANCH_TEST_APK_PASSED: $variant (starter validation only; not production)"
           done
+      - name: Inventory resolved synthetic dependencies and query OSV (no compilation)
+        if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dependency-evidence"
+          export APE_RESOLVED_INVENTORY="$RUNNER_TEMP/dependency-evidence/resolved-maven.json"
+          cd "$RUNNER_TEMP/ape-smoke"
+          gradle --offline --no-daemon --no-configuration-cache --no-scan -PapeArtifact=release --init-script "$GITHUB_WORKSPACE/scripts/resolved-inventory.init.gradle" apeResolvedInventory
+          python3 "$GITHUB_WORKSPACE/scripts/audit_dependencies.py" --maven "$APE_RESOLVED_INVENTORY" --output-dir "$RUNNER_TEMP/dependency-evidence/review" --query-osv
+      - name: Retain synthetic Maven SBOM and advisory evidence
+        if: always() && (github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: supply-chain-maven-${{ matrix.ui }}
+          path: ${{ runner.temp }}/dependency-evidence/
+          if-no-files-found: warn
       - name: Cleanup smoke project
         if: always()
         shell: bash
@@ -208,7 +233,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
-          gradle-version: '9.8.1'
+          gradle-version: '9.9.3'
           cache-disabled: true
           dependency-graph: disabled
           build-scan-publish: true

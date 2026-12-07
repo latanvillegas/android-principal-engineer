@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "target_version": "8.0.0",
-  "released_baseline": "7.1.1",
+  "target_version": "9.0.0",
+  "released_baseline": "8.0.0",
   "orchestrator": "android-principal-engineer",
   "skills": [
     {
@@ -27,7 +27,10 @@
         "policies/adaptive-execution.md",
         "policies/build-intelligence.md",
         "docs/build-intelligence.md",
-        "policies/build-security-intelligence.md"
+        "policies/build-security-intelligence.md",
+        "references/external-capabilities.md",
+        "references/external-capabilities.json",
+        "docs/v9-candidate-validation.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -39,7 +42,8 @@
         "scripts/knowledge_engine.py",
         "scripts/benchmark_v8.py",
         "scripts/adaptive_engine.py",
-        "scripts/eval_sessions.py"
+        "scripts/eval_sessions.py",
+        "scripts/capability_engine.py"
       ]
     },
     {
@@ -156,7 +160,8 @@
       "tools": [
         "scripts/security_engine.py",
         "scripts/audit.py",
-        "scripts/supply_chain.py"
+        "scripts/supply_chain.py",
+        "scripts/audit_dependencies.py"
       ]
     },
     {
@@ -221,14 +226,16 @@
         "references/distribution.md",
         "policies/build-intelligence.md",
         "docs/build-intelligence.md",
-        "policies/build-security-intelligence.md"
+        "policies/build-security-intelligence.md",
+        "references/starter-toolchain.json"
       ],
       "tools": [
         "scripts/engine.py",
         "scripts/controller.py",
         "scripts/release_manager.py",
         "scripts/check_wrapper.py",
-        "scripts/verify_portable_release.sh"
+        "scripts/verify_portable_release.sh",
+        "scripts/toolchain_contract.py"
       ]
     },
     {
@@ -290,11 +297,14 @@
         "references/verification-policy.md",
         "references/resource-intelligence.md",
         "policies/knowledge-awareness.md",
-        "docs/v8-roadmap.md"
+        "docs/v8-roadmap.md",
+        "references/external-capabilities.md",
+        "references/external-capabilities.json"
       ],
       "tools": [
         "scripts/skill_engine.py",
-        "scripts/knowledge_engine.py"
+        "scripts/knowledge_engine.py",
+        "scripts/capability_engine.py"
       ]
     }
   ]
