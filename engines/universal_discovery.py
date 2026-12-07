@@ -106,7 +106,7 @@ def fetch_json(provider,path):
     require(api is not None and isinstance(path,str) and not path.startswith('/') and '://' not in path,'Invalid fixed API route')
     req=Request(api+path,headers={'Accept':'application/json','User-Agent':'android-principal-engineer-skill-discovery'})
     # No redirect, auth, browser cookies, or arbitrary hosts.
-    with build_opener(original.NoRedirect()).open(req,timeout=15) as r:
+    with build_opener(original.NoRedirect()).open(req,timeout=45 if provider=='codeberg' else 15) as r:
         require(r.geturl()==req.full_url,'Unexpected response URL')
         raw=r.read(original.MAX_BYTES+1)
         require(len(raw)<=original.MAX_BYTES,'Response exceeds byte budget')
