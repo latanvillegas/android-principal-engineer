@@ -87,3 +87,37 @@ class BranchFastTests(unittest.TestCase):
             self.assertEqual(compiler, kotlin)
             self.assertIn('id("org.jetbrains.kotlin.plugin.compose")', app)
             self.assertIn('buildFeatures { compose = true }', app)
+
+    def test_starter_toolchain_pins_and_authenticated_dev_scope(self):
+        import runpy
+        root_gradle = []
+        for ui in ('native-kotlin','jetpack-compose'):
+            root_gradle.append((ROOT/'templates'/ui/'build.gradle.kts').read_text())
+        for source in root_gradle:
+            self.assertIn('kotlin-gradle-plugin:2.5.0',source)
+            self.assertIn('id("com.android.application") version "9.4.1"',source)
+        self.assertIn('id("org.jetbrains.kotlin.plugin.compose") version "2.5.0"',root_gradle[1])
+        native = ROOT/'templates/native-kotlin'
+        self.assertIn("GRADLE_VERSION = '9.8.1'",(native/'build_android.py').read_text())
+        for file in ('android-branch-test.yml','android-build.yml','android-release.yml'):
+            self.assertIn("gradle-version: '9.8.1'",(native/'.github/workflows'/file).read_text())
+        wrapper = (ROOT/'scripts/check_wrapper.py').read_text()
+        self.assertEqual(wrapper,(native/'.github/release-tools/check_wrapper.py').read_text())
+        self.assertIn('3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98',wrapper)
+        self.assertIn('dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f',wrapper)
+        workflow = yaml.load((ROOT/'.github/workflows/live-validation.yml').read_text(),Loader=yaml.BaseLoader)
+        self.assertEqual(workflow['permissions'],{'contents':'read'})
+        jobs = workflow['jobs']
+        trusted = jobs['live-resource-api']
+        anonymous = jobs['anonymous-live-resource-api']
+        self.assertEqual(trusted['environment'],'gitea-readonly-validation')
+        self.assertIn("github.repository == 'latanvillegas/android-principal-engineer'",trusted['if'])
+        self.assertIn("github.ref == 'refs/heads/dev'",trusted['if'])
+        self.assertIn("github.event_name != 'pull_request'",trusted['if'])
+        step = next(s for s in trusted['steps'] if 'APE_GITEA_READONLY_TOKEN' in s.get('env',{}))
+        self.assertIn('--authenticated-gitea',step['run'])
+        self.assertIn('--authenticated-github',step['run'])
+        self.assertNotIn('environment',anonymous)
+        self.assertNotIn('secrets.',str(anonymous))
+        self.assertNotIn('APE_GITEA_READONLY_TOKEN',str(anonymous))
+        self.assertIn("github.event_name == 'pull_request'",anonymous['if'])

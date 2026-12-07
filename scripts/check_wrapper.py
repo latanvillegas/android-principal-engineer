@@ -8,6 +8,7 @@ DIST='20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78'
 PINS = {
     '8.13': (JAR, DIST),
     '9.7.0': ('7a9ce74cff467ca1bf60a4fcd9f05185acceda4d0f382434d393e17864262c5d', '84fbba45c7f4c64abc77460e1c00f541e9f960e3c7ed2538f1ede19eacd873ae'),
+    '9.8.1': ('3b8a25775a69158b5ad2b1d17a80a88dc7b40a352a73eb27d06c612a7ce68e98', 'dce76f55f8e251a3a1f130eb120f30b3d271de2b76c9b0729d316b5a1b6dc01f'),
 }
 def verify(root):
     folder=Path(root)/'gradle/wrapper'; jar=folder/'gradle-wrapper.jar'; prop=folder/'gradle-wrapper.properties'

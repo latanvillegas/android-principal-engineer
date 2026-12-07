@@ -180,3 +180,7 @@ Release evidence: see the exact source commit, scoped integration observations a
 ## Dev validation maintenance — 2026-12-07
 - Update installed resource discovery contract to 32 unique destinations, requiring all five retained repository providers and excluding Codeberg.
 - Resolve the Compose compiler directly using the exact Kotlin-aligned plugin version in a Compose-only settings overlay. Preserve the existing toolchain and real release validation; add generator regression coverage.
+
+## Dev reliability and stable compatibility — 2026-12-07
+- Use the already configured protected Gitea read-only environment for owner-repository dev integration, preventing recurring anonymous-search quota failures where authenticated access succeeds. Separate PR/fork anonymous jobs; preserve strict evidence and no retry/fallback.
+- Update new starter candidate to stable Kotlin/Compose compiler 2.5.0, AGP 9.4.1 and Gradle 9.8.1 within published compatibility limits. Synchronize generated workflows and local build pins, add official wrapper checksums, and require real smoke evidence. Retain SDK 36-compatible libraries and no beta by default.

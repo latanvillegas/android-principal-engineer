@@ -7,6 +7,7 @@ on:
       - 'engines/**'
       - 'scripts/verify_live_resources.py'
       - 'scripts/github_readonly_probe.py'
+      - 'scripts/gitea_readonly_probe.py'
       - 'scripts/create_project.py'
       - 'templates/native-kotlin/**'
       - 'templates/jetpack-compose/**'
@@ -16,6 +17,7 @@ on:
       - 'engines/**'
       - 'scripts/verify_live_resources.py'
       - 'scripts/github_readonly_probe.py'
+      - 'scripts/gitea_readonly_probe.py'
       - 'scripts/create_project.py'
       - 'templates/native-kotlin/**'
       - 'templates/jetpack-compose/**'
@@ -40,20 +42,35 @@ concurrency:
   cancel-in-progress: true
 jobs:
   live-resource-api:
-    if: github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea)
+    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    environment: gitea-readonly-validation
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify four public providers with scoped GitHub and Gitea authentication
+        env:
+          APE_GITHUB_READONLY_TOKEN: ${{ github.token }}
+          APE_GITEA_READONLY_TOKEN: ${{ secrets.APE_GITEA_READONLY_TOKEN }}
+        run: python3 scripts/verify_live_resources.py --authenticated-github --authenticated-gitea --output "$RUNNER_TEMP/live-resource-evidence.json"
+      - name: Retain real provider evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: live-resource-evidence
+          path: ${{ runner.temp }}/live-resource-evidence.json
+          if-no-files-found: error
+  anonymous-live-resource-api:
+    if: (github.repository != 'latanvillegas/android-principal-engineer' || github.ref != 'refs/heads/dev' || github.event_name == 'pull_request') && (github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea))
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Query four public APIs with scoped GitHub Actions authentication on dev
-        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
-        env:
-          APE_GITHUB_READONLY_TOKEN: ${{ github.token }}
-        run: python3 scripts/verify_live_resources.py --authenticated-github --output "$RUNNER_TEMP/live-resource-evidence.json"
-      - name: Verify public APIs anonymously outside trusted dev runs
-        if: github.ref != 'refs/heads/dev' || github.event_name == 'pull_request'
+      - name: Verify four public providers without repository secrets
         run: python3 scripts/verify_live_resources.py --output "$RUNNER_TEMP/live-resource-evidence.json"
       - name: Retain real provider evidence even on failure
         if: always()
@@ -104,7 +121,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
-          gradle-version: '9.7.0'
+          gradle-version: '9.8.1'
           cache-disabled: true
           dependency-graph: disabled
       - name: Provision stable Android SDK
@@ -191,7 +208,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
-          gradle-version: '9.7.0'
+          gradle-version: '9.8.1'
           cache-disabled: true
           dependency-graph: disabled
           build-scan-publish: true

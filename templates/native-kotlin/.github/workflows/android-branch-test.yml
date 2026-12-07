@@ -52,7 +52,7 @@ jobs:
           fi
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
-          gradle-version: '9.7.0'
+          gradle-version: '9.8.1'
           cache-read-only: true
           dependency-graph: disabled
           build-scan-publish: ${{ (inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan }}
