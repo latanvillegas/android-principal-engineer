@@ -114,3 +114,6 @@ Apply policies/build-intelligence.md: Apply build intelligence by default for ne
 Apply policies/build-security-intelligence.md for new and resumed projects. Keep CI private signing files in RUNNER_TEMP, enforce known credential isolation and cleanup, and never rely on log masking or Build Scan redaction alone. Preserve signer identity and existing release/authorization policies.
 
 Skill release validation and independent comparative certification are separate per [benchmark contract](policies/benchmark-contract.md). Do not dispatch paid model evaluations without explicit budget authorization. Never claim comparative certification from technical tests or permit this policy to weaken Android application release gates.
+
+## Optional external capabilities
+For a real capability gap, explicit research or useful reuse, apply `references/external-capabilities.md` and `scripts/capability_engine.py --help`. This additive candidate registry is not a new skill, trust list, build gate or mandatory dependency. Preserve all existing functions and use existing source inspection, security and authorization policies.

@@ -553,3 +553,6 @@ Build Security Intelligence: [shared policy](policies/build-security-intelligenc
 
 ### Technical validation vs comparative certification
 A technically validated skill release requires the full technical gates and explicit review/authorization, not 7,840 independent model sessions. The full comparative protocol remains available and unchanged, separately budget-authorized. No model score or universal runtime compatibility is implied by technical release. See [candidate validation](docs/v8-candidate-validation.md) and [benchmark contract](policies/benchmark-contract.md).
+
+## Optional external capability registry (development)
+The existing skills and specialists can route relevant capability gaps to the additive [external capability registry](references/external-capabilities.md). Use `python3 scripts/capability_engine.py list`, `plan` or an explicitly authorized `refresh` with an external state path. Upstream observations are candidates for review, not automatic installations, trusted dependencies or a new build gate. The core remains functional without external providers.

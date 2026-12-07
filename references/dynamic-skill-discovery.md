@@ -33,3 +33,6 @@ No credentials, token forwarding, arbitrary hosts or redirects. API failures are
 For new capability gaps use [Universal Skill Discovery](universal-skill-discovery.md), the 18-source registry, optional public metadata APIs, scoped web research, authorized enterprise routes, ranking and cache. Existing GitHub/GitLab commands remain supported. No automatic provider-wide search.
 
 For general research, use [Universal Resource Discovery](universal-resource-discovery.md), not the skill-only route. Determine resource types from the actual user goal.
+
+## User-selected external capability registry
+For relevant gaps, use [external capability integration](external-capabilities.md) and `scripts/capability_engine.py plan DOMAIN --query KEYWORDS` to select candidate sources before the existing immutable discovery/inspection flow. The registry is not a trust list and does not constrain discovery of other sources. Optional refresh records upstream commit metadata only, with no installation or approval.

@@ -138,3 +138,6 @@ No upstream code or private cache is bundled; source and license review remain n
 ## AntiGem native plugin adapter — 2026-12-03
 - https://github.com/SantoshKurmi/antigem/blob/standalone/extension_docs/skills.md (blob ab761f990461aa9b6373238c8ce78fdbeb9b5345) — skills-only plugin layout, built-in get_skills/get_skill/get_skill_file and ZIP import.
 - https://github.com/SantoshKurmi/antigem/blob/standalone/extension_docs/README.md (blob 4ecf1ded7a5ea1a285cef0dd8a5782f1381e2bae) — manifest and native plugin workflow. No upstream runtime code copied. Actual host import not yet verified.
+
+## External capability candidates (2026-12-07)
+See [external capability registry](references/external-capabilities.json) and [integration contract](references/external-capabilities.md) for user-selected upstream leads, including earlier discussion sources. These are candidate references, not vendored code, audited dependencies, licensed assets or approved installations. Actual reuse requires immutable source inspection, license evidence and attribution. No upstream code copied in this increment.

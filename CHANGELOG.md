@@ -169,3 +169,7 @@ Release evidence: see the exact source commit, scoped integration observations a
 - Added Gradle graph task-name guard to generated workflow.
 - Added documented upstream inspiration and 20 local tests; no Android build executed.
 
+
+### Development — external capability integration
+- Add a task-scoped candidate registry for the user-selected upstream repositories and associated skills, with read-only bounded GitHub commit observation, interval-aware refresh and explicit Gitee host routing.
+- Preserve all 13 canonical skills, 25 role profiles, existing discovery and update interfaces, release policies and DEV_FIRST. No upstream files are vendored or automatically executed; no activation or comparative score implied.

@@ -1,0 +1,735 @@
+{
+  "schema": 1,
+  "note": "User-selected public leads, not audited, installed or approved dependencies. Open-world discovery remains available. Source identities are distinct; catalog counts are not inventories.",
+  "sources": [
+    {
+      "id": "android-official",
+      "provider": "github",
+      "repository": "android/skills",
+      "url": "https://github.com/android/skills",
+      "kind": "skill-library",
+      "domains": [
+        "development",
+        "architecture",
+        "performance",
+        "testing",
+        "security",
+        "build-release",
+        "data-network"
+      ],
+      "keywords": "android kotlin compose gradle agp r8 anr wear tv automotive xr litert camera billing",
+      "priority": 1,
+      "refresh_days": 1,
+      "usage": "prefer official platform guidance; verify exact SDK and host compatibility",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "skillspector",
+      "provider": "github",
+      "repository": "NVIDIA/SkillSpector",
+      "url": "https://github.com/NVIDIA/SkillSpector",
+      "kind": "tool",
+      "domains": [
+        "security",
+        "resource-discovery"
+      ],
+      "keywords": "skill audit prompt injection malware exfiltration supply chain scanner",
+      "priority": 1,
+      "refresh_days": 1,
+      "usage": "optional independently reviewed scanner; no automatic execution or certification",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "addy",
+      "provider": "github",
+      "repository": "addyosmani/agent-skills",
+      "url": "https://github.com/addyosmani/agent-skills",
+      "kind": "skill-library",
+      "domains": [
+        "architecture",
+        "development",
+        "testing"
+      ],
+      "keywords": "tdd code review specification engineering quality",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "compare production engineering practices with existing contracts",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "ecc",
+      "provider": "github",
+      "repository": "affaan-m/ECC",
+      "url": "https://github.com/affaan-m/ECC",
+      "kind": "skill-library",
+      "domains": [
+        "architecture",
+        "development",
+        "testing",
+        "security",
+        "resource-discovery"
+      ],
+      "keywords": "memory learning context orchestration hooks optimization",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "review specific patterns; reject automatic hooks and unapproved memory writes",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "wshobson",
+      "provider": "github",
+      "repository": "wshobson/agents",
+      "url": "https://github.com/wshobson/agents",
+      "kind": "skill-library",
+      "domains": [
+        "architecture",
+        "development",
+        "data-network",
+        "cross-platform",
+        "testing",
+        "security"
+      ],
+      "keywords": "agents plugins backend frontend orchestration",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "select individual specialist playbooks; no orchestrator replacement",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "jeffallan",
+      "provider": "github",
+      "repository": "Jeffallan/claude-skills",
+      "url": "https://github.com/Jeffallan/claude-skills",
+      "kind": "skill-library",
+      "domains": [
+        "architecture",
+        "development",
+        "cross-platform",
+        "data-network",
+        "testing",
+        "security"
+      ],
+      "keywords": "full stack backend api database cloud devops",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "use selected specialist guidance after source review",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "mattpocock",
+      "provider": "github",
+      "repository": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills",
+      "kind": "skill-library",
+      "domains": [
+        "architecture",
+        "development",
+        "testing"
+      ],
+      "keywords": "tdd debugging adr domain modeling engineering",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "already referenced; review deltas instead of duplication",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "caveman",
+      "provider": "github",
+      "repository": "JuliusBrussee/caveman",
+      "url": "https://github.com/JuliusBrussee/caveman",
+      "kind": "skill-library",
+      "domains": [
+        "architecture",
+        "resource-discovery"
+      ],
+      "keywords": "context compression tokens concise output proxy",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "measure context savings; never remove mandatory evidence or constraints",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "pua",
+      "provider": "github",
+      "repository": "tanweai/pua",
+      "url": "https://github.com/tanweai/pua",
+      "kind": "skill-library",
+      "domains": [
+        "development",
+        "testing"
+      ],
+      "keywords": "debugging persistence recovery diagnosis",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "reference bounded diagnostic methods only; no coercive instructions or unauthorized retries",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "nuwa",
+      "provider": "github",
+      "repository": "alchaincyf/nuwa-skill",
+      "url": "https://github.com/alchaincyf/nuwa-skill",
+      "kind": "skill-library",
+      "domains": [
+        "architecture",
+        "product"
+      ],
+      "keywords": "heuristics mental models decision reasoning",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "review decision methods; avoid persona imitation and unsupported claims",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "openclaw-catalog",
+      "provider": "github",
+      "repository": "VoltAgent/awesome-openclaw-skills",
+      "url": "https://github.com/VoltAgent/awesome-openclaw-skills",
+      "kind": "catalog",
+      "domains": [
+        "resource-discovery"
+      ],
+      "keywords": "openclaw automation connectors skills",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "index only; resolve original source and runtime support",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "agentic-catalog",
+      "provider": "github",
+      "repository": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills",
+      "kind": "skill-library",
+      "domains": [
+        "resource-discovery",
+        "architecture",
+        "development",
+        "security",
+        "testing"
+      ],
+      "keywords": "agent skills catalog playbooks",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "discover narrowly; no mass installation",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "voltagent-catalog",
+      "provider": "github",
+      "repository": "VoltAgent/awesome-agent-skills",
+      "url": "https://github.com/VoltAgent/awesome-agent-skills",
+      "kind": "catalog",
+      "domains": [
+        "resource-discovery"
+      ],
+      "keywords": "agent skills directory catalog official community",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "index only; resolve original source",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "cybersecurity",
+      "provider": "github",
+      "repository": "mukul975/Anthropic-Cybersecurity-Skills",
+      "url": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+      "kind": "skill-library",
+      "domains": [
+        "security",
+        "testing"
+      ],
+      "keywords": "defensive cybersecurity audit threat modeling compliance",
+      "priority": 2,
+      "refresh_days": 1,
+      "usage": "community source; defensive authorized scope only",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "taste",
+      "provider": "github",
+      "repository": "Leonxlnx/taste-skill",
+      "url": "https://github.com/Leonxlnx/taste-skill",
+      "kind": "skill-library",
+      "domains": [
+        "ui-ux",
+        "branding"
+      ],
+      "keywords": "visual design art direction interface",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "adapt platform-relevant visual criteria",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "hallmark",
+      "provider": "github",
+      "repository": "Nutlope/hallmark",
+      "url": "https://github.com/Nutlope/hallmark",
+      "kind": "skill-library",
+      "domains": [
+        "ui-ux",
+        "branding"
+      ],
+      "keywords": "design generic interface typography",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "review originality and visual quality; avoid conflicting rules",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "emil",
+      "provider": "github",
+      "repository": "emilkowalski/skills",
+      "url": "https://github.com/emilkowalski/skills",
+      "kind": "skill-library",
+      "domains": [
+        "ui-ux",
+        "performance",
+        "cross-platform"
+      ],
+      "keywords": "animation motion gestures interaction accessibility",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "already referenced; translate motion principles to target platform",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "huashu",
+      "provider": "github",
+      "repository": "alchaincyf/huashu-design",
+      "url": "https://github.com/alchaincyf/huashu-design",
+      "kind": "skill-library",
+      "domains": [
+        "ui-ux",
+        "branding",
+        "product"
+      ],
+      "keywords": "design prototype infographic visual styles",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "reference visual methods; review asset rights",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "unslop",
+      "provider": "github",
+      "repository": "heydamir/unslop",
+      "url": "https://github.com/heydamir/unslop",
+      "kind": "skill-library",
+      "domains": [
+        "ui-ux",
+        "branding"
+      ],
+      "keywords": "visual quality generic design review",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "use scoped critique; do not blindly redesign existing identity",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "ibelick",
+      "provider": "github",
+      "repository": "ibelick/ui-skills",
+      "url": "https://github.com/ibelick/ui-skills",
+      "kind": "skill-library",
+      "domains": [
+        "ui-ux",
+        "branding"
+      ],
+      "keywords": "ui constraints accessibility interaction design",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "adopt relevant rules, not web-only assumptions",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "gsap",
+      "provider": "github",
+      "repository": "greensock/gsap-skills",
+      "url": "https://github.com/greensock/gsap-skills",
+      "kind": "skill-library",
+      "domains": [
+        "ui-ux",
+        "cross-platform"
+      ],
+      "keywords": "web animation gsap motion",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "web/hybrid only; review GSAP licensing and dependencies",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "guizang",
+      "provider": "github",
+      "repository": "op7418/guizang-ppt-skill",
+      "url": "https://github.com/op7418/guizang-ppt-skill",
+      "kind": "skill-library",
+      "domains": [
+        "product",
+        "branding"
+      ],
+      "keywords": "presentation documentation html slides",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "optional presentation and documentation reference",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "llm-apps",
+      "provider": "github",
+      "repository": "Shubhamsaboo/awesome-llm-apps",
+      "url": "https://github.com/Shubhamsaboo/awesome-llm-apps",
+      "kind": "examples",
+      "domains": [
+        "architecture",
+        "development",
+        "data-network"
+      ],
+      "keywords": "ai llm rag agents models examples",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "reference architecture and implementations; verify dependencies",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "scientific",
+      "provider": "github",
+      "repository": "K-Dense-AI/scientific-agent-skills",
+      "url": "https://github.com/K-Dense-AI/scientific-agent-skills",
+      "kind": "skill-library",
+      "domains": [
+        "resource-discovery",
+        "architecture",
+        "data-network"
+      ],
+      "keywords": "science research analysis scientific tools",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "already referenced; use individual relevant scientific tools",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "orchestra",
+      "provider": "github",
+      "repository": "Orchestra-Research/AI-Research-SKILLs",
+      "url": "https://github.com/Orchestra-Research/AI-Research-SKILLs",
+      "kind": "skill-library",
+      "domains": [
+        "architecture",
+        "development",
+        "performance",
+        "data-network"
+      ],
+      "keywords": "ai research training inference machine learning optimization",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "select research methods and AI implementation references",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "private-gpt",
+      "provider": "github",
+      "repository": "zylon-ai/private-gpt",
+      "url": "https://github.com/zylon-ai/private-gpt",
+      "kind": "service",
+      "domains": [
+        "architecture",
+        "data-network",
+        "security"
+      ],
+      "keywords": "private rag local models retrieval document knowledge",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "optional separate service; verify privacy, model and hardware requirements",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "nature",
+      "provider": "github",
+      "repository": "Yuan1z0825/nature-skills",
+      "url": "https://github.com/Yuan1z0825/nature-skills",
+      "kind": "skill-library",
+      "domains": [
+        "resource-discovery",
+        "product"
+      ],
+      "keywords": "papers research citations scientific figures reviewer",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "review scholarly evidence and disable unreviewed auto-update hooks",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "companyos",
+      "provider": "github",
+      "repository": "kortix-ai/CompanyOS",
+      "url": "https://github.com/kortix-ai/CompanyOS",
+      "kind": "service",
+      "domains": [
+        "architecture",
+        "data-network",
+        "resource-discovery"
+      ],
+      "keywords": "persistent memory orchestration enterprise connectors",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "architecture reference; no autonomous enterprise writes",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "jeecg",
+      "provider": "github",
+      "repository": "jeecgboot/JeecgBoot",
+      "url": "https://github.com/jeecgboot/JeecgBoot",
+      "kind": "framework",
+      "domains": [
+        "architecture",
+        "development",
+        "data-network",
+        "cross-platform"
+      ],
+      "keywords": "java spring boot vue crud enterprise workflow backend",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "optional project framework; inspect edition/component licenses",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "gin-vue",
+      "provider": "github",
+      "repository": "flipped-aurora/gin-vue-admin",
+      "url": "https://github.com/flipped-aurora/gin-vue-admin",
+      "kind": "framework",
+      "domains": [
+        "architecture",
+        "development",
+        "data-network"
+      ],
+      "keywords": "go gin vue backend crud enterprise api",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "alternative backend framework; no mandatory stack",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "gamedev",
+      "provider": "github",
+      "repository": "gamedev-skills/awesome-gamedev-agent-skills",
+      "url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills",
+      "kind": "catalog",
+      "domains": [
+        "development",
+        "cross-platform",
+        "performance",
+        "testing"
+      ],
+      "keywords": "games godot unity unreal roblox graphics",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "find original engine-specific sources; no assumed game runtime",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "replica",
+      "provider": "github",
+      "repository": "Jakeschincariol/replica-skill",
+      "url": "https://github.com/Jakeschincariol/replica-skill",
+      "kind": "skill-library",
+      "domains": [
+        "architecture",
+        "development",
+        "testing",
+        "ui-ux",
+        "security"
+      ],
+      "keywords": "authorized recreation migration reverse engineering functional parity",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "use lawful functional analysis and validation; preserve rights",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "recordly",
+      "provider": "github",
+      "repository": "webadderallorg/Recordly",
+      "url": "https://github.com/webadderallorg/Recordly",
+      "kind": "tool",
+      "domains": [
+        "product",
+        "branding"
+      ],
+      "keywords": "screen recording video demo documentation",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "optional documentation tool; do not capture secrets",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "30-seconds",
+      "provider": "github",
+      "repository": "Chalarangelo/30-seconds-of-code",
+      "url": "https://github.com/Chalarangelo/30-seconds-of-code",
+      "kind": "examples",
+      "domains": [
+        "development"
+      ],
+      "keywords": "code snippets algorithms programming",
+      "priority": 4,
+      "refresh_days": 30,
+      "usage": "reference only; check exact license and test independently",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "app-ideas",
+      "provider": "github",
+      "repository": "florinpop17/app-ideas",
+      "url": "https://github.com/florinpop17/app-ideas",
+      "kind": "examples",
+      "domains": [
+        "product",
+        "development",
+        "testing"
+      ],
+      "keywords": "learning app ideas exercises",
+      "priority": 4,
+      "refresh_days": 30,
+      "usage": "reference only for learning and explicit prototypes",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "adhd",
+      "provider": "github",
+      "repository": "ayghri/i-have-adhd",
+      "url": "https://github.com/ayghri/i-have-adhd",
+      "kind": "skill-library",
+      "domains": [
+        "product"
+      ],
+      "keywords": "concise communication action oriented",
+      "priority": 4,
+      "refresh_days": 30,
+      "usage": "already adapted; optional presentation only; no health assumptions",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "insightpro",
+      "provider": "github",
+      "repository": "Einsia/InsightPro",
+      "url": "https://github.com/Einsia/InsightPro",
+      "kind": "research",
+      "domains": [
+        "resource-discovery",
+        "architecture"
+      ],
+      "keywords": "scientific knowledge hypotheses evidence autonomous research",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "research provider only; verify original publications and relevance",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "insightpro-plugin",
+      "provider": "github",
+      "repository": "liuhanzuo/InsightPro-plugins",
+      "url": "https://github.com/liuhanzuo/InsightPro-plugins",
+      "kind": "skill-library",
+      "domains": [
+        "resource-discovery",
+        "architecture"
+      ],
+      "keywords": "insightpro scientific plugin codex claude",
+      "priority": 3,
+      "refresh_days": 7,
+      "usage": "optional provider integration; review installer and API terms",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "jeecg-gitee",
+      "provider": "gitee",
+      "repository": "jeecg/JeecgBoot",
+      "url": "https://gitee.com/jeecg/JeecgBoot",
+      "kind": "framework",
+      "domains": [
+        "architecture",
+        "development",
+        "data-network"
+      ],
+      "keywords": "java spring boot vue enterprise code generation",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "alternate source; do not assume mirror identity",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "jeecg-skills",
+      "provider": "github",
+      "repository": "jeecgboot/skills",
+      "url": "https://github.com/jeecgboot/skills",
+      "kind": "skill-library",
+      "domains": [
+        "development",
+        "data-network",
+        "product"
+      ],
+      "keywords": "jeecg codegen bpmn forms report dashboard",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "select framework-specific skills only for matching stack",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "ruoyi",
+      "provider": "gitee",
+      "repository": "ageerle/ruoyi-ai",
+      "url": "https://gitee.com/ageerle/ruoyi-ai",
+      "kind": "framework",
+      "domains": [
+        "architecture",
+        "development",
+        "data-network",
+        "security"
+      ],
+      "keywords": "java spring boot langchain rag ai enterprise backend",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "optional AI backend; verify framework and component licenses",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "harmony",
+      "provider": "gitee",
+      "repository": "harmonyos-cases/cases",
+      "url": "https://gitee.com/harmonyos-cases/cases",
+      "kind": "examples",
+      "domains": [
+        "cross-platform",
+        "development",
+        "ui-ux",
+        "performance"
+      ],
+      "keywords": "harmonyos next arkts arkui huawei deveco openharmony hap",
+      "priority": 2,
+      "refresh_days": 7,
+      "usage": "distinct platform; verify example rights and toolchain; never assume APK",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "uiux-pro",
+      "provider": "github",
+      "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "kind": "skill-library",
+      "domains": [
+        "ui-ux",
+        "branding",
+        "cross-platform"
+      ],
+      "keywords": "design system typography colors tokens compose flutter react native",
+      "priority": 1,
+      "refresh_days": 7,
+      "usage": "review selected local design data and recommendation logic",
+      "trust": "CANDIDATE_ONLY"
+    }
+  ]
+}
