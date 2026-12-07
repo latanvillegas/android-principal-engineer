@@ -1,0 +1,31 @@
+name: Public Gitee and Codeberg validation
+on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/public-provider-validation.yml'
+      - 'scripts/verify_live_resources.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-provider-validation-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  direct-public-api:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify named public repositories with pinned content, without tokens or retries
+        run: python3 scripts/verify_live_resources.py --provider gitee --provider codeberg --output "$RUNNER_TEMP/public-provider-evidence.json"
+      - name: Retain actual evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-provider-evidence
+          path: ${{ runner.temp }}/public-provider-evidence.json
+          if-no-files-found: error

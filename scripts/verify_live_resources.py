@@ -21,7 +21,7 @@ PROBES={
     'gitee':('android','jeecg/JeecgBoot'),
     'gitea':('tea','gitea/tea'),
     'forgejo':('forgejo','forgejo/forgejo'),
-    'codeberg':('forgejo',None),
+    'codeberg':('documentation','Codeberg/Documentation'),
 }
 
 def failure(exc):
@@ -74,9 +74,9 @@ def verify(provider, *, gitea_token=None):
             if p=='gitee' and isinstance(data,list):
                 row['checks']['response_shape']={'raw_rows':len(data),'visibility_fields':[{k:x[k] for k in ('private','public','visibility','internal','fork','archived') if k in x} for x in data[:5]]}
             return data
-        # Gitee's named public repository route is independent of global discovery.
-        # Never use it as an automatic retry after an access restriction.
-        if provider == 'gitee':
+        # Named public repositories on Gitee and Codeberg are independent of global discovery.
+        # Never use this route as an automatic retry after an access restriction.
+        if provider in ('gitee', 'codeberg'):
             row['checks']['search']={'status':'NOT_RUN','reason':'DIRECT_REPOSITORY_PROBE'}
             repo=selected
         else:
@@ -101,7 +101,7 @@ def verify(provider, *, gitea_token=None):
             return row
         row['checks']['content']={'status':'PASS','commit':result['commit'],'path':result['path'],
                                   'blob_sha':result['blob_sha'],'sha256':result['sha256'],'bytes':len(result['content'].encode('utf-8'))}
-        row['status']='VERIFIED_DIRECT_SOURCE' if provider=='gitee' else 'VERIFIED_SEARCH_AND_SOURCE'
+        row['status']='VERIFIED_DIRECT_SOURCE' if provider in ('gitee','codeberg') else 'VERIFIED_SEARCH_AND_SOURCE'
     except (ValueError,OSError,KeyError,TypeError,AttributeError,UnicodeError) as exc:
         row['failure']=failure(exc)
     return row
