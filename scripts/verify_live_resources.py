@@ -18,7 +18,7 @@ import gitea_readonly_probe as authenticated
 PROBES={
     'github':('chrisbanes','chrisbanes/skills'),
     'gitlab':('gitlab cli','gitlab-org/cli'),
-    'gitee':('android',None),
+    'gitee':('android','jeecg/JeecgBoot'),
     'gitea':('tea','gitea/tea'),
     'forgejo':('forgejo','forgejo/forgejo'),
     'codeberg':('forgejo',None),
@@ -74,16 +74,19 @@ def verify(provider, *, gitea_token=None):
             if p=='gitee' and isinstance(data,list):
                 row['checks']['response_shape']={'raw_rows':len(data),'visibility_fields':[{k:x[k] for k in ('private','public','visibility','internal','fork','archived') if k in x} for x in data[:5]]}
             return data
-        result=r.search(provider,query,limit=5,fetch=real_fetch)
-        candidates=result['candidates']
-        if not candidates:
-            row['checks']['search']={'status':'EMPTY','candidate_count':0}
-            return row
-        row['checks']['search']={'status':'PASS','candidate_count':len(candidates),'repositories':[x['repository'] for x in candidates]}
-        if provider=='gitee':
-            row['status']='VERIFIED_METADATA_ONLY'
-            return row
-        repo=selected or candidates[0]['repository']
+        # Gitee's named public repository route is independent of global discovery.
+        # Never use it as an automatic retry after an access restriction.
+        if provider == 'gitee':
+            row['checks']['search']={'status':'NOT_RUN','reason':'DIRECT_REPOSITORY_PROBE'}
+            repo=selected
+        else:
+            result=r.search(provider,query,limit=5,fetch=real_fetch)
+            candidates=result['candidates']
+            if not candidates:
+                row['checks']['search']={'status':'EMPTY','candidate_count':0}
+                return row
+            row['checks']['search']={'status':'PASS','candidate_count':len(candidates),'repositories':[x['repository'] for x in candidates]}
+            repo=selected or candidates[0]['repository']
         row['repository']=repo
         row['checks']['transport']['last_stage']='tree'
         found=u.scan(provider,repo,'README',fetch=real_fetch,resource_kind='documentation')
@@ -98,7 +101,7 @@ def verify(provider, *, gitea_token=None):
             return row
         row['checks']['content']={'status':'PASS','commit':result['commit'],'path':result['path'],
                                   'blob_sha':result['blob_sha'],'sha256':result['sha256'],'bytes':len(result['content'].encode('utf-8'))}
-        row['status']='VERIFIED_SEARCH_AND_SOURCE'
+        row['status']='VERIFIED_DIRECT_SOURCE' if provider=='gitee' else 'VERIFIED_SEARCH_AND_SOURCE'
     except (ValueError,OSError,KeyError,TypeError,AttributeError,UnicodeError) as exc:
         row['failure']=failure(exc)
     return row

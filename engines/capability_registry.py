@@ -6,7 +6,7 @@ import json
 import re
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote
-from . import skill_discovery as discovery
+from . import skill_discovery as discovery, universal_discovery as universal
 
 ROOT_DOMAINS = frozenset(["architecture","development","performance","testing","security","build-release","data-network","resource-discovery","cross-platform","ui-ux","branding","product"])
 KINDS = frozenset(("skill-library", "catalog", "examples", "framework", "service", "tool", "research"))
@@ -106,29 +106,29 @@ def refresh(data, state, ids, *, now=None, fetch=None, force=False, limit=5):
     if not set(ids) <= set(by_id):
         raise ValueError("Unknown source ID")
     observations = checked_state(state, rows, now)
-    fetch = fetch or discovery.public_json
-    results, attempts, stopped = [], 0, False
+    fetch = fetch or universal.fetch_json
+    results, attempts, stopped = [], 0, set()
     for sid in ids:
         row, previous = by_id[sid], observations.get(sid)
         entry = {"id": sid, "url": row["url"], "previous_commit": previous["commit"] if previous else None}
         if previous and not force and now - parse_time(previous["checked_at"]) < dt.timedelta(days=row["refresh_days"]):
             entry["status"] = "NOT_DUE"
-        elif row["provider"] != "github":
-            entry["status"] = "ROUTE_REQUIRED"
-            entry["note"] = "Use an authorized read-only Gitee reader; no anonymous GitHub fallback or mirror assumption."
-        elif stopped:
+        elif row["provider"] in stopped:
             entry["status"] = "DEFERRED_PROVIDER_STOP"
         elif attempts >= limit:
             entry["status"] = "DEFERRED_BUDGET"
         else:
             attempts += 1
             try:
-                prefix, meta = discovery.context("github", row["repository"], fetch)
-                branch = meta.get("default_branch")
-                if not isinstance(branch, str) or not 1 <= len(branch) <= 200:
-                    raise ValueError("Missing default branch")
-                result = fetch("github", prefix + "/commits/" + quote(branch, safe=""))
-                commit = discovery.sha(result["sha"])
+                if row["provider"] == "gitee":
+                    prefix, meta, commit = universal.gitee_revision(row["repository"], fetch)
+                else:
+                    prefix, meta = discovery.context("github", row["repository"], fetch)
+                    branch = meta.get("default_branch")
+                    if not isinstance(branch, str) or not 1 <= len(branch) <= 200:
+                        raise ValueError("Missing default branch")
+                    result = fetch("github", prefix + "/commits/" + quote(branch, safe=""))
+                    commit = discovery.sha(result["sha"])
                 entry["commit"] = commit
                 entry["status"] = ("BASELINE_REVIEW_REQUIRED" if not previous else
                                    "UNCHANGED_METADATA" if previous["commit"] == commit else
@@ -137,7 +137,7 @@ def refresh(data, state, ids, *, now=None, fetch=None, force=False, limit=5):
                 observations[sid] = {"url": row["url"], "commit": commit, "checked_at": now.isoformat()}
             except (HTTPError, URLError, TimeoutError, OSError, ValueError, KeyError, TypeError):
                 # No retries, alternate credentials, provider switching or raw error disclosure.
-                stopped = True
+                stopped.add(row['provider'])
                 entry["status"] = "BLOCKED_PROVIDER"
         results.append(entry)
     return {"status": "METADATA_ONLY", "attempted_sources": attempts, "results": results,

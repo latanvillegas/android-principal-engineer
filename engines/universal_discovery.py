@@ -261,11 +261,63 @@ def forge_context(provider,repo,fetch):
             and meta.get('internal') is not True and meta.get('visibility') in (None,'public'),'Expected selected public repository')
     return prefix,meta
 
+def gitee_context(repo, fetch=None):
+    """Read a named public Gitee repository, independently of global search."""
+    fetch = fetch or fetch_json
+    original.repo_name(repo, 'github')  # same owner/repository path grammar
+    prefix = 'repos/' + repo
+    meta = fetch('gitee', prefix)
+    require(isinstance(meta, dict) and isinstance(meta.get('full_name'), str)
+            and meta['full_name'].casefold() == repo.casefold()
+            and meta.get('private') is False and meta.get('public') is True
+            and meta.get('internal') not in (True, 'true', 'internal')
+            and meta.get('visibility') in (None, 'public'), 'Expected selected public Gitee repository')
+    return prefix, meta
+
+def gitee_revision(repo, fetch=None):
+    fetch = fetch or fetch_json
+    prefix, meta = gitee_context(repo, fetch)
+    branch = meta.get('default_branch')
+    require(isinstance(branch, str) and 1 <= len(branch) <= 200, 'Missing default branch')
+    commit = fetch('gitee', prefix + '/commits/' + quote(branch, safe=''))
+    ref = original.sha(commit['sha'])
+    return prefix, meta, ref
+
+def gitee_scan(repo, query, fetch=None, *, resource_kind='skill'):
+    resources.kind(resource_kind)
+    query = keywords(query)
+    fetch = fetch or fetch_json
+    prefix, meta, ref = gitee_revision(repo, fetch)
+    data = fetch('gitee', prefix + '/git/trees/' + ref + '?recursive=1')
+    original.sha(data['sha'])
+    rows = data['tree']
+    require(isinstance(rows, list) and len(rows) <= 100000, 'Invalid or oversized Gitee tree')
+    partial = data.get('truncated') is not False
+    matches, seen = [], set()
+    for item in rows:
+        require(isinstance(item, dict), 'Invalid Gitee tree entry')
+        path = item.get('path', '')
+        if item.get('type') != 'blob' or item.get('mode') not in ('100644', '100755') or not resources.match(path, resource_kind):
+            continue
+        if not all(w in path.casefold() or w in repo.casefold() for w in query.casefold().split()) or path in seen:
+            continue
+        seen.add(path)
+        matches.append({'path': path, 'blob_sha': original.sha(item['sha']), 'commit': ref,
+                        'kind': resources.classify(path), 'status': 'UNREVIEWED_SKILL' if resource_kind == 'skill' else 'UNREVIEWED_RESOURCE'})
+        if len(matches) == 100:
+            partial = True
+            break
+    return {'status': 'DISCOVERY_ONLY', 'provider': 'gitee', 'repository': repo,
+            'commit': ref, 'checked_at': original.checked(), 'matches': matches, 'partial': partial,
+            'archived': bool(meta.get('archived')), 'note': 'Named public repository at pinned commit; global search is independent. No execution.'}
+
 def scan(provider,repo,query,fetch=None,*,resource_kind='skill'):
     resources.kind(resource_kind)
     entry(provider)
     if provider in ('github','gitlab'):
         return original.scan(provider,repo,query,fetch or fetch_json,resource_kind=resource_kind)
+    if provider == 'gitee':
+        return gitee_scan(repo, query, fetch, resource_kind=resource_kind)
     if provider not in FORGE:
         return {'status':'ROUTE_REQUIRED','provider':provider,'repository':repo,
                 'note':'Use actual authorized read-only tools to locate SKILL.md and pin source identity; no bundled source-inspection adapter.'}
@@ -302,11 +354,11 @@ def inspect(provider,repo,commit,path,blob_sha,fetch=None,*,resource=False):
     entry(provider); commit=original.sha(commit); path=resources.path_value(path) if resource else original.source_path(path); blob_sha=original.sha(blob_sha)
     if provider in ('github','gitlab'):
         return original.inspect(provider,repo,commit,path,blob_sha,fetch or fetch_json,resource=resource)
-    if provider not in FORGE:
+    if provider not in FORGE and provider != 'gitee':
         return {'status':'ROUTE_REQUIRED','provider':provider,'repository':repo,
                 'note':'Use an authorized source reader and independently verify the selected immutable revision and license.'}
     fetch=fetch or fetch_json
-    prefix,meta=forge_context(provider,repo,fetch)
+    prefix,meta=gitee_context(repo,fetch) if provider == 'gitee' else forge_context(provider,repo,fetch)
     data=fetch(provider,prefix+'/contents/'+quote(path,safe='/')+'?'+urlencode({'ref':commit}))
     require(data.get('type')=='file' and data.get('mode') in (None,'100644','100755')
             and data.get('path')==path and data.get('sha')==blob_sha and data.get('encoding')=='base64','Unexpected source identity')

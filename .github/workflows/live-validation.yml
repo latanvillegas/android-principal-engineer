@@ -28,7 +28,7 @@ on:
         type: boolean
         default: false
       include_gitee:
-        description: Explicitly diagnose Gitee public API (not a required integration)
+        description: Explicitly verify a named public Gitee repository (not global search)
         type: boolean
         default: false
       include_codeberg:
@@ -66,7 +66,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check explicitly selected unverified APIs without retries
+      - name: Check explicitly selected public APIs without retries
         env:
           INCLUDE_GITEE: ${{ inputs.include_gitee }}
           INCLUDE_CODEBERG: ${{ inputs.include_codeberg }}
@@ -76,7 +76,14 @@ jobs:
           args=()
           if [[ "$INCLUDE_GITEE" == true ]]; then args+=(--provider gitee); fi
           if [[ "$INCLUDE_CODEBERG" == true ]]; then args+=(--provider codeberg); fi
-          python3 scripts/verify_live_resources.py "${args[@]}"
+          python3 scripts/verify_live_resources.py "${args[@]}" --output "$RUNNER_TEMP/optional-provider-evidence.json"
+      - name: Retain optional provider evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: optional-provider-evidence
+          path: ${{ runner.temp }}/optional-provider-evidence.json
+          if-no-files-found: error
   release-smoke:
     if: github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea)
     runs-on: ubuntu-24.04

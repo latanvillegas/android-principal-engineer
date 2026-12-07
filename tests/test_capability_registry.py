@@ -54,12 +54,18 @@ class ExternalCapabilityTests(unittest.TestCase):
 
     def test_blocked_provider_retains_previous_and_stops(self):
         first = c.refresh(self.data, self.empty, ["android-official"], now=NOW, fetch=self.fetch(A))
-        def fail(*_):
-            raise URLError("fixture")
+        def fail(provider, path):
+            if provider == "github":
+                raise URLError("fixture")
+            if "/commits/" in path:
+                return {"sha": B}
+            return {"full_name": path.removeprefix("repos/"), "private": False,
+                    "public": True, "default_branch": "master"}
         report = c.refresh(self.data, first["state"], ["android-official", "ecc", "harmony"], now=NOW+dt.timedelta(days=1), fetch=fail)
-        self.assertEqual([x["status"] for x in report["results"]], ["BLOCKED_PROVIDER", "DEFERRED_PROVIDER_STOP", "ROUTE_REQUIRED"])
-        self.assertEqual(report["state"], first["state"])
-        self.assertEqual(report["attempted_sources"], 1)
+        self.assertEqual([x["status"] for x in report["results"]], ["BLOCKED_PROVIDER", "DEFERRED_PROVIDER_STOP", "BASELINE_REVIEW_REQUIRED"])
+        self.assertEqual(report["state"]["observations"]["android-official"], first["state"]["observations"]["android-official"])
+        self.assertEqual(report["state"]["observations"]["harmony"]["commit"], B)
+        self.assertEqual(report["attempted_sources"], 2)
 
     def test_budget_and_untrusted_registry(self):
         result = c.refresh(self.data, self.empty, ["ecc", "addy"], now=NOW, fetch=self.fetch(A), limit=1)
