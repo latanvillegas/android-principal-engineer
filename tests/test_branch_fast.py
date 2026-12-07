@@ -64,3 +64,26 @@ class BranchFastTests(unittest.TestCase):
             self.assertIn('¿Qué APK quieres compilar en esta rama: Release (predeterminada) o Debug?',text)
             self.assertIn('Wait for the answer',text)
             self.assertIn('Never infer Debug',text)
+
+    def test_compose_uses_direct_pinned_compiler_resolution(self):
+        import re
+        with tempfile.TemporaryDirectory() as d:
+            native = create_project.generate(Path(d)/'native','Native','org.example.nativeapp','native')
+            compose = create_project.generate(Path(d)/'compose','Compose','org.example.composeapp','compose')
+            native_settings = (native/'settings.gradle.kts').read_text()
+            compose_settings = (compose/'settings.gradle.kts').read_text()
+            root = (compose/'build.gradle.kts').read_text()
+            app = (compose/'app/build.gradle.kts').read_text()
+            self.assertEqual(native_settings, (ROOT/'templates/native-kotlin/settings.gradle.kts').read_text())
+            self.assertNotIn('compose-compiler-gradle-plugin', native_settings)
+            self.assertIn('requested.id.id == "org.jetbrains.kotlin.plugin.compose"', compose_settings)
+            self.assertIn('requested.version?.let', compose_settings)
+            self.assertIn('useModule("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$version")', compose_settings)
+            self.assertIn('RepositoriesMode.FAIL_ON_PROJECT_REPOS', compose_settings)
+            self.assertIn('include(":app")', compose_settings)
+            self.assertIn('repositories { google(); mavenCentral(); gradlePluginPortal() }', compose_settings)
+            kotlin = re.search(r'kotlin-gradle-plugin:([0-9.]+)"', root).group(1)
+            compiler = re.search(r'id\("org\.jetbrains\.kotlin\.plugin\.compose"\) version "([0-9.]+)"', root).group(1)
+            self.assertEqual(compiler, kotlin)
+            self.assertIn('id("org.jetbrains.kotlin.plugin.compose")', app)
+            self.assertIn('buildFeatures { compose = true }', app)

@@ -110,7 +110,12 @@ class ModularSkillTests(unittest.TestCase):
             result = subprocess.run([sys.executable, str(dest/'scripts/skill_engine.py'), 'resource-sources'],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(len(json.loads(result.stdout)['sources']), 33)
+            sources = json.loads(result.stdout)['sources']
+            self.assertEqual(len(sources), 32)
+            ids = {source['id'] for source in sources}
+            self.assertEqual(len(ids), 32)
+            self.assertNotIn('codeberg', ids)
+            self.assertTrue({'github','gitlab','gitea','gitee','forgejo'} <= ids)
 
     def test_route_build_and_all_profiles(self):
         for profile in M.PROFILES:

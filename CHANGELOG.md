@@ -176,3 +176,7 @@ Release evidence: see the exact source commit, scoped integration observations a
 
 ## Dev provider maintenance — 2026-12-07
 - Remove Codeberg from active discovery routes, HTTP adapters, live-probe selections and workflows after repeated service failures. Preserve the other providers, authenticated GitHub validation, and real Gitee source/hash checks. Historical evidence remains in prior commits and runs.
+
+## Dev validation maintenance — 2026-12-07
+- Update installed resource discovery contract to 32 unique destinations, requiring all five retained repository providers and excluding Codeberg.
+- Resolve the Compose compiler directly using the exact Kotlin-aligned plugin version in a Compose-only settings overlay. Preserve the existing toolchain and real release validation; add generator regression coverage.
