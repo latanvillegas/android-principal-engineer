@@ -1,5 +1,16 @@
 buildscript {
     repositories { google(); mavenCentral(); gradlePluginPortal() }
+    // Security-maintenance pins for the buildscript classpath only.
+    // Do not add these libraries to application runtime dependencies.
+    configurations.getByName("classpath").resolutionStrategy.force(
+        "com.google.guava:guava:33.8.0-jre",
+        "org.apache.commons:commons-lang3:3.22.0",
+        "org.bitbucket.b_c:jose4j:0.9.7",
+        "org.bouncycastle:bcpkix-jdk18on:1.87",
+        "org.bouncycastle:bcprov-jdk18on:1.87",
+        "org.bouncycastle:bcutil-jdk18on:1.87",
+        "org.jdom:jdom2:2.0.6.1"
+    )
     dependencies { classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0") }
 }
 plugins {

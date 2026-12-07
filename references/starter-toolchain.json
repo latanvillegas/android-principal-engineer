@@ -12,5 +12,14 @@
   "activity_compose": "1.12.4",
   "junit": "4.13.2",
   "gradle_wrapper_sha256": "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8",
-  "gradle_bin_sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
+  "gradle_bin_sha256": "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b",
+  "buildscript_security": {
+    "com.google.guava:guava": "33.8.0-jre",
+    "org.apache.commons:commons-lang3": "3.22.0",
+    "org.bitbucket.b_c:jose4j": "0.9.7",
+    "org.bouncycastle:bcpkix-jdk18on": "1.87",
+    "org.bouncycastle:bcprov-jdk18on": "1.87",
+    "org.bouncycastle:bcutil-jdk18on": "1.87",
+    "org.jdom:jdom2": "2.0.6.1"
+  }
 }

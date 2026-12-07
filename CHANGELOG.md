@@ -191,3 +191,5 @@ Release evidence: see the exact source commit, scoped integration observations a
 - Synchronize modular capability references and prepare scoped dependency inventory, CycloneDX SBOM and OSV results for the synthetic starter and Python CI. No host certification, licensing grant, promotion or publication implied.
 
 - First isolated Python SCA identified advisory matches on the runner's pip 24.0; pin and verify the official pip 26.3 wheel before installing test dependencies, lock the observed transitive et-xmlfile version and check installed dependency consistency. Keep the real audit gate enabled.
+
+- Remediate seven buildscript advisory matches with seven aligned stable classpath-only pins (six affected modules plus bcutil). Verify effective selected versions and retain resolved dependency edges. No application dependency change; real Native/Compose and SCA evidence remain mandatory.

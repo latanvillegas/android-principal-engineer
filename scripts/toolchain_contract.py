@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def verify(root=ROOT):
     root = Path(root)
     pins = json.loads((root/'references/starter-toolchain.json').read_text(encoding='utf-8'))
-    expected = {'schema','gradle','kotlin','agp','jdk','compile_sdk','target_sdk','min_sdk','build_tools','compose_bom','activity_compose','junit','gradle_wrapper_sha256','gradle_bin_sha256'}
+    expected = {'schema','gradle','kotlin','agp','jdk','compile_sdk','target_sdk','min_sdk','build_tools','compose_bom','activity_compose','junit','gradle_wrapper_sha256','gradle_bin_sha256','buildscript_security'}
     if set(pins) != expected or pins['schema'] != 1:
         raise ValueError('Invalid starter toolchain manifest')
     for key in ('gradle','kotlin','agp','build_tools','compose_bom','activity_compose','junit'):
@@ -21,6 +21,18 @@ def verify(root=ROOT):
     for key in ('gradle_wrapper_sha256','gradle_bin_sha256'):
         if not re.fullmatch(r'[0-9a-f]{64}',pins[key]):
             raise ValueError('Invalid checksum: '+key)
+    security = pins['buildscript_security']
+    expected_security = {'com.google.guava:guava', 'org.apache.commons:commons-lang3',
+                         'org.bitbucket.b_c:jose4j', 'org.bouncycastle:bcpkix-jdk18on',
+                         'org.bouncycastle:bcprov-jdk18on', 'org.bouncycastle:bcutil-jdk18on',
+                         'org.jdom:jdom2'}
+    if not isinstance(security,dict) or set(security) != expected_security:
+        raise ValueError('Invalid buildscript security pin set')
+    for version in security.values():
+        if not isinstance(version,str) or not re.fullmatch(r'[0-9]+(?:\.[0-9]+){1,3}(?:-jre)?',version):
+            raise ValueError('Non-stable security pin')
+    if len({v for k,v in security.items() if k.startswith('org.bouncycastle:')}) != 1:
+        raise ValueError('Bouncy Castle versions must remain aligned')
     def text(path):
         return (root/path).read_text(encoding='utf-8')
     def matches(path, pattern, expected_values):
@@ -30,6 +42,9 @@ def verify(root=ROOT):
         base='templates/'+ui+'/'
         path=base+'build.gradle.kts'
         matches(path,r'kotlin-gradle-plugin:([^"]+)"',[pins['kotlin']])
+        block = re.search(r'configurations\.getByName\("classpath"\)\.resolutionStrategy\.force\(([^)]*)\)',text(path),re.S)
+        if block is None or re.findall(r'"([^"]+)"',block.group(1)) != [k+':'+v for k,v in security.items()]:
+            raise ValueError('Buildscript security pin drift: '+path)
         matches(path,r'id\("com\.android\.application"\) version "([^"]+)"',[pins['agp']])
         if ui=='jetpack-compose':
             matches(path,r'id\("org\.jetbrains\.kotlin\.plugin\.compose"\) version "([^"]+)"',[pins['kotlin']])

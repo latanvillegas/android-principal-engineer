@@ -29,6 +29,16 @@ def maven_components(data):
         raise ValueError('Missing buildscript dependencies')
     return list(out.values())
 
+def verify_buildscript_security(data, pins):
+    """Validate actual selected versions, not just declared overrides."""
+    rows = data['scopes'][':buildscript:classpath']
+    versions = {}
+    for row in rows:
+        versions.setdefault(row['group']+':'+row['name'],set()).add(row['version'])
+    for coordinate, version in pins.items():
+        if versions.get(coordinate) != {version}:
+            raise ValueError('Missing or mismatched resolved security pin: '+coordinate)
+
 def python_components(distributions=None):
     rows = importlib.metadata.distributions() if distributions is None else distributions
     out = {}
@@ -96,7 +106,10 @@ def main():
         else:
             if args.maven.is_symlink() or not args.maven.is_file() or args.maven.stat().st_size > 1024*1024:
                 raise ValueError('Unsafe or oversized inventory')
-            cs=maven_components(json.loads(args.maven.read_text(encoding='utf-8'))); scope='synthetic-maven-scopes'
+            data=json.loads(args.maven.read_text(encoding='utf-8'))
+            cs=maven_components(data); scope='synthetic-maven-scopes'
+            pins=json.loads((Path(__file__).resolve().parents[1]/'references/starter-toolchain.json').read_text(encoding='utf-8'))
+            verify_buildscript_security(data,pins['buildscript_security'])
         bom=inventory(cs,scope)
         commit=os.environ.get('GITHUB_SHA')
         if commit is not None and not re.fullmatch(r'[0-9a-f]{40}',commit):

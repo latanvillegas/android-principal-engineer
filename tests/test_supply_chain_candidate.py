@@ -38,3 +38,15 @@ class CandidateSupplyChainTests(unittest.TestCase):
         with patch.object(A.supply_chain,'query',side_effect=AssertionError('unexpected network')):
             cs=A.python_components([SimpleNamespace(metadata={'Name':'Example'},version='1.0')])
             self.assertEqual(len(A.inventory(cs,'fixture')['components']),1)
+
+    def test_resolved_buildscript_security_pins(self):
+        pins={'org.example:lib':'2.0'}
+        data={'scopes':{':buildscript:classpath':[{'group':'org.example','name':'lib','version':'2.0'}]}}
+        A.verify_buildscript_security(data,pins)
+        for version in ('1.0','3.0'):
+            data['scopes'][':buildscript:classpath'][0]['version']=version
+            with self.assertRaises(ValueError):
+                A.verify_buildscript_security(data,pins)
+        data['scopes'][':buildscript:classpath']=[]
+        with self.assertRaises(ValueError):
+            A.verify_buildscript_security(data,pins)
