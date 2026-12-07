@@ -148,6 +148,17 @@ class ModularSkillTests(unittest.TestCase):
             result = M.route(['ui-ux'], 'STANDARD', 'LOCAL', root=orchestrator)
             self.assertEqual(result['skills'][0]['instruction_source'], 'SIBLING')
 
+    def test_installed_toolchain_contract(self):
+        from toolchain_contract import verify
+        with tempfile.TemporaryDirectory() as d:
+            dest, = I.install_many('codex', d, ['android-principal-engineer'])
+            self.assertEqual(verify(dest), verify(ROOT))
+            for rel in I.TOOLCHAIN_WORKFLOWS:
+                self.assertEqual((dest/rel).read_bytes(), (ROOT/rel).read_bytes())
+            (dest/I.TOOLCHAIN_WORKFLOWS[0]).unlink()
+            with self.assertRaises(FileNotFoundError):
+                verify(dest)
+
     def test_selective_install_and_fallback(self):
         with tempfile.TemporaryDirectory() as d:
             dest, = I.install_many('codex', d, ['android-branding'])

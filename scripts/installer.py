@@ -11,6 +11,9 @@ NAME = 'android-principal-engineer'
 ROUTES = {'codex': '.agents/skills', 'claude-code': '.claude/skills', 'copilot': '.github/skills', 'portable': 'skills'}
 CORE_DIRS = ('agents', 'engines', 'policies', 'prompts', 'references', 'scripts', 'templates', 'adapters', 'docs', 'benchmarks', 'evals')
 CORE_FILES = ('AGENTS.md', 'SOURCES.md', 'SECURITY.md', 'CHANGELOG.md', 'README.md')
+# Static inputs of toolchain_contract.py; not active workflows in an installed skill.
+TOOLCHAIN_WORKFLOWS = ('.github/workflows/live-validation.yml',
+                       '.github/workflows/portable-runtime-validation.yml')
 IGNORE = shutil.ignore_patterns('__pycache__', '*.pyc', '.git')
 
 
@@ -34,6 +37,9 @@ def materialize(name, dest):
     dest.mkdir()
     copy_checked(source, dest/'SKILL.md')
     for rel in CORE_DIRS + CORE_FILES:
+        copy_checked(ROOT/rel, dest/rel)
+    for rel in TOOLCHAIN_WORKFLOWS:
+        (dest/rel).parent.mkdir(parents=True, exist_ok=True)
         copy_checked(ROOT/rel, dest/rel)
     # Shared legacy contract stays a reference, never a second discoverable SKILL.md.
     copy_checked(ROOT/'SKILL.md', dest/'LEGACY-CONTRACT.md')
