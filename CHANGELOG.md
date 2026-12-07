@@ -173,3 +173,6 @@ Release evidence: see the exact source commit, scoped integration observations a
 ### Development — external capability integration
 - Add a task-scoped candidate registry for the user-selected upstream repositories and associated skills, with read-only bounded GitHub commit observation, interval-aware refresh and explicit Gitee host routing.
 - Preserve all 13 canonical skills, 25 role profiles, existing discovery and update interfaces, release policies and DEV_FIRST. No upstream files are vendored or automatically executed; no activation or comparative score implied.
+
+## Dev provider maintenance — 2026-12-07
+- Remove Codeberg from active discovery routes, HTTP adapters, live-probe selections and workflows after repeated service failures. Preserve the other providers, authenticated GitHub validation, and real Gitee source/hash checks. Historical evidence remains in prior commits and runs.

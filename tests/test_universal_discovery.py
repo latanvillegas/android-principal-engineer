@@ -8,7 +8,7 @@ from engines import universal_discovery as u
 
 class UniversalDiscoveryTests(unittest.TestCase):
     def test_all_sources_and_profiles(self):
-        self.assertEqual(len(u.registry()['sources']),18)
+        self.assertEqual(len(u.registry()['sources']),17)
         for profile in u.BUDGETS:
             r=u.plan({'gap':'missing','keywords':'android compose'},profile)
             self.assertEqual(r['sources'][0]['id'],'skills-sh')
@@ -18,7 +18,7 @@ class UniversalDiscoveryTests(unittest.TestCase):
         self.assertEqual(u.plan({'gap':'missing','keywords':'Android','purpose':'legacy'},'STANDARD')['sources'][0]['id'],'sourceforge')
         self.assertEqual(u.plan({'gap':'missing','keywords':'pipeline','purpose':'enterprise','authorized_enterprise_sources':['bitbucket']},'ENTERPRISE')['sources'][0]['id'],'bitbucket')
     def test_forge_and_gitee_search(self):
-        for provider in ('gitea','forgejo','codeberg','gitee'):
+        for provider in ('gitea','forgejo','gitee'):
             host=u.SOURCES[provider][4]
             def fake(p,path):
                 self.assertEqual(p,provider)
@@ -150,4 +150,15 @@ class ObservedProviderRoutingTests(unittest.TestCase):
         by_id={x['id']:x for x in plan['sources']}
         self.assertEqual(by_id['gitee']['route'],'web')
         self.assertNotIn('codeberg',by_id)
-        self.assertEqual(u.entry('codeberg')['api_evidence'],'BLOCKED_HTTP_429')
+        self.assertNotIn('codeberg',u.SOURCES)
+        with self.assertRaises(ValueError):
+            u.entry('codeberg')
+        from unittest.mock import patch
+        with patch.object(u,'build_opener') as opener:
+            with self.assertRaises(ValueError):
+                u.fetch_json('codeberg','repos/example/repository')
+            opener.assert_not_called()
+        with self.assertRaises(ValueError):
+            u.search('codeberg','Android',fetch=lambda *_: self.fail('Removed provider must not be queried'))
+        with self.assertRaises(ValueError):
+            u.scan('codeberg','demo/project','README',fetch=lambda *_: self.fail('Removed provider must not be queried'))

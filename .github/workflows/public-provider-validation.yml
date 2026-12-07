@@ -1,4 +1,4 @@
-name: Public Gitee and Codeberg validation
+name: Public Gitee validation
 on:
   push:
     branches: [dev]
@@ -21,7 +21,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify named public repositories with pinned content, without tokens or retries
-        run: python3 scripts/verify_live_resources.py --provider gitee --provider codeberg --output "$RUNNER_TEMP/public-provider-evidence.json"
+        run: python3 scripts/verify_live_resources.py --provider gitee --output "$RUNNER_TEMP/public-provider-evidence.json"
       - name: Retain actual evidence even on failure
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

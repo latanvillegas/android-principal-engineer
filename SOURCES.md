@@ -100,7 +100,7 @@ Reviewed on 2026-12-01. No external implementation is vendored.
 ## Universal discovery references
 - https://skills.sh/ and https://gitverse.ru/marketplace/skills — specialized catalogs.
 - https://docs.gitea.com/api/operations/repo-search/ — repository search; https://docs.gitea.com/api/operations/get-tree/ — tree API; https://docs.gitea.com/api/operations/repo-get-single-commit/ — commit API; https://docs.gitea.com/api/operations/repo-get-contents/ — source API.
-- https://forgejo.org/docs/latest/user/api/usage/ — Forgejo instance API; Codeberg uses Forgejo. Fixed public instances are not guaranteed reachable.
+- https://forgejo.org/docs/latest/user/api/usage/ — Forgejo instance API. Fixed public instances are not guaranteed reachable.
 - https://gitee.com/api/v5/swagger and https://gitee.com/openeuler/go-gitee/blob/3284d947aa89e38815cb6ffd3cdfe40566e512aa/docs/SearchApi.md — Gitee repository search documentation; anonymous live access not established.
 - https://sourcecraft.dev/, https://gitflic.ru/, https://gitcode.com/, https://atomgit.com/, https://sourceforge.net/ — public research routes, not bundled HTTP adapters.
 - https://azure.microsoft.com/products/devops, https://bitbucket.org/, https://help.aliyun.com/en/yunxiao/, https://coding.net/ — authorized workspace routes; no bundled authenticated adapter.

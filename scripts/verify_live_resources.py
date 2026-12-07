@@ -22,7 +22,6 @@ PROBES={
     'gitee':('android','jeecg/JeecgBoot'),
     'gitea':('tea','gitea/tea'),
     'forgejo':('forgejo','forgejo/forgejo'),
-    'codeberg':('documentation','Codeberg/Documentation'),
 }
 
 def failure(exc):
@@ -60,7 +59,7 @@ def verify(provider, *, gitea_token=None, github_token=None):
               'AUTHENTICATED_PUBLIC_GITHUB' if github_token is not None else 'ANONYMOUS_PUBLIC_HTTP')
         cache={}
         row['checks']['transport']={'requests':0,'cache_hits':0,'last_stage':'search','mode':mode,
-                                    'timeout_seconds':45 if provider=='codeberg' else 15}
+                                    'timeout_seconds':15}
         def real_fetch(p,route):
             key=(p,route)
             if key in cache:
@@ -88,9 +87,9 @@ def verify(provider, *, gitea_token=None, github_token=None):
             if p=='gitee' and isinstance(data,list):
                 row['checks']['response_shape']={'raw_rows':len(data),'visibility_fields':[{k:x[k] for k in ('private','public','visibility','internal','fork','archived') if k in x} for x in data[:5]]}
             return data
-        # Named public repositories on Gitee and Codeberg are independent of global discovery.
+        # Named public repositories on Gitee are independent of global discovery.
         # Never use this route as an automatic retry after an access restriction.
-        if provider in ('gitee', 'codeberg'):
+        if provider == 'gitee':
             row['checks']['search']={'status':'NOT_RUN','reason':'DIRECT_REPOSITORY_PROBE'}
             repo=selected
         else:
@@ -115,7 +114,7 @@ def verify(provider, *, gitea_token=None, github_token=None):
             return row
         row['checks']['content']={'status':'PASS','commit':result['commit'],'path':result['path'],
                                   'blob_sha':result['blob_sha'],'sha256':result['sha256'],'bytes':len(result['content'].encode('utf-8'))}
-        row['status']='VERIFIED_DIRECT_SOURCE' if provider in ('gitee','codeberg') else 'VERIFIED_SEARCH_AND_SOURCE'
+        row['status']='VERIFIED_DIRECT_SOURCE' if provider == 'gitee' else 'VERIFIED_SEARCH_AND_SOURCE'
     except (ValueError,OSError,KeyError,TypeError,AttributeError,UnicodeError) as exc:
         row['failure']=failure(exc)
     return row

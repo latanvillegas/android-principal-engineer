@@ -27,7 +27,6 @@ SOURCES = {
     'gitflic': ('GitFlic','repository','web','https://gitflic.ru/','gitflic.ru',None),
     'gitea': ('Gitea','repository','api','https://gitea.com/','gitea.com','https://gitea.com/api/v1/'),
     'forgejo': ('Forgejo','repository','api','https://code.forgejo.org/','code.forgejo.org','https://code.forgejo.org/api/v1/'),
-    'codeberg': ('Codeberg','repository','api','https://codeberg.org/','codeberg.org','https://codeberg.org/api/v1/'),
     'sourceforge': ('SourceForge','legacy','web','https://sourceforge.net/','sourceforge.net',None),
     'azure-devops': ('Azure DevOps','enterprise','authorized','https://azure.microsoft.com/products/devops','dev.azure.com',None),
     'bitbucket': ('Bitbucket','enterprise','authorized','https://bitbucket.org/','bitbucket.org',None),
@@ -35,12 +34,12 @@ SOURCES = {
     'coding-net': ('Coding.net','enterprise','authorized','https://coding.net/','coding.net',None),
 }
 BUDGETS={'FAST':(3,2),'STANDARD':(6,3),'PRODUCTION':(10,5),'ENTERPRISE':(10,5)}
-FORGE = {'gitea','forgejo','codeberg'}
+FORGE = {'gitea','forgejo'}
 # Historical observations, not a guarantee of future availability.
 API_EVIDENCE = {
     'github': 'OBSERVED_SEARCH_AND_SOURCE', 'gitlab': 'OBSERVED_SEARCH_AND_SOURCE',
     'gitea': 'OBSERVED_SEARCH_AND_SOURCE', 'forgejo': 'OBSERVED_SEARCH_AND_SOURCE',
-    'gitee': 'UNVERIFIED_EMPTY_RESPONSE', 'codeberg': 'BLOCKED_HTTP_429',
+    'gitee': 'OBSERVED_DIRECT_SOURCE_SEARCH_UNVERIFIED',
 }
 
 def keywords(value):
@@ -57,7 +56,7 @@ def entry(provider):
     return {'id':provider,'name':name,'category':category,'route':route,'site':site,
             'api_base':api,'scope':host,'status':'POTENTIAL_SOURCE',
             'api_evidence':API_EVIDENCE.get(provider,'NOT_APPLICABLE'),
-            'automatic_route':'web' if provider=='gitee' else ('deferred' if provider=='codeberg' else route)}
+            'automatic_route':'web' if provider=='gitee' else route}
 
 def registry():
     return {'status':'SOURCE_REGISTRY','sources':[entry(k) for k in SOURCES],
@@ -106,7 +105,7 @@ def fetch_json(provider,path):
     require(api is not None and isinstance(path,str) and not path.startswith('/') and '://' not in path,'Invalid fixed API route')
     req=Request(api+path,headers={'Accept':'application/json','User-Agent':'android-principal-engineer-skill-discovery'})
     # No redirect, auth, browser cookies, or arbitrary hosts.
-    with build_opener(original.NoRedirect()).open(req,timeout=45 if provider=='codeberg' else 15) as r:
+    with build_opener(original.NoRedirect()).open(req,timeout=15) as r:
         require(r.geturl()==req.full_url,'Unexpected response URL')
         raw=r.read(original.MAX_BYTES+1)
         require(len(raw)<=original.MAX_BYTES,'Response exceeds byte budget')
