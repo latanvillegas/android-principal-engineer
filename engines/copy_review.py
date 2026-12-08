@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 from collections import Counter
-from xml.etree import ElementTree as ET
+from .safe_xml import parse_xml
 from .brand import profile_name
 from .common import require
 
@@ -35,9 +35,9 @@ def signature(text):
 
 def resources(path):
     path=Path(path); require(path.is_file() and path.stat().st_size<=1024*1024,'Bounded resource file required')
-    raw=path.read_bytes(); require(not re.search(br'<!\s*(DOCTYPE|ENTITY)',raw,re.I),'DTD/entity prohibited')
-    try: root=ET.fromstring(raw)
-    except ET.ParseError as exc: raise ValueError('Invalid resource XML') from exc
+    with path.open('rb') as handle:
+        raw=handle.read(1024*1024+1)
+    root=parse_xml(raw, max_bytes=1024*1024)
     require(root.tag=='resources','Expected Android resources')
     data={}
     for child in root:

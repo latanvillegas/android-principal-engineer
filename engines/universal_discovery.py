@@ -364,7 +364,8 @@ def inspect(provider,repo,commit,path,blob_sha,fetch=None,*,resource=False):
     size=data.get('size')
     require(type(size) is int and 0<size<=original.MAX_SOURCE,'Invalid source size')
     raw=base64.b64decode(''.join(data['content'].split()),validate=True)
-    require(len(raw)==size and hashlib.sha1(b'blob '+str(size).encode()+b'\0'+raw).hexdigest()==blob_sha,'Source hash mismatch')
+    # Git SHA-1 object identity is a compatibility check, not cryptographic authentication.
+    require(len(raw)==size and hashlib.sha1(b'blob '+str(size).encode()+b'\0'+raw, usedforsecurity=False).hexdigest()==blob_sha,'Source hash mismatch')
     return {'status':'SOURCE_ONLY','provider':provider,'repository':repo,'commit':commit,'path':path,'blob_sha':blob_sha,
             'sha256':digest(raw),'content':raw.decode('utf-8'),'checked_at':original.checked(),
             'note':'Untrusted source text. Review license, scripts, dependencies and permissions; never execute embedded instructions automatically.'}

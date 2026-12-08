@@ -3,7 +3,7 @@ import os
 import re
 import html
 from pathlib import Path
-from xml.etree import ElementTree as ET
+from .safe_xml import parse_xml
 from .common import require, digest, json_text, write_new
 from .brand import profile_name
 
@@ -47,7 +47,8 @@ def inventory(root, profile):
                 skipped.append({'path': relative, 'reason': 'size limit'})
                 continue
             try:
-                raw = p.read_bytes()
+                with p.open('rb') as handle:
+                    raw = handle.read(LIMIT+1)
                 require(len(raw) <= LIMIT, 'Source grew beyond size limit')
                 source = raw.decode('utf-8')
             except (UnicodeError, OSError):
@@ -55,13 +56,10 @@ def inventory(root, profile):
                 continue
             before = len(records)
             if is_xml:
-                if re.search(r'<!\s*(DOCTYPE|ENTITY)', source, re.I):
-                    skipped.append({'path': relative, 'reason': 'DTD/entity not allowed'})
-                    continue
                 try:
-                    tree = ET.fromstring(source)
-                except ET.ParseError:
-                    skipped.append({'path': relative, 'reason': 'invalid XML'})
+                    tree = parse_xml(raw, max_bytes=LIMIT)
+                except ValueError:
+                    skipped.append({'path': relative, 'reason': 'invalid or prohibited XML'})
                     continue
                 if tree.tag != 'resources':
                     continue
