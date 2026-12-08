@@ -4,6 +4,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+- Bound external CLI output during capture, discard diagnostic stderr, enforce per-response JSON budgets, reduce run pagination incrementally, and stream APK artifact ZIPs to a private temporary file with exact size, digest and bounded directory checks. CLI-backed Git inspection, optional CLI discovery and remote artifact verification require a POSIX host; pure offline parsing and HTTP discovery remain available.
+
 - Harden trusted evaluation capture: reject oversized input before execution, bound stdin and stdout under one POSIX deadline, check and record adapter SHA-256, reject writable-by-others adapters, and fail closed on non-POSIX live collection (planning and offline review remain supported). Ignore inherited Git overrides in reviewed local inspection and reject ambiguous ADB serials.
 
 - Adopt Apache License 2.0 with explicit owner authorization and rights confirmation on 2026-12-07. Preserve the complete license and attribution notice in local installations, ChatGPT, AntiGem and Portable distributions; add byte-for-byte packaging regression checks. No historical release, tag or main update.

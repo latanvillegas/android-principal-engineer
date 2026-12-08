@@ -5,12 +5,21 @@ ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT/'scripts'))
 import engine as E,release_manager as R
 SHA='a'*40; CERT='b'*64; HASH='c'*64
 run={'head_sha':SHA,'event':'workflow_dispatch','path':E.WORKFLOW,'head_repository':{'full_name':'o/r'},'status':'completed','conclusion':'success'}
+
+def stream_api(run, artifacts, archive):
+    responses=iter((run,artifacts))
+    def api(path, binary=False, **kwargs):
+        if binary:
+            return kwargs['output'].write(archive)
+        return next(responses)
+    return api
+
 class ReleaseManagerTests(unittest.TestCase):
     def test_remote_encrypted_transfer(self):
         b=io.BytesIO()
         with zipfile.ZipFile(b,'w') as z: z.writestr('app-release.apk',b'fixture')
         archive=b.getvalue(); a={'name':E.ARTIFACT,'id':9,'expired':False,'size_in_bytes':len(archive),'digest':'sha256:'+hashlib.sha256(archive).hexdigest()}; rows=[{'name':'internal-encrypted-transfer','expired':True},a]
-        with patch.object(E,'gh_api',side_effect=[run,{'total_count':2,'artifacts':rows},archive]):
+        with patch.object(E,'gh_api',side_effect=stream_api(run,{'total_count':2,'artifacts':rows},archive)):
             self.assertEqual(E.verify_remote('o/r',SHA,7,hashlib.sha256(b'fixture').hexdigest())['status'],'REMOTE_ARTIFACT_MATCHED')
         with patch.object(E,'gh_api',side_effect=[run,{'total_count':3,'artifacts':rows+[{'name':'unexpected'}]}]):
             with self.assertRaises(ValueError): E.verify_remote('o/r',SHA,7,hashlib.sha256(b'fixture').hexdigest())

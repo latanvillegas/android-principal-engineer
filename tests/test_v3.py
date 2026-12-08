@@ -8,6 +8,15 @@ E=load('engine', ROOT/'scripts/engine.py')
 V=load('release', ROOT/'templates/native-kotlin/.github/release-tools/release_apk.py')
 G=load('gen',ROOT/'scripts/create_project.py')
 CERT='ab'*32; SHA='a'*40
+
+def stream_api(run, artifacts, archive):
+    responses=iter((run,artifacts))
+    def api(path, binary=False, **kwargs):
+        if binary:
+            return kwargs['output'].write(archive)
+        return next(responses)
+    return api
+
 class EngineTests(unittest.TestCase):
     def test_detect(self):
         with tempfile.TemporaryDirectory() as d:
@@ -54,11 +63,11 @@ class AdditionalTests(unittest.TestCase):
         archive=b.getvalue(); digest=hashlib.sha256(b'abc').hexdigest()
         run={'head_sha':SHA,'event':'workflow_dispatch','path':E.WORKFLOW,'head_repository':{'full_name':'o/r'},'status':'completed','conclusion':'success'}
         artifacts={'total_count':1,'artifacts':[{'name':E.ARTIFACT,'id':10,'expired':False,'size_in_bytes':len(archive),'digest':'sha256:'+hashlib.sha256(archive).hexdigest()}]}
-        with patch.object(E,'gh_api',side_effect=[run,artifacts,archive]): self.assertEqual(E.verify_remote('o/r',SHA,1,digest)['status'],'REMOTE_ARTIFACT_MATCHED')
-        with patch.object(E,'gh_api',side_effect=[run,artifacts,archive]):
+        with patch.object(E,'gh_api',side_effect=stream_api(run,artifacts,archive)): self.assertEqual(E.verify_remote('o/r',SHA,1,digest)['status'],'REMOTE_ARTIFACT_MATCHED')
+        with patch.object(E,'gh_api',side_effect=stream_api(run,artifacts,archive)):
             with self.assertRaises(ValueError): E.verify_remote('o/r',SHA,1,'c'*64)
         artifacts['artifacts'][0]['digest']='sha256:'+'0'*64
-        with patch.object(E,'gh_api',side_effect=[run,artifacts,archive]):
+        with patch.object(E,'gh_api',side_effect=stream_api(run,artifacts,archive)):
             with self.assertRaises(ValueError): E.verify_remote('o/r',SHA,1,digest)
     def test_supply_chain(self):
         S=load('supply',ROOT/'scripts/supply_chain.py'); data=[{'group':'org.example','name':'demo','version':'1.0'}]

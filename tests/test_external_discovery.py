@@ -27,7 +27,7 @@ class ExternalDiscoveryTests(unittest.TestCase):
                           {'visibility': 'public', 'private': True},
                           {'private': False}]}
         with patch.object(E.shutil, 'which', return_value='/trusted/gh'), patch.object(
-                E.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, json.dumps(data).encode(), b'')) as run:
+                E, 'capture_bytes', return_value=json.dumps(data).encode()) as run:
             result = E.github_search_json('github', self.path)
         self.assertEqual(result['items'], [data['items'][0]])
         self.assertEqual(run.call_args.args[0], ['/trusted/gh', 'api', '--hostname', 'github.com',
@@ -39,26 +39,26 @@ class ExternalDiscoveryTests(unittest.TestCase):
         for path in ('repos/private/repo', 'https://example.com/search/repositories',
                      self.path.replace('is%3Apublic', 'is%3Aprivate'),
                      self.path + '&page=2'):
-            with self.subTest(path=path), patch.object(E.subprocess, 'run') as run:
+            with self.subTest(path=path), patch.object(E, 'capture_bytes') as run:
                 with self.assertRaises(ValueError):
                     E.github_search_json('github', path)
                 run.assert_not_called()
 
     def test_no_install_or_fallback_when_missing_or_failed(self):
-        with patch.object(E.shutil, 'which', return_value=None), patch.object(E.subprocess, 'run') as run:
+        with patch.object(E.shutil, 'which', return_value=None), patch.object(E, 'capture_bytes') as run:
             with self.assertRaises(ValueError):
                 E.catalog_find('android testing')
             run.assert_not_called()
         with patch.object(E.shutil, 'which', return_value='/trusted/gh'), patch.object(
-                E.subprocess, 'run', return_value=subprocess.CompletedProcess([], 1, b'', b'secret')) as run:
-            with self.assertRaisesRegex(ValueError, 'External search failed'):
+                E, 'capture_bytes', side_effect=ValueError('External CLI failed')) as run:
+            with self.assertRaisesRegex(ValueError, 'External CLI failed'):
                 E.github_search_json('github', self.path)
             self.assertEqual(run.call_count, 1)
 
     def test_catalog_find_no_credentials_forwarded(self):
         with patch.dict(os.environ, {'GH_TOKEN':'secret', 'NPM_TOKEN':'secret'}), patch.object(
                 E.shutil, 'which', return_value='/trusted/skills'), patch.object(
-                E.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, b'example skill', b'')) as run:
+                E, 'capture_bytes', return_value=b'example skill') as run:
             result = E.catalog_find('android testing')
         self.assertEqual(result['status'], 'CATALOG_OUTPUT_ONLY')
         self.assertEqual(run.call_args.args[0], ['/trusted/skills', 'find', 'android testing'])
@@ -68,7 +68,7 @@ class ExternalDiscoveryTests(unittest.TestCase):
         self.assertEqual(result['output'], 'example skill')
 
     def test_catalog_rejects_unsafe_query(self):
-        with patch.object(E.subprocess, 'run') as run:
+        with patch.object(E, 'capture_bytes') as run:
             for query in ('--help', 'https://example.com', 'android; echo secret'):
                 with self.subTest(query=query), self.assertRaises(ValueError):
                     E.catalog_find(query)
@@ -78,7 +78,7 @@ class ExternalDiscoveryTests(unittest.TestCase):
         data = {'items': [{'visibility': 'public', 'private': False, 'full_name': 'example/android',
                           'html_url': 'https://github.com/example/android', 'description': 'Room library'}]}
         with patch.object(E.shutil, 'which', return_value='/trusted/gh'), patch.object(
-                E.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, json.dumps(data).encode(), b'')):
+                E, 'capture_bytes', return_value=json.dumps(data).encode()):
             result = R.search('github', 'android room', 10, 'library', fetch=E.github_search_json)
         self.assertEqual(result['status'], 'DISCOVERY_ONLY')
         self.assertEqual(result['candidates'][0]['repository'], 'example/android')
@@ -96,7 +96,7 @@ if __name__ == '__main__':
 class RankedTransportTests(unittest.TestCase):
     def test_stars_sort_is_bounded_public_search_only(self):
         path='search/repositories?'+urlencode({'q':'android media3 sdk is:public archived:false','per_page':30,'sort':'stars','order':'desc'})
-        with patch.object(E.shutil,'which',return_value='/trusted/gh'), patch.object(E.subprocess,'run',return_value=subprocess.CompletedProcess([],0,b'{"items":[]}',b'')) as run:
+        with patch.object(E.shutil,'which',return_value='/trusted/gh'), patch.object(E,'capture_bytes',return_value=b'{"items":[]}') as run:
             self.assertEqual(E.github_search_json('github',path)['items'],[])
             self.assertEqual(run.call_count,1)
             with self.assertRaises(ValueError):
