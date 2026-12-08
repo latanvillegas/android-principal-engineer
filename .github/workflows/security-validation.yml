@@ -14,7 +14,6 @@ jobs:
         scanner: [bandit, semgrep]
     env:
       SCANNER: ${{ matrix.scanner }}
-      EVIDENCE_DIR: ${{ runner.temp }}/sast-evidence
       SEMGREP_SEND_METRICS: 'off'
       SEMGREP_ENABLE_VERSION_CHECK: 'false'
     steps:
@@ -25,6 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          EVIDENCE_DIR="$RUNNER_TEMP/sast-evidence"
           mkdir -p "$EVIDENCE_DIR"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git rev-parse HEAD > "$EVIDENCE_DIR/source-commit.txt"
@@ -43,6 +43,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          EVIDENCE_DIR="$RUNNER_TEMP/sast-evidence"
           bin="$RUNNER_TEMP/sast-venv/bin"
           report="$EVIDENCE_DIR/report.json"
           "$bin/$SCANNER" --version > "$EVIDENCE_DIR/scanner-version.txt" 2>&1
