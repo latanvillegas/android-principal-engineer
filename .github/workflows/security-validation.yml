@@ -1,0 +1,86 @@
+name: Specialized static security validation
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sast:
+    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        scanner: [bandit, semgrep]
+    env:
+      SCANNER: ${{ matrix.scanner }}
+      EVIDENCE_DIR: ${{ runner.temp }}/sast-evidence
+      SEMGREP_SEND_METRICS: 'off'
+      SEMGREP_ENABLE_VERSION_CHECK: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare isolated scanner
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE_DIR"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD > "$EVIDENCE_DIR/source-commit.txt"
+          git ls-files > "$EVIDENCE_DIR/tracked-files.txt"
+          python3 -m venv "$RUNNER_TEMP/sast-venv"
+          py="$RUNNER_TEMP/sast-venv/bin/python"
+          case "$SCANNER" in
+            bandit) package=bandit==1.9.4 ;;
+            semgrep) package=semgrep==1.188.0 ;;
+            *) exit 2 ;;
+          esac
+          "$py" -m pip --isolated install --index-url https://pypi.org/simple --only-binary=:all: "$package"
+          "$py" -m pip check
+          "$py" -m pip freeze --all > "$EVIDENCE_DIR/scanner-environment.txt"
+      - name: Scan repository locally without suppressing findings
+        shell: bash
+        run: |
+          set -euo pipefail
+          bin="$RUNNER_TEMP/sast-venv/bin"
+          report="$EVIDENCE_DIR/report.json"
+          "$bin/$SCANNER" --version > "$EVIDENCE_DIR/scanner-version.txt" 2>&1
+          if [ "$SCANNER" = bandit ]; then
+            set +e
+            "$bin/bandit" -r . -x ./.git --ignore-nosec -f json -o "$report" > "$EVIDENCE_DIR/scan.log" 2>&1
+            rc=$?
+            set -e
+          else
+            # Fetch public rule data, keep the exact bytes for reproducibility,
+            # then scan locally. No API token, managed scan or source upload.
+            curl --fail --silent --show-error --location --max-time 90 https://semgrep.dev/c/p/python -o "$EVIDENCE_DIR/python-rules.yml"
+            curl --fail --silent --show-error --location --max-time 90 https://semgrep.dev/c/p/security-audit -o "$EVIDENCE_DIR/security-audit-rules.yml"
+            (cd "$EVIDENCE_DIR" && sha256sum *-rules.yml > rules.sha256)
+            set +e
+            "$bin/semgrep" scan --config "$EVIDENCE_DIR/python-rules.yml" --config "$EVIDENCE_DIR/security-audit-rules.yml" --metrics off --disable-version-check --disable-nosem --strict --error --json --output "$report" . > "$EVIDENCE_DIR/scan.log" 2>&1
+            rc=$?
+            set -e
+          fi
+          printf '%s\n' "$rc" > "$EVIDENCE_DIR/exit-code.txt"
+          python3 - "$report" <<'PY'
+          import json, sys
+          from pathlib import Path
+          data = json.loads(Path(sys.argv[1]).read_text())
+          if not isinstance(data.get("results"), list) or not isinstance(data.get("errors"), list):
+              raise SystemExit("Invalid or incomplete scanner report")
+          print("Findings:", len(data["results"]))
+          print("Reported errors:", len(data["errors"]))
+          if data["results"] or data["errors"]:
+              raise SystemExit("Review required: findings or scanner errors")
+          PY
+          test "$rc" -eq 0
+      - name: Retain scanner evidence even when findings block the job
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: sast-${{ matrix.scanner }}
+          path: ${{ runner.temp }}/sast-evidence/
+          if-no-files-found: error
