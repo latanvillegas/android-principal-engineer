@@ -48,6 +48,9 @@ def export(output, root=ROOT):
         'manifest_version': 3, 'id': PLUGIN_ID, 'name': 'Android Principal Engineer',
         'version': plugin_version, 'description': '13 Android engineering skills; no worker or additional permissions.'
     }, indent=2)+'\n').encode())
+    # Root licensing notices are data only, not discoverable skills or runtime code.
+    for relative in ('LICENSE', 'NOTICE'):
+        put(relative, read(relative))
     shared = []
     for directory in ('policies', 'references', 'agents'):
         for path in sorted((root/directory).rglob('*.md')):

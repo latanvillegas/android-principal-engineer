@@ -16,7 +16,7 @@ Released v8.0.0 is the annotated tag resolving to 078e4fffeb87afc75bc83c5f5c9860
 
 ## Licensing
 
-The audited repository tree has no LICENSE/COPYING/NOTICE at its root. Public visibility is not a license grant. The source owner must choose and approve redistribution terms and confirm contributor rights before a new public release; do not invent a license or assign it on the owner's behalf. The 43 registered upstream entries are candidate references, not bundled code. Review the exact upstream license, NOTICE and redistribution obligations before adoption. Package metadata/license declarations are evidence for review, not legal clearance. Record the decision and required notices for all distributed components; absence of license evidence is unresolved.
+On 2026-12-07 the owner explicitly approved Apache License 2.0 and confirmed the requested distribution rights. The earlier candidate lacked a project license; the current candidate includes the complete standard [LICENSE](../LICENSE) and [NOTICE](../NOTICE). Preserve these files in all distribution packages and modular installations. Attribution and adaptation history remain in SOURCES.md. The 43 upstream entries are candidate references, not bundled implementations. No upstream redistribution rights, patent ownership or independent legal clearance are inferred. Dependencies fetched at build or runtime retain their own licenses. Review actual package bytes, third-party content and applicable notices before passing license_review; the owner's confirmation is not an independent contributor-rights audit. No historical release or tag is altered.
 
 ## Promotion
 

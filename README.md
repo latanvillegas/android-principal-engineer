@@ -495,7 +495,7 @@ See [SOURCES.md](SOURCES.md) for the full attribution record and technical refer
 
 ### License and usage
 
-The repository is publicly visible, but no project license has been assigned yet. Public visibility does not itself grant permission to redistribute, modify or sublicense the code. Respect the applicable rights of the project owner and upstream authors; obtain permission where required. No license is inferred from the licenses of referenced projects.
+The project material covered by the contributors' rights is licensed under [Apache License 2.0](LICENSE) (SPDX: `Apache-2.0`), as authorized by the owner on 2026-12-07. See [NOTICE](NOTICE) and [SOURCES.md](SOURCES.md) for attribution. Independent third-party dependencies and trademarks retain their own terms; referenced projects are not granted a license by this repository. Existing historical releases and tags are not rewritten.
 
 ---
 

@@ -4,6 +4,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+- Adopt Apache License 2.0 with explicit owner authorization and rights confirmation on 2026-12-07. Preserve the complete license and attribution notice in local installations, ChatGPT, AntiGem and Portable distributions; add byte-for-byte packaging regression checks. No historical release, tag or main update.
+
 ## [8.0.0] - 2026-12-06
 
 Technical release target; publication requires the verified tag and six verified assets. Comparative certification: NOT_RUN (0 of 7,840 planned sessions). Previous stable baseline: v7.1.1. Preserve the 13 modules, 25 roles, installer layout and production application signing/authorization rules. Intentional operating-contract changes: default local build profiling and fail-closed branch signing credential protection; authorized public Build Scan only. Opt-outs and migration are documented. No claim of universal runtime compatibility or comparative performance.

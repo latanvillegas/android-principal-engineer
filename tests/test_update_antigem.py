@@ -54,6 +54,8 @@ class UpdateAndAntiGemTests(unittest.TestCase):
             result = U.update('codex', d, repair_candidate=True)
             self.assertEqual(result['status'], 'UPDATED')
             self.assertEqual(verify(dest), verify(ROOT))
+            for name in ('LICENSE','NOTICE'):
+                self.assertEqual((dest/name).read_bytes(), (ROOT/name).read_bytes())
             previous = Path(result['backup'])/'previous'/dest.name
             self.assertEqual((previous/'custom-notes.txt').read_text(), 'keep me')
             self.assertFalse((previous/installer.TOOLCHAIN_WORKFLOWS[0]).exists())
@@ -94,6 +96,8 @@ class UpdateAndAntiGemTests(unittest.TestCase):
                 self.assertNotIn('background',m)
                 self.assertNotIn('permissions',m)
                 self.assertNotIn('mcp_tools',m)
+                for name in ('LICENSE','NOTICE'):
+                    self.assertEqual(z.read(name), (ROOT/name).read_bytes())
                 self.assertEqual(len([n for n in z.namelist() if n.startswith('skills/') and n.count('/')==1]),13)
                 self.assertIn('skills/android-resource-discovery/policies/multi-skill-contract.md',z.namelist())
                 self.assertIn(b'get_skill_file',z.read('skills/android-resource-discovery.md'))
