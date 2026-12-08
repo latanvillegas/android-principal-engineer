@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 jobs:
+  specialized-static-security:
+    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/security-validation.yml
+    permissions:
+      contents: read
   python-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
