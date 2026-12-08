@@ -191,6 +191,8 @@ def artifact_hash(data):
     with zipfile.ZipFile(stream) as z:
         infos=z.infolist(); require(len(infos)==1 and infos[0].filename=='app-release.apk','Artifact must contain one exact APK')
         i=infos[0]; require(0<i.file_size<=MAX_APK and not i.is_dir() and (i.external_attr>>16)&0o170000 != 0o120000,'Invalid APK entry')
+        require(i.compress_type in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED) and not i.flag_bits&1,
+                'Unsupported or encrypted APK compression')
         with z.open(i) as stream: digest=hashlib.file_digest(stream,'sha256').hexdigest()
         return {'sha256':digest,'size_bytes':i.file_size}
 

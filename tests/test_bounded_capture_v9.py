@@ -69,6 +69,16 @@ class BoundedCaptureTests(unittest.TestCase):
                 engine.artifact_hash(bytes(corrupt))
             parser.assert_not_called()
 
+    def test_archive_rejects_unbounded_compression_before_open(self):
+        for method in (zipfile.ZIP_BZIP2,zipfile.ZIP_LZMA):
+            with self.subTest(method=method), io.BytesIO() as out:
+                with zipfile.ZipFile(out,'w',compression=method) as z:
+                    z.writestr('app-release.apk',b'x'*1024)
+                with patch.object(zipfile.ZipFile,'open') as entry:
+                    with self.assertRaisesRegex(ValueError,'Unsupported or encrypted'):
+                        engine.artifact_hash(out.getvalue())
+                    entry.assert_not_called()
+
     def test_pagination_checks_all_pages_without_retaining_raw_payloads(self):
         base={'head_sha':'a'*40,'event':'workflow_dispatch','path':engine.WORKFLOW,'head_repository':{'full_name':'o/r'},'status':'completed','conclusion':'success'}
         first={'total_count':101,'workflow_runs':[dict(base,id=i) for i in range(1,101)]}
