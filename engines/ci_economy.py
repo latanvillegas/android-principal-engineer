@@ -1,10 +1,11 @@
 """Conservative Git tree comparison and non-binding duration forecasting."""
-import math, re, statistics, subprocess
+import math, os, re, statistics, subprocess
 from pathlib import Path
 from .common import require,number,digest,json_text
 
 def git(root,*args):
-    return subprocess.run(['git','--no-replace-objects','-C',str(root),*args],check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=20).stdout
+    env={k:v for k,v in os.environ.items() if not k.upper().startswith('GIT_')}
+    return subprocess.run(['git','--no-replace-objects','--no-pager','-c','core.fsmonitor=false','-C',str(root),*args],env=env,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=20).stdout
 
 def commit(value):
     require(isinstance(value,str) and re.fullmatch('[0-9a-f]{40}',value),'Full lowercase Git SHA required'); return value

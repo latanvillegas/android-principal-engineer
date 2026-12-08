@@ -18,7 +18,8 @@ def repo_id(repo):
     return repo
 
 def git(root,*args):
-    return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.PIPE,timeout=30).decode().strip()
+    env={k:v for k,v in os.environ.items() if not k.upper().startswith('GIT_')}
+    return subprocess.check_output(['git','--no-replace-objects','--no-pager','-c','core.fsmonitor=false','-C',str(root),*args],env=env,stderr=subprocess.PIPE,timeout=30).decode().strip()
 def detect(root):
     root=Path(root); require(root.is_dir(),'Project directory is missing')
     kinds=[]

@@ -4,6 +4,8 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+- Harden trusted evaluation capture: reject oversized input before execution, bound stdin and stdout under one POSIX deadline, check and record adapter SHA-256, reject writable-by-others adapters, and fail closed on non-POSIX live collection (planning and offline review remain supported). Ignore inherited Git overrides in reviewed local inspection and reject ambiguous ADB serials.
+
 - Adopt Apache License 2.0 with explicit owner authorization and rights confirmation on 2026-12-07. Preserve the complete license and attribution notice in local installations, ChatGPT, AntiGem and Portable distributions; add byte-for-byte packaging regression checks. No historical release, tag or main update.
 
 ## [8.0.0] - 2026-12-06

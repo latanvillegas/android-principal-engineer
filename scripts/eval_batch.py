@@ -84,7 +84,10 @@ def run_batch(commit,runtime,version_arm,adapter,adapter_sha,destination,max_ses
         # Verify exact adapter bytes immediately before each authorized invocation.
         if file_sha(adapter)!=adapter_sha:
             stop_reason="ADAPTER_CHANGED"; break
-        result=collect(req,adapter,folder,min(timeout,remaining))
+        try:
+            result=collect(req,adapter,folder,min(timeout,remaining),expected_adapter_sha=adapter_sha)
+        except (ValueError,OSError):
+            stop_reason="ADAPTER_OR_COLLECTION_REJECTED"; break
         results.append({"id":req["id"],"status":result["status"],"capture_failure":result.get("capture_failure")})
         if result["status"]!="TRACE_CAPTURED_UNGRADED":
             stop_reason="CAPTURE_BLOCKED"; break

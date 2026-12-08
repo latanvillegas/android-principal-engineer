@@ -10,7 +10,7 @@ def meminfo(text):
     return {'pss_kib':int(m[0])}
 
 def sample(serial,package):
-    if not re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}',serial) or not re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)+',package): raise ValueError('Invalid serial or package')
+    if not re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}',serial) or serial.startswith('-') or not re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)+',package): raise ValueError('Invalid serial or package')
     cmd=['adb','-s',serial,'shell','dumpsys','meminfo',package]
     p=subprocess.run(cmd,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=30)
     return {'package':package,'metrics':meminfo(p.stdout),'note':'Single PSS snapshot of an existing process, not peak RAM; independently establish release identity and workload.'}

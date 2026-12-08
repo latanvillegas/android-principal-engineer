@@ -2,6 +2,7 @@
 import base64
 import datetime
 import json
+import os
 import re
 import shutil
 import stat
@@ -79,8 +80,14 @@ def validate(root):
             'note':'Metadata and local reference validation only; no runtime compliance or safety certification.'}
 
 
+def git_command(root,*args):
+    return ['git','--no-replace-objects','--no-pager','-c','core.fsmonitor=false','-C',str(root),*args]
+
+def git_environment():
+    return {k:v for k,v in os.environ.items() if not k.upper().startswith('GIT_')}
+
 def git(root,*args):
-    return subprocess.check_output(['git','-C',str(root),*args],timeout=30)
+    return subprocess.check_output(git_command(root,*args),env=git_environment(),timeout=30)
 
 
 def package(root,destination):
@@ -96,7 +103,7 @@ def package(root,destination):
     with tempfile.TemporaryDirectory(dir=dest.parent) as td:
         stage=Path(td)/'package.zip'
         with stage.open('xb') as handle:
-            subprocess.run(['git','-C',str(root),'archive','--format=zip',commit,'--',*allowed],stdout=handle,check=True,timeout=60)
+            subprocess.run(git_command(root,'archive','--format=zip',commit,'--',*allowed),env=git_environment(),stdout=handle,check=True,timeout=60)
         require(stage.stat().st_size<=64*1024*1024,'Archive exceeds byte limit')
         with zipfile.ZipFile(stage) as z:
             entries=z.infolist()
