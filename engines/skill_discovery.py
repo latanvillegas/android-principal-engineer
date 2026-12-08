@@ -156,7 +156,8 @@ def inspect(provider,repo,commit,path,blob_sha,fetch=None,*,resource=False):
     size=data.get('size')
     require(type(size) is int and 0<size<=MAX_SOURCE and data.get('encoding')=='base64','Invalid or oversized skill source')
     raw=base64.b64decode(''.join(data['content'].split()),validate=True)
-    require(len(raw)==size and hashlib.sha1(b'blob '+str(size).encode()+b'\0'+raw).hexdigest()==blob_sha,'Git source hash mismatch')
+    # Git SHA-1 object identity is a compatibility check, not cryptographic authentication.
+    require(len(raw)==size and hashlib.sha1(b'blob '+str(size).encode()+b'\0'+raw, usedforsecurity=False).hexdigest()==blob_sha,'Git source hash mismatch')
     if provider=='gitlab' and data.get('content_sha256'):
         require(digest(raw)==data['content_sha256'],'GitLab content digest mismatch')
     license_meta=meta.get('license') or {}

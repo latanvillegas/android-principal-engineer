@@ -4,7 +4,7 @@ from . import resource_paths as paths
 from .brand import profile_name
 from .common import require
 
-# Official and specialist web routes supplement the existing 18 for general tasks.
+# Official and specialist web routes supplement the existing 17 for general tasks.
 # These are scoped search destinations, not new HTTP/API implementations.
 ADDITIONAL = {
     'android-docs': ('Android Developers','documentation','developer.android.com','https://developer.android.com/'),
@@ -50,7 +50,7 @@ def plan(spec,profile):
     if only_skill:
         preferred=['skills-sh','gitverse','github','gitlab']
     elif goal=='legacy' or 'legacy-project' in kinds:
-        preferred=['sourceforge','github','gitlab','fdroid','codeberg']
+        preferred=['sourceforge','github','gitlab','fdroid']
     elif goal=='enterprise':
         preferred=list(spec.get('authorized_enterprise_sources',[]))+['gitlab-docs','github','gitlab']
     elif goal=='repair' or any(k in kinds for k in ('issue','fix')):
@@ -60,9 +60,9 @@ def plan(spec,profile):
     elif any(k in kinds for k in ('library','dependency','sdk','plugin')):
         preferred=['maven-central','google-maven','android-docs','github','gitlab']
     elif goal=='recreation' or 'application' in kinds:
-        preferred=['github','fdroid','gitlab','codeberg','sourceforge']
+        preferred=['github','fdroid','gitlab','sourceforge']
     else:
-        preferred=['github','gitlab','android-docs','codeberg']
+        preferred=['github','gitlab','android-docs']
     # Match explicit ecosystem signals, not user identity or project secrets.
     if not only_skill:
         stack=[]

@@ -36,10 +36,10 @@ class ModularSkillTests(unittest.TestCase):
     def test_release_candidate_version_metadata(self):
         data = M.manifest()
         root_metadata = yaml.safe_load((ROOT/'SKILL.md').read_text().split('---', 2)[1])['metadata']
-        self.assertEqual(data['target_version'], '8.0.0')
+        self.assertRegex(data['target_version'], r'\A\d+\.\d+\.\d+\Z')
         self.assertEqual(root_metadata['version'], data['target_version'])
-        self.assertEqual(data['released_baseline'], '7.1.1')
-        self.assertIn('badge/version-8.0.0-', (ROOT/'README.md').read_text())
+        self.assertGreater(tuple(map(int, data['target_version'].split('.'))), tuple(map(int, data['released_baseline'].split('.'))))
+        self.assertIn(f"badge/version-{data['target_version']}-", (ROOT/'README.md').read_text())
 
     def test_shared_contract_preserves_autonomy_and_safety(self):
         legacy = (ROOT/'SKILL.md').read_text()
@@ -110,7 +110,12 @@ class ModularSkillTests(unittest.TestCase):
             result = subprocess.run([sys.executable, str(dest/'scripts/skill_engine.py'), 'resource-sources'],
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(len(json.loads(result.stdout)['sources']), 33)
+            sources = json.loads(result.stdout)['sources']
+            self.assertEqual(len(sources), 32)
+            ids = {source['id'] for source in sources}
+            self.assertEqual(len(ids), 32)
+            self.assertNotIn('codeberg', ids)
+            self.assertTrue({'github','gitlab','gitea','gitee','forgejo'} <= ids)
 
     def test_route_build_and_all_profiles(self):
         for profile in M.PROFILES:
@@ -142,6 +147,17 @@ class ModularSkillTests(unittest.TestCase):
             orchestrator = dests[0]
             result = M.route(['ui-ux'], 'STANDARD', 'LOCAL', root=orchestrator)
             self.assertEqual(result['skills'][0]['instruction_source'], 'SIBLING')
+
+    def test_installed_toolchain_contract(self):
+        from toolchain_contract import verify
+        with tempfile.TemporaryDirectory() as d:
+            dest, = I.install_many('codex', d, ['android-principal-engineer'])
+            self.assertEqual(verify(dest), verify(ROOT))
+            for rel in I.TOOLCHAIN_WORKFLOWS:
+                self.assertEqual((dest/rel).read_bytes(), (ROOT/rel).read_bytes())
+            (dest/I.TOOLCHAIN_WORKFLOWS[0]).unlink()
+            with self.assertRaises(FileNotFoundError):
+                verify(dest)
 
     def test_selective_install_and_fallback(self):
         with tempfile.TemporaryDirectory() as d:

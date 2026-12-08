@@ -11,11 +11,11 @@ import shutil
 import struct
 import subprocess
 import sys
-import xml.etree.ElementTree as ET
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import signing_security as security
+from safe_xml import parse_xml
 
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 
@@ -80,7 +80,7 @@ def inspect_zip(path):
 
 
 def verify_manifest(xml, appid):
-    root = ET.fromstring(xml)
+    root = parse_xml(xml)
     app = root.find('application')
     if root.tag != 'manifest' or root.get('package') != appid or app is None or root.get('split') or root.get(ANDROID+'isFeatureSplit') not in (None,'false','0'):
         raise ValueError('Unexpected APK identity or split manifest')
@@ -165,7 +165,7 @@ def main():
     p.add_argument('--local', action='store_true', help='Explicit trusted local signing')
     p.add_argument('--build-tools', default='36.0.0')
     try: release(p.parse_args())
-    except (ValueError,OSError,subprocess.SubprocessError,ET.ParseError,zipfile.BadZipFile) as e:
+    except (ValueError,OSError,subprocess.SubprocessError,zipfile.BadZipFile) as e:
         # Do not echo subprocess arguments, credential values or untrusted output.
         if isinstance(e, subprocess.SubprocessError): p.exit(1,'Release command failed; inspect the trusted CI log.\n')
         p.exit(1,f'Release verification failed: {type(e).__name__}; inspect trusted configuration.\n')

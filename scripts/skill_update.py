@@ -49,7 +49,7 @@ def move_new(source, target):
     source.rename(target)
 
 
-def update(runtime, base, *, root=ROOT):
+def update(runtime, base, *, root=ROOT, repair_candidate=False):
     """Update only recognized installed modules. Leave missing and unrelated skills alone."""
     root = Path(root).resolve()
     base = Path(base).expanduser().absolute()
@@ -63,6 +63,8 @@ def update(runtime, base, *, root=ROOT):
         raise ValueError('Expected existing installation outside the source checkout')
     data = manifest(root)
     target_version = data['target_version']
+    if repair_candidate and version_key(target_version) <= version_key(data['released_baseline']):
+        raise ValueError('Same-version repair is restricted to unreleased candidates')
     names = [e['name'] for e in data['skills']]
     for name in names:
         source = root/'skills'/name/'SKILL.md'
@@ -77,7 +79,7 @@ def update(runtime, base, *, root=ROOT):
             if not dest.exists():
                 continue
             current = read_identity(dest, name)
-            if version_key(current) >= version_key(target_version):
+            if version_key(current) > version_key(target_version) or (current == target_version and not repair_candidate):
                 raise ValueError(f'Refusing same-version update or downgrade: {name} ({current})')
             selected[name] = current
         if not selected:
@@ -93,7 +95,7 @@ def update(runtime, base, *, root=ROOT):
         for directory in (previous, staged, failed):
             directory.mkdir()
         plan = {'runtime': runtime, 'destination': str(parent), 'target_version': target_version,
-                'previous_versions': selected, 'status': 'PREPARING'}
+                'previous_versions': selected, 'repair_candidate': repair_candidate, 'status': 'PREPARING'}
         journal = backup/'update.json'
         def record(status):
             plan['status'] = status
@@ -140,9 +142,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('runtime', choices=installer.ROUTES)
     parser.add_argument('--base', type=Path, required=True)
+    parser.add_argument('--repair-candidate', action='store_true',
+                        help='Explicitly replace an unreleased same-version candidate, preserving backups')
     args = parser.parse_args()
     try:
-        print(json.dumps(update(args.runtime, args.base), indent=2))
+        print(json.dumps(update(args.runtime, args.base, repair_candidate=args.repair_candidate), indent=2))
     except (ValueError, OSError, KeyError, RuntimeError) as error:
         parser.exit(1, f'Update blocked: {error}\n')
 

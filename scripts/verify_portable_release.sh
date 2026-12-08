@@ -35,7 +35,7 @@ done
 # Copy the exact installed distribution to a trusted root-owned, readable tree.
 gradle_origin="$(readlink -f "$(command -v gradle)")"
 gradle_home="$(dirname "$(dirname "$gradle_origin")")"
-test -f "$gradle_home/lib/gradle-launcher-9.7.0.jar" || test -d "$gradle_home/lib"
+test -f "$gradle_home/lib/gradle-launcher-9.9.3.jar" || test -d "$gradle_home/lib"
 echo "Preparing isolated Gradle distribution"
 sudo cp -a "$gradle_home" "$base/trusted/gradle"
 sudo chown -R root:root "$base/trusted/gradle"

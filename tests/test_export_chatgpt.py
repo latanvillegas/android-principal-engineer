@@ -29,6 +29,8 @@ class ChatGPTExportTests(unittest.TestCase):
                 self.assertEqual(len([n for n in names if n.startswith(prefix+'agents/') and n.endswith('.md')]),25)
                 self.assertIn(prefix+'policies/multi-skill-contract.md',names)
                 self.assertIn(prefix+'scripts/skill_engine.py',names)
+                for name in ('LICENSE','NOTICE'):
+                    self.assertEqual(z.read(prefix+name), (ROOT/name).read_bytes())
                 self.assertIn(b'ChatGPT hosted runtime',z.read(prefix+'SKILL.md'))
                 self.assertIsNone(z.testzip())
             with self.assertRaises(FileExistsError):

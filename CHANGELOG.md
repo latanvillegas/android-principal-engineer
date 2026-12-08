@@ -4,6 +4,12 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 
 ## [Unreleased]
 
+- Bound external CLI output during capture, discard diagnostic stderr, enforce per-response JSON budgets, reduce run pagination incrementally, and stream APK artifact ZIPs to a private temporary file with exact size, digest and bounded directory checks. CLI-backed Git inspection, optional CLI discovery and remote artifact verification require a POSIX host; pure offline parsing and HTTP discovery remain available.
+
+- Harden trusted evaluation capture: reject oversized input before execution, bound stdin and stdout under one POSIX deadline, check and record adapter SHA-256, reject writable-by-others adapters, and fail closed on non-POSIX live collection (planning and offline review remain supported). Ignore inherited Git overrides in reviewed local inspection and reject ambiguous ADB serials.
+
+- Adopt Apache License 2.0 with explicit owner authorization and rights confirmation on 2026-12-07. Preserve the complete license and attribution notice in local installations, ChatGPT, AntiGem and Portable distributions; add byte-for-byte packaging regression checks. No historical release, tag or main update.
+
 ## [8.0.0] - 2026-12-06
 
 Technical release target; publication requires the verified tag and six verified assets. Comparative certification: NOT_RUN (0 of 7,840 planned sessions). Previous stable baseline: v7.1.1. Preserve the 13 modules, 25 roles, installer layout and production application signing/authorization rules. Intentional operating-contract changes: default local build profiling and fail-closed branch signing credential protection; authorized public Build Scan only. Opt-outs and migration are documented. No claim of universal runtime compatibility or comparative performance.
@@ -169,3 +175,27 @@ Release evidence: see the exact source commit, scoped integration observations a
 - Added Gradle graph task-name guard to generated workflow.
 - Added documented upstream inspiration and 20 local tests; no Android build executed.
 
+
+### Development — external capability integration
+- Add a task-scoped candidate registry for the user-selected upstream repositories and associated skills, with read-only bounded GitHub commit observation, interval-aware refresh and explicit Gitee host routing.
+- Preserve all 13 canonical skills, 25 role profiles, existing discovery and update interfaces, release policies and DEV_FIRST. No upstream files are vendored or automatically executed; no activation or comparative score implied.
+
+## Dev provider maintenance — 2026-12-07
+- Remove Codeberg from active discovery routes, HTTP adapters, live-probe selections and workflows after repeated service failures. Preserve the other providers, authenticated GitHub validation, and real Gitee source/hash checks. Historical evidence remains in prior commits and runs.
+
+## Dev validation maintenance — 2026-12-07
+- Update installed resource discovery contract to 32 unique destinations, requiring all five retained repository providers and excluding Codeberg.
+- Resolve the Compose compiler directly using the exact Kotlin-aligned plugin version in a Compose-only settings overlay. Preserve the existing toolchain and real release validation; add generator regression coverage.
+
+## Dev reliability and stable compatibility — 2026-12-07
+- Use the already configured protected Gitea read-only environment for owner-repository dev integration, preventing recurring anonymous-search quota failures where authenticated access succeeds. Separate PR/fork anonymous jobs; preserve strict evidence and no retry/fallback.
+- Update new starter candidate to stable Kotlin/Compose compiler 2.5.0, AGP 9.4.1 and Gradle 9.8.1 within published compatibility limits. Synchronize generated workflows and local build pins, add official wrapper checksums, and require real smoke evidence. Retain SDK 36-compatible libraries and no beta by default.
+
+## 9.0.0 — Unreleased
+- BREAKING CHANGE: Codeberg is no longer an accepted public discovery provider or live-diagnostic option; use the retained GitHub, GitLab, Gitea, Gitee and Forgejo routes. No automatic fallback to Codeberg or removal of specialist modules.
+- New optional capability registry, protected dev provider diagnostics and direct Compose compiler resolution. Gradle 9.9.3 security-maintenance candidate, with checked starter version pins and official hashes. Exact compatibility and vulnerability evidence must pass before publication.
+- Synchronize modular capability references and prepare scoped dependency inventory, CycloneDX SBOM and OSV results for the synthetic starter and Python CI. No host certification, licensing grant, promotion or publication implied.
+
+- First isolated Python SCA identified advisory matches on the runner's pip 24.0; pin and verify the official pip 26.3 wheel before installing test dependencies, lock the observed transitive et-xmlfile version and check installed dependency consistency. Keep the real audit gate enabled.
+
+- Remediate seven buildscript advisory matches with seven aligned stable classpath-only pins (six affected modules plus bcutil). Verify effective selected versions and retain resolved dependency edges. No application dependency change; real Native/Compose and SCA evidence remain mandatory.

@@ -1,0 +1,44 @@
+// Only use on the reviewed synthetic starter; resolves cached dependency graphs, never compiles.
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+import org.gradle.api.artifacts.result.ResolvedDependencyResult
+
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    def app = root.findProject(':app')
+    if (app == null) throw new GradleException('Expected synthetic :app module')
+    root.tasks.register('apeResolvedInventory') {
+        doLast {
+            def edges = [:]
+            def scopes = [
+                ':app:releaseRuntimeClasspath': app.configurations.getByName('releaseRuntimeClasspath'),
+                ':app:releaseCompileClasspath': app.configurations.getByName('releaseCompileClasspath'),
+                ':app:releaseUnitTestRuntimeClasspath': app.configurations.getByName('releaseUnitTestRuntimeClasspath'),
+                ':buildscript:classpath': root.buildscript.configurations.getByName('classpath')
+            ].collectEntries { name, config ->
+                def graph = config.incoming.resolutionResult
+                if (graph.allDependencies.any { it instanceof UnresolvedDependencyResult }) {
+                    throw new GradleException('Unresolved dependency in ' + name)
+                }
+                def modules = graph.allComponents.collect { it.id }
+                    .findAll { it instanceof ModuleComponentIdentifier }
+                    .collect { [group: it.group, name: it.module, version: it.version] }
+                    .unique().sort { it.group + ':' + it.name + ':' + it.version }
+                edges[name] = graph.allDependencies.findAll { it instanceof ResolvedDependencyResult }
+                    .collect { [from: it.from.id.displayName, to: it.selected.id.displayName, requested: it.requested.displayName] }
+                    .unique().sort { it.from + ':' + it.to + ':' + it.requested }
+                [(name): modules]
+            }
+            def json = JsonOutput.toJson([schema: 1, scopes: scopes, edges: edges])
+            if (json.getBytes('UTF-8').length > 1024 * 1024) throw new GradleException('Inventory exceeds budget')
+            def destination = System.getenv('APE_RESOLVED_INVENTORY')
+            if (!destination) throw new GradleException('Explicit inventory evidence path required')
+            def file = new File(destination)
+            if (!file.isAbsolute() || !file.parentFile.isDirectory() || !file.createNewFile()) {
+                throw new GradleException('Expected fresh absolute inventory path')
+            }
+            file.setText(json + '\n', 'UTF-8')
+        }
+    }
+}

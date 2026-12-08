@@ -10,21 +10,26 @@ from urllib.parse import parse_qs, urlsplit
 from . import universal_discovery as u
 from . import skill_discovery as original
 from .common import require
+from .bounded_capture import capture_bytes
 
 
 def _run(name, args, env, runner=None):
     executable = shutil.which(name)
     require(executable is not None and Path(executable).is_absolute(),
             'Reviewed CLI is not installed in a trusted PATH')
-    runner = runner or subprocess.run
-    # The CLI must already be trusted by the caller. This is not a sandbox.
+    # Explicit runner injection is for a trusted caller/test; production is bounded.
     with tempfile.TemporaryDirectory(prefix='ape-discovery-') as cwd:
-        result = runner([executable, *args], cwd=cwd, env=env, stdin=subprocess.DEVNULL,
-                        capture_output=True, timeout=30, check=False)
-    require(result.returncode == 0, 'External search failed; no automatic retry or credential fallback')
-    require(isinstance(result.stdout, bytes) and len(result.stdout) <= original.MAX_BYTES,
-            'External search response exceeds byte budget')
-    return result.stdout.decode('utf-8')
+        if runner is None:
+            raw = capture_bytes([executable, *args], cwd=cwd, env=env,
+                                max_bytes=original.MAX_BYTES, timeout=30)
+        else:
+            result = runner([executable, *args], cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                            capture_output=True, timeout=30, check=False)
+            require(result.returncode == 0, 'External search failed; no automatic retry or credential fallback')
+            raw = result.stdout
+        require(isinstance(raw, bytes) and len(raw) <= original.MAX_BYTES,
+                'External search response exceeds byte budget')
+    return raw.decode('utf-8')
 
 
 def github_search_json(provider, path, runner=None):

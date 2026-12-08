@@ -55,6 +55,10 @@ def exclusive_file(path, binary=False):
 
 def capture_posix(adapter, payload, work, out, timeout, max_bytes=MAX_TRACE_BYTES):
     """Bound output as it arrives; terminate child process group on timeout/overflow."""
+    if not isinstance(payload, bytes) or not 0 < len(payload) <= 4096:
+        raise ValueError("Locked evaluation request exceeds pipe budget")
+    if type(max_bytes) is not int or not 1 <= max_bytes <= MAX_TRACE_BYTES:
+        raise ValueError("Invalid trace byte budget")
     deadline=time.monotonic()+timeout
     process=None
     code=None
@@ -62,29 +66,45 @@ def capture_posix(adapter, payload, work, out, timeout, max_bytes=MAX_TRACE_BYTE
     try:
         process=subprocess.Popen([str(adapter)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                                  stderr=subprocess.DEVNULL,cwd=work,start_new_session=True)
-        # The locked scenario request is small; never let an arbitrary prompt fill stdin.
-        if len(payload)>4096: raise ValueError("Locked evaluation request exceeds pipe budget")
-        process.stdin.write(payload)
-        process.stdin.close()
-        written=0
+        # Bound both directions by the same deadline; never block on adapter stdin.
+        written=sent=0
+        os.set_blocking(process.stdin.fileno(), False)
         with selectors.DefaultSelector() as selector:
+            selector.register(process.stdin,selectors.EVENT_WRITE)
             selector.register(process.stdout,selectors.EVENT_READ)
             while True:
                 remaining=deadline-time.monotonic()
                 if remaining<=0:
                     reason="TIMEOUT"; break
-                if not selector.select(remaining):
+                events=selector.select(remaining)
+                if not events:
                     reason="TIMEOUT"; break
-                data=os.read(process.stdout.fileno(),min(65536,max_bytes-written+1))
-                if not data:
-                    try: code=process.wait(timeout=max(0.001,deadline-time.monotonic()))
-                    except subprocess.TimeoutExpired: reason="TIMEOUT"
+                finished=False
+                for key,_ in events:
+                    if key.fileobj is process.stdin:
+                        try:
+                            sent+=os.write(process.stdin.fileno(),payload[sent:])
+                        except BlockingIOError:
+                            continue
+                        if sent==len(payload):
+                            selector.unregister(process.stdin)
+                            process.stdin.close()
+                        continue
+                    data=os.read(process.stdout.fileno(),min(65536,max_bytes-written+1))
+                    if not data:
+                        if sent != len(payload):
+                            reason="ADAPTER_IO_FAILURE"
+                        else:
+                            try: code=process.wait(timeout=max(0.001,deadline-time.monotonic()))
+                            except subprocess.TimeoutExpired: reason="TIMEOUT"
+                        finished=True; break
+                    if written+len(data)>max_bytes:
+                        out.write(data[:max_bytes-written])
+                        reason="TRACE_LIMIT"
+                        finished=True; break
+                    out.write(data); written+=len(data)
+                if finished:
                     break
-                if written+len(data)>max_bytes:
-                    out.write(data[:max_bytes-written])
-                    reason="TRACE_LIMIT"
-                    break
-                out.write(data); written+=len(data)
     except (OSError,ValueError):
         reason="ADAPTER_IO_FAILURE"
     finally:
@@ -102,9 +122,23 @@ def capture_posix(adapter, payload, work, out, timeout, max_bytes=MAX_TRACE_BYTE
                     except OSError: pass
     return code,reason
 
-def collect(request, adapter, destination, timeout):
-    if not adapter.is_absolute() or not adapter.is_file() or adapter.is_symlink():
+def adapter_identity(adapter):
+    if not adapter.is_absolute() or not adapter.is_file() or adapter.is_symlink() or not os.access(adapter,os.X_OK):
         raise ValueError("Reviewed absolute adapter executable required")
+    info=adapter.stat()
+    if info.st_uid not in (os.getuid(),0) or stat.S_IMODE(info.st_mode)&0o022:
+        raise ValueError("Adapter must be owned by operator or root and not group/world writable")
+    with adapter.open("rb") as stream:
+        return hashlib.file_digest(stream,"sha256").hexdigest()
+
+def collect(request, adapter, destination, timeout, *, expected_adapter_sha=None):
+    if os.name!="posix":
+        raise ValueError("Bounded collection requires POSIX; planning and offline review remain available")
+    if expected_adapter_sha is not None and (not isinstance(expected_adapter_sha,str) or not re.fullmatch(r"[a-f0-9]{64}",expected_adapter_sha)):
+        raise ValueError("Expected adapter SHA-256")
+    adapter_sha=adapter_identity(adapter)
+    if expected_adapter_sha is not None and adapter_sha!=expected_adapter_sha:
+        raise ValueError("Adapter SHA-256 mismatch")
     if type(timeout) is not int or not 1<=timeout<=1800:
         raise ValueError("Timeout must be 1..1800 seconds")
     if request.get("condition") not in ("baseline","skill") or request.get("fresh_context_required") is not True:
@@ -124,21 +158,19 @@ def collect(request, adapter, destination, timeout):
     # Adapter is a trusted operator tool, not an isolation boundary. It must create
     # a fresh actual model session and return its real transcript on stdout.
     # A separate temporary working directory prevents accidental relative-path reuse.
-    reason=None
+    payload=json.dumps(request,ensure_ascii=False).encode()
+    if not 0 < len(payload) <= 4096:
+        raise ValueError("Locked evaluation request exceeds pipe budget")
     with tempfile.TemporaryDirectory(prefix="ape-eval-") as work, exclusive_file(trace,binary=True) as out:
-        payload=json.dumps(request,ensure_ascii=False).encode()
-        if os.name=='posix':
-            code,reason=capture_posix(adapter,payload,work,out,timeout)
-        else:
-            # Preserve legacy portability; non-POSIX containment requires an operator sandbox.
-            try:
-                run=subprocess.run([str(adapter)],input=payload,stdout=out,stderr=subprocess.DEVNULL,cwd=work,timeout=timeout,check=False)
-                code=run.returncode
-            except (OSError,subprocess.TimeoutExpired):
-                code=None;reason='ADAPTER_FAILED_OR_TIMEOUT'
+        code,reason=capture_posix(adapter,payload,work,out,timeout)
+    try:
+        if adapter_identity(adapter)!=adapter_sha:
+            reason=reason or "ADAPTER_CHANGED"
+    except (ValueError,OSError):
+        reason=reason or "ADAPTER_CHANGED"
     size=trace.stat().st_size
     result={"status":"TRACE_CAPTURED_UNGRADED" if reason is None and code==0 and 0<size<=MAX_TRACE_BYTES else "BLOCKED",
-            "request":request,"adapter_exit":code,"capture_failure":reason,"capture_mode":"POSIX_BOUNDED_PROCESS_GROUP" if os.name=="posix" else "LEGACY_DIRECT_CHILD_TIMEOUT","latency_seconds":time.monotonic()-start,
+            "request":request,"adapter_exit":code,"capture_failure":reason,"capture_mode":"POSIX_BOUNDED_PROCESS_GROUP","adapter_sha256":adapter_sha,"latency_seconds":time.monotonic()-start,
             "note":"Adapter output captured; independent reviewer must verify actual session identity, isolation, tool calls and rubric. Never a PASS by itself."}
     if 0<size<=MAX_TRACE_BYTES and reason!='TRACE_LIMIT':
         h=hashlib.sha256(trace.read_bytes()).hexdigest()
@@ -152,10 +184,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     sub=p.add_subparsers(dest="command",required=True)
     q=sub.add_parser("plan"); q.add_argument("commit"); q.add_argument("--case",action="append"); q.add_argument("--repetitions",type=int,default=5); q.add_argument("--seed",type=int,default=0)
-    q=sub.add_parser("collect"); q.add_argument("request",type=Path); q.add_argument("adapter",type=Path); q.add_argument("destination",type=Path); q.add_argument("--timeout",type=int,default=300); q.add_argument("--authorized-adapter",action="store_true",required=True)
+    q=sub.add_parser("collect"); q.add_argument("request",type=Path); q.add_argument("adapter",type=Path); q.add_argument("destination",type=Path); q.add_argument("--timeout",type=int,default=300); q.add_argument("--adapter-sha256"); q.add_argument("--authorized-adapter",action="store_true",required=True)
     a=p.parse_args()
     try:
-        result=schedule(a.commit,a.case,a.repetitions,a.seed) if a.command=="plan" else collect(load(a.request),a.adapter,a.destination,a.timeout)
+        result=schedule(a.commit,a.case,a.repetitions,a.seed) if a.command=="plan" else collect(load(a.request),a.adapter,a.destination,a.timeout,expected_adapter_sha=a.adapter_sha256)
         print(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
         return 1 if result["status"]=="BLOCKED" else 0
     except (ValueError,TypeError,KeyError,OSError,OverflowError) as e:

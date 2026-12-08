@@ -42,6 +42,24 @@ class UpdateAndAntiGemTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 U.update('codex',d)
 
+    def test_explicit_candidate_repair_preserves_backup(self):
+        from toolchain_contract import verify
+        with tempfile.TemporaryDirectory() as d:
+            dest, = installer.install_many('codex', d, ['android-principal-engineer'])
+            missing = dest/installer.TOOLCHAIN_WORKFLOWS[0]
+            missing.unlink()
+            (dest/'custom-notes.txt').write_text('keep me')
+            with self.assertRaises(ValueError):
+                U.update('codex', d)
+            result = U.update('codex', d, repair_candidate=True)
+            self.assertEqual(result['status'], 'UPDATED')
+            self.assertEqual(verify(dest), verify(ROOT))
+            for name in ('LICENSE','NOTICE'):
+                self.assertEqual((dest/name).read_bytes(), (ROOT/name).read_bytes())
+            previous = Path(result['backup'])/'previous'/dest.name
+            self.assertEqual((previous/'custom-notes.txt').read_text(), 'keep me')
+            self.assertFalse((previous/installer.TOOLCHAIN_WORKFLOWS[0]).exists())
+
     def test_update_rolls_back_mid_swap(self):
         with tempfile.TemporaryDirectory() as d:
             paths = self.old_install(d)
@@ -78,6 +96,8 @@ class UpdateAndAntiGemTests(unittest.TestCase):
                 self.assertNotIn('background',m)
                 self.assertNotIn('permissions',m)
                 self.assertNotIn('mcp_tools',m)
+                for name in ('LICENSE','NOTICE'):
+                    self.assertEqual(z.read(name), (ROOT/name).read_bytes())
                 self.assertEqual(len([n for n in z.namelist() if n.startswith('skills/') and n.count('/')==1]),13)
                 self.assertIn('skills/android-resource-discovery/policies/multi-skill-contract.md',z.namelist())
                 self.assertIn(b'get_skill_file',z.read('skills/android-resource-discovery.md'))

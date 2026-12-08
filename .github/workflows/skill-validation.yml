@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 jobs:
+  specialized-static-security:
+    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/security-validation.yml
+    permissions:
+      contents: read
   python-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -17,9 +22,12 @@ jobs:
       - name: Prepare isolated Python test environment
         run: |
           python3 -m venv "$RUNNER_TEMP/skill-venv"
-          "$RUNNER_TEMP/skill-venv/bin/python" -m pip install --only-binary=:all: Pillow==13.0.0 PyYAML==6.0.4 openpyxl==3.1.5
+          "$RUNNER_TEMP/skill-venv/bin/python" -m pip install --only-binary=:all: --require-hashes --upgrade -r requirements-ci-bootstrap.txt
+          "$RUNNER_TEMP/skill-venv/bin/python" -m pip install --only-binary=:all: -r requirements-ci.txt
+          "$RUNNER_TEMP/skill-venv/bin/python" -m pip check
       - name: Run skill tests (no Android compilation)
         run: |
+          python3 scripts/toolchain_contract.py
           "$RUNNER_TEMP/skill-venv/bin/python" -m unittest discover -s tests -v
       - name: Package one ChatGPT skill and checksum
         run: |
@@ -62,3 +70,14 @@ jobs:
           name: v8-evaluation-plan
           path: ${{ runner.temp }}/v8-eval-plan.json
           if-no-files-found: error
+      - name: Inventory isolated public Python CI dependencies and query OSV
+        if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+        run: |
+          "$RUNNER_TEMP/skill-venv/bin/python" scripts/audit_dependencies.py --python --output-dir "$RUNNER_TEMP/python-supply-chain" --query-osv
+      - name: Retain Python SBOM and advisory evidence
+        if: always() && (github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: supply-chain-python
+          path: ${{ runner.temp }}/python-supply-chain/
+          if-no-files-found: warn

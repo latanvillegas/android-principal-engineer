@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Read-only engineering utilities. Never builds, dispatches, publishes or edits a target."""
-import argparse, hashlib, importlib.util, io, json, math, os, re, subprocess, sys, zipfile
+import argparse, hashlib, importlib.util, io, json, math, os, re, shutil, struct, subprocess, sys, tempfile, zipfile
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from engines.bounded_capture import capture_bytes, capture_to
 
 WORKFLOW='.github/workflows/android-release.yml'
 ADAPTIVE_WORKFLOW='.github/workflows/android-build.yml'
 ARTIFACT='app-release-apk'
 MAX_APK=1024*1024*1024
+MAX_ARCHIVE=MAX_APK+65536
+MAX_JSON=12*1024*1024
 
 def require(ok, msg):
     if not ok: raise ValueError(msg)
@@ -18,7 +22,8 @@ def repo_id(repo):
     return repo
 
 def git(root,*args):
-    return subprocess.check_output(['git','-C',str(root),*args],stderr=subprocess.PIPE,timeout=30).decode().strip()
+    env={k:v for k,v in os.environ.items() if not k.upper().startswith('GIT_')}
+    return capture_bytes(['git','--no-replace-objects','--no-pager','-c','core.fsmonitor=false','-C',str(root),*args],env=env,max_bytes=MAX_JSON,timeout=30).decode().strip()
 def detect(root):
     root=Path(root); require(root.is_dir(),'Project directory is missing')
     kinds=[]
@@ -128,12 +133,20 @@ def classify_runs(runs,repo,sha,workflow=WORKFLOW):
     good=[r['id'] for r in matches if r.get('status')=='completed' and r.get('conclusion')=='success']
     return {'decision':'WAIT_FOR_EXISTING_RUN' if active else 'CHECK_EXISTING_ARTIFACT' if good else 'BUILD_CANDIDATE','active_run_ids':active,'successful_run_ids':good,'note':'Never dispatch automatically. Verify artifact, signer, version and external inputs before reuse.'}
 
-def gh_api(path, binary=False):
-    # Explicit GET, fixed GitHub host, no user-supplied arbitrary URLs or credential output.
-    env=dict(os.environ); env.pop('GH_DEBUG',None); env['GH_PROMPT_DISABLED']='1'
-    p=subprocess.run(['gh','api','--hostname','github.com','--method','GET',path],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=180,env=env)
-    if p.returncode: raise ValueError('GitHub API request failed; check authentication, permissions and rate limits')
-    return p.stdout if binary else json.loads(p.stdout)
+def gh_api(path, binary=False, *, output=None, max_bytes=None):
+    # Explicit GET and fixed host; never capture diagnostic/credential output.
+    require(isinstance(path,str) and path.startswith('repos/') and len(path)<=4096
+            and not any(c in path for c in '\r\n\\#') and '://' not in path,'Invalid GitHub API route')
+    executable=shutil.which('gh')
+    require(executable is not None and Path(executable).is_absolute(),'Reviewed gh CLI required')
+    env=dict(os.environ); env.pop('GH_DEBUG',None); env.update(GH_PROMPT_DISABLED='1',GH_PAGER='cat')
+    cmd=[executable,'api','--hostname','github.com','--method','GET',path]
+    if binary:
+        require(output is not None and type(max_bytes) is int and 0<max_bytes<=MAX_ARCHIVE,
+                'Artifact download requires a bounded binary sink')
+        return capture_to(cmd,output,max_bytes=max_bytes,timeout=180,env=env)
+    require(output is None and max_bytes is None,'Unexpected JSON output options')
+    return json.loads(capture_bytes(cmd,max_bytes=MAX_JSON,timeout=180,env=env))
 
 def plan(repo,sha,profile='enterprise'):
     repo=repo_id(repo); sha=hexstr(sha,40)
@@ -141,17 +154,45 @@ def plan(repo,sha,profile='enterprise'):
     workflow=WORKFLOW if profile=='enterprise' else ADAPTIVE_WORKFLOW
     endpoint=f'repos/{repo}/actions/workflows/{workflow.rsplit("/",1)[-1]}/runs?head_sha={sha}&per_page=100'
     result=gh_api(endpoint)
-    total=result['total_count']; rows=list(result['workflow_runs'])
-    require(total<=1000,'Large exact-commit history; review GitHub API search limit')
-    for page in range(2,(total+99)//100+1):
-        rows.extend(gh_api(endpoint+f'&page={page}')['workflow_runs'])
-    require(len(rows)==total and len({r['id'] for r in rows})==total,'Incomplete or changing run history; retry read-only plan')
-    return classify_runs(rows,repo,sha,workflow)
+    total=result['total_count']
+    require(type(total) is int and 0<=total<=1000,'Large or invalid exact-commit history')
+    seen=set(); active=[]; good=[]
+    for page in range(1,max(1,(total+99)//100)+1):
+        if page>1:
+            result=gh_api(endpoint+f'&page={page}')
+        rows=result['workflow_runs']
+        require(result['total_count']==total and isinstance(rows,list) and len(rows)<=100,'Invalid or changing run page')
+        for row in rows:
+            identity=row['id']
+            require(type(identity) is int and identity>0 and identity not in seen,'Invalid or duplicate run identity')
+            seen.add(identity)
+        state=classify_runs(rows,repo,sha,workflow)
+        active.extend(state['active_run_ids']); good.extend(state['successful_run_ids'])
+        del rows,result
+    require(len(seen)==total,'Incomplete or changing run history; retry read-only plan')
+    return {'decision':'WAIT_FOR_EXISTING_RUN' if active else 'CHECK_EXISTING_ARTIFACT' if good else 'BUILD_CANDIDATE',
+            'active_run_ids':active,'successful_run_ids':good,'note':state['note']}
 
 def artifact_hash(data):
-    with zipfile.ZipFile(io.BytesIO(data)) as z:
+    stream=io.BytesIO(data) if isinstance(data,bytes) else data
+    # Reject multi-entry/ZIP64 archives before zipfile allocates directory metadata.
+    stream.seek(0,os.SEEK_END); size=stream.tell()
+    require(22<=size<=MAX_ARCHIVE,'Invalid artifact archive size')
+    stream.seek(max(0,size-65557)); tail=stream.read(65557)
+    pos=tail.rfind(b'PK\x05\x06')
+    require(pos>=0 and len(tail)-pos>=22,'Missing ZIP directory record')
+    _,disk,cd_disk,disk_count,count,cd_size,cd_offset,comment=struct.unpack_from('<4s4H2IH',tail,pos)
+    end=size-len(tail)+pos
+    require(disk==cd_disk==0 and disk_count==count==1 and 46<=cd_size<=65536
+            and cd_offset+cd_size==end and len(tail)-pos==22+comment,'Invalid or oversized ZIP directory')
+    if end>=20:
+        stream.seek(end-20)
+        require(stream.read(4)!=b'PK\x06\x07','ZIP64 directory not supported for bounded single APK')
+    with zipfile.ZipFile(stream) as z:
         infos=z.infolist(); require(len(infos)==1 and infos[0].filename=='app-release.apk','Artifact must contain one exact APK')
         i=infos[0]; require(0<i.file_size<=MAX_APK and not i.is_dir() and (i.external_attr>>16)&0o170000 != 0o120000,'Invalid APK entry')
+        require(i.compress_type in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED) and not i.flag_bits&1,
+                'Unsupported or encrypted APK compression')
         with z.open(i) as stream: digest=hashlib.file_digest(stream,'sha256').hexdigest()
         return {'sha256':digest,'size_bytes':i.file_size}
 
@@ -165,11 +206,18 @@ def verify_remote(repo,sha,run_id,expected_sha):
     rows=data['artifacts']; names=[x.get('name') for x in rows]
     require(data['total_count']==len(rows) and names.count(ARTIFACT)==1 and names.count('internal-encrypted-transfer')<=1 and set(names)<={ARTIFACT,'internal-encrypted-transfer'},'Expected one final APK and at most one encrypted internal transfer')
     if workflow==ADAPTIVE_WORKFLOW: require(names==[ARTIFACT],'Adaptive release must contain exactly one APK artifact')
-    a=next(x for x in rows if x.get('name')==ARTIFACT); require(a.get('name')==ARTIFACT and a.get('expired') is False and type(a.get('id')) is int and 0<a.get('size_in_bytes',0)<=MAX_APK+65536,'Missing, expired or oversized release artifact')
-    archive=gh_api(f"repos/{repo}/actions/artifacts/{a['id']}/zip",binary=True)
+    a=next(x for x in rows if x.get('name')==ARTIFACT)
+    size=a.get('size_in_bytes')
+    require(a.get('expired') is False and type(a.get('id')) is int and a['id']>0 and type(size) is int and 0<size<=MAX_ARCHIVE,'Missing, expired or oversized release artifact')
     server_digest=a.get('digest')
-    require(isinstance(server_digest,str) and server_digest=='sha256:'+hashlib.sha256(archive).hexdigest(),'Artifact archive digest missing or mismatched')
-    result=artifact_hash(archive); require(result['sha256']==expected_sha,'APK digest mismatch')
+    require(isinstance(server_digest,str) and re.fullmatch(r'sha256:[a-f0-9]{64}',server_digest),'Artifact archive digest missing or invalid')
+    with tempfile.TemporaryFile(mode='w+b') as archive:
+        received=gh_api(f"repos/{repo}/actions/artifacts/{a['id']}/zip",binary=True,output=archive,max_bytes=size)
+        require(received==size and archive.tell()==size,'Artifact archive size mismatch')
+        archive.seek(0)
+        require(server_digest=='sha256:'+hashlib.file_digest(archive,'sha256').hexdigest(),'Artifact archive digest missing or mismatched')
+        result=artifact_hash(archive)
+    require(result['sha256']==expected_sha,'APK digest mismatch')
     return {**result,'status':'REMOTE_ARTIFACT_MATCHED','repository':repo,'commit':sha,'run_id':run_id,'artifact_id':a['id'],'artifact_count':len(rows),'final_only':names==[ARTIFACT],'note':'Run and bytes verified. Separately verify APK signature, manifest, version, reviewed workflow and current inputs.'+(' Historical/internal transfer remains: not evidence of completed single-artifact cleanup.' if names!=[ARTIFACT] else '')}
 
 def verify_existing(apk,sdk,appid,cert,build_tools="35.0.0"):

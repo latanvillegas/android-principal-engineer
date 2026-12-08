@@ -8,7 +8,7 @@ from engines import universal_discovery as u
 
 class UniversalDiscoveryTests(unittest.TestCase):
     def test_all_sources_and_profiles(self):
-        self.assertEqual(len(u.registry()['sources']),18)
+        self.assertEqual(len(u.registry()['sources']),17)
         for profile in u.BUDGETS:
             r=u.plan({'gap':'missing','keywords':'android compose'},profile)
             self.assertEqual(r['sources'][0]['id'],'skills-sh')
@@ -18,7 +18,7 @@ class UniversalDiscoveryTests(unittest.TestCase):
         self.assertEqual(u.plan({'gap':'missing','keywords':'Android','purpose':'legacy'},'STANDARD')['sources'][0]['id'],'sourceforge')
         self.assertEqual(u.plan({'gap':'missing','keywords':'pipeline','purpose':'enterprise','authorized_enterprise_sources':['bitbucket']},'ENTERPRISE')['sources'][0]['id'],'bitbucket')
     def test_forge_and_gitee_search(self):
-        for provider in ('gitea','forgejo','codeberg','gitee'):
+        for provider in ('gitea','forgejo','gitee'):
             host=u.SOURCES[provider][4]
             def fake(p,path):
                 self.assertEqual(p,provider)
@@ -103,7 +103,38 @@ class UniversalDiscoveryTests(unittest.TestCase):
             self.assertEqual(u.inspect(provider,'demo/skills',commit,path,blob,fake)['content'],raw.decode())
             with self.assertRaises(ValueError):
                 u.inspect(provider,'demo/skills',commit,path,'f'*40,fake)
-        self.assertEqual(u.scan('gitee','demo/skills','android')['status'],'ROUTE_REQUIRED')
+    def test_gitee_named_public_repository(self):
+        raw=b'# Example README\n'
+        blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+        commit,tree='a'*40,'b'*40
+        calls=[]
+        def fake(provider,route):
+            self.assertEqual(provider,'gitee')
+            calls.append(route)
+            if '/commits/' in route:
+                return {'sha':commit}
+            if '/git/trees/' in route:
+                self.assertIn(commit+'?recursive=1',route)
+                return {'sha':tree,'truncated':False,'tree':[
+                    {'path':'README.md','type':'blob','mode':'100644','sha':blob},
+                    {'path':'unsafe/README.md','type':'blob','mode':'120000','sha':blob}]}
+            if '/contents/' in route:
+                self.assertIn('ref='+commit,route)
+                return {'path':'README.md','type':'file','sha':blob,'encoding':'base64','size':len(raw),'content':base64.b64encode(raw).decode()}
+            self.assertEqual(route,'repos/demo/project')
+            return {'full_name':'demo/project','private':False,'public':True,'default_branch':'master'}
+        found=u.scan('gitee','demo/project','README',fake,resource_kind='documentation')
+        self.assertEqual(len(found['matches']),1)
+        self.assertEqual(found['commit'],commit)
+        self.assertEqual(u.inspect('gitee','demo/project',commit,'README.md',blob,fake,resource=True)['content'],raw.decode())
+        self.assertFalse(any('search' in route for route in calls))
+        with self.assertRaises(ValueError):
+            u.inspect('gitee','demo/project',commit,'README.md','f'*40,fake,resource=True)
+        with self.assertRaises(ValueError):
+            u.gitee_context('demo/project',lambda *_:{'full_name':'demo/project','private':False})
+        with self.assertRaises(ValueError):
+            u.gitee_context('demo/project',lambda *_:{'full_name':'demo/project','private':True,'public':True})
+
     def test_multilingual_and_budget(self):
         def fake(provider,path):
             self.assertIn('%E5%AE%89%E5%8D%93',path)
@@ -119,4 +150,15 @@ class ObservedProviderRoutingTests(unittest.TestCase):
         by_id={x['id']:x for x in plan['sources']}
         self.assertEqual(by_id['gitee']['route'],'web')
         self.assertNotIn('codeberg',by_id)
-        self.assertEqual(u.entry('codeberg')['api_evidence'],'BLOCKED_HTTP_429')
+        self.assertNotIn('codeberg',u.SOURCES)
+        with self.assertRaises(ValueError):
+            u.entry('codeberg')
+        from unittest.mock import patch
+        with patch.object(u,'build_opener') as opener:
+            with self.assertRaises(ValueError):
+                u.fetch_json('codeberg','repos/example/repository')
+            opener.assert_not_called()
+        with self.assertRaises(ValueError):
+            u.search('codeberg','Android',fetch=lambda *_: self.fail('Removed provider must not be queried'))
+        with self.assertRaises(ValueError):
+            u.scan('codeberg','demo/project','README',fetch=lambda *_: self.fail('Removed provider must not be queried'))

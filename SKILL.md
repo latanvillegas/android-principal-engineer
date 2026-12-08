@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: Autonomous Android engineering for creation, repair, maintenance, modernization, auditing and signed release APK delivery with compatible stable tooling.
 metadata:
-  version: "8.0.0"
+  version: "9.0.0"
   language: "en"
   user-facing-language: "es"
 ---
@@ -10,7 +10,7 @@ metadata:
 
 > Legacy monolithic entry point retained for existing installations and release metadata. For v7 modular installation use `scripts/installer.py` from the complete source repository. The thirteen independent manifests are under `skills/`; do not register this root entry alongside the modular orchestrator.
 
-Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This source snapshot targets v8.0.0; the preceding published baseline is v7.1.1. Publication is established by its verified matching tag, assets and release, not metadata alone.
+Execute the user's engineering task directly and deliver actual working results. Internal code, identifiers and technical records are English; communicate in Spanish. Follow [adaptive release-first contract](policies/release-contract.md). This source snapshot targets v9.0.0; the preceding published baseline is v8.0.0. This is an unreleased candidate. Publication is established by its verified matching tag, assets and release, not metadata alone.
 
 ## Autonomous task entry
 
@@ -114,3 +114,6 @@ Apply policies/build-intelligence.md: Apply build intelligence by default for ne
 Apply policies/build-security-intelligence.md for new and resumed projects. Keep CI private signing files in RUNNER_TEMP, enforce known credential isolation and cleanup, and never rely on log masking or Build Scan redaction alone. Preserve signer identity and existing release/authorization policies.
 
 Skill release validation and independent comparative certification are separate per [benchmark contract](policies/benchmark-contract.md). Do not dispatch paid model evaluations without explicit budget authorization. Never claim comparative certification from technical tests or permit this policy to weaken Android application release gates.
+
+## Optional external capabilities
+For a real capability gap, explicit research or useful reuse, apply `references/external-capabilities.md` and `scripts/capability_engine.py --help`. This additive candidate registry is not a new skill, trust list, build gate or mandatory dependency. Preserve all existing functions and use existing source inspection, security and authorization policies.

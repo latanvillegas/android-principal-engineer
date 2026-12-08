@@ -6,11 +6,11 @@ from pathlib import Path
 import re
 import shutil
 import sys
-import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from engines.common import digest, json_text, read_json, require, write_new
 from engines.diagnostics import classify
+from engines.safe_xml import parse_xml
 from scripts.audit import inventory, read_regular, validate
 
 ANDROID = '{http://schemas.android.com/apk/res/android}'
@@ -54,8 +54,7 @@ def scan(root):
             continue
         if manifest:
             try:
-                require(not re.search(r'<!\s*(?:DOCTYPE|ENTITY)', text, re.I), 'XML declarations prohibited')
-                xml = ET.fromstring(text)
+                xml = parse_xml(raw)
                 for node in xml.iter():
                     if node.tag == 'application':
                         for attr, rule in (('debuggable', 'DEBUGGABLE'), ('testOnly', 'TEST_ONLY'), ('usesCleartextTraffic', 'CLEARTEXT'), ('allowBackup', 'BACKUP_REVIEW')):
@@ -63,7 +62,7 @@ def scan(root):
                                 add(rule, path, None, 'Review final merged manifest and production policy.')
                     if node.tag in ('activity', 'activity-alias', 'service', 'receiver', 'provider') and node.get(ANDROID + 'exported') == 'true':
                         add('EXPORTED_COMPONENT', path, None, 'Review caller authorization and effective permissions.')
-            except (ET.ParseError, ValueError):
+            except ValueError:
                 unread[path] = 'manifest not parsed'
         else:
             for i, line in enumerate(text.splitlines(), 1):

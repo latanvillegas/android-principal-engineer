@@ -10,14 +10,13 @@ This extends dynamic-skill-discovery.md without changing the profile or build en
 | GitHub Topics | Public HTTP search, pinned tree/source inspection; existing connector preferred | Skills and open source |
 | GitLab | Public HTTP search, pinned tree/source inspection; existing connector preferred | Repositories and CI |
 | GitLab Docs | Web documentation | Agent Skills format, compatibility; not a third-party skill directory |
-| Gitee | Public v5 repository search adapter, subject to access | Chinese ecosystem |
+| Gitee | Public v5 direct repository inspection and separate search adapter, subject to access | Chinese ecosystem |
 | GitCode | Web search | Public repositories |
 | AtomGit | Web search | Public repositories |
 | SourceCraft | Web search/public catalog | Public repositories, not assumed keyword API |
 | GitFlic | Web search | Public repositories |
 | Gitea | API repository search and pinned tree/source inspection at gitea.com | Fixed public instance |
 | Forgejo | API repository search and pinned tree/source inspection at code.forgejo.org | Fixed public instance |
-| Codeberg | Forgejo API repository search and pinned tree/source inspection at codeberg.org | Fixed public instance |
 | SourceForge | Web search | Legacy applications and formats |
 | Azure DevOps | Authorized workspace/connector route | Organization projects |
 | Bitbucket | Authorized workspace/connector route | Workspace repositories, including public references where authorized |
@@ -49,7 +48,7 @@ All commands use python3 scripts/skill_engine.py:
 - sources: list 18 potential sources and routes.
 - universal-plan INPUT_JSON --profile PROFILE: gap=covered/partial/missing, keywords (generic Unicode technical words), optional explicit_search, purpose=skill/recreation/legacy/documentation/enterprise, optional authorized_enterprise_sources array. Returns ordered routes and advisory budgets; no network calls. No search for covered work unless explicitly requested.
 - search-source PROVIDER QUERY [--limit 10] [--topic skills] [--cache-output PATH]: direct metadata search for the six API adapters, or ROUTE_REQUIRED for web/authorized sources. GitHub topics filter only GitHub. ASCII GitHub/GitLab queries use the original search; Unicode queries use validated public API search. No broad crawling.
-- scan-source PROVIDER REPO QUERY and inspect-source PROVIDER REPO COMMIT PATH BLOB_SHA: direct immutable source inspection for GitHub, GitLab and three fixed forge instances. Gitee currently supports metadata only. Other routes require a real authorized reader. GitHub/GitLab scans retain their original ASCII term validation; use concise English terms there. Forge scans accept Unicode and stop after three tree pages, expose partial results, and verify regular file mode and Git blob hash. No source execution.
+- scan-source PROVIDER REPO QUERY and inspect-source PROVIDER REPO COMMIT PATH BLOB_SHA: direct immutable source inspection for GitHub, GitLab and three fixed forge instances. Gitee supports direct named public repository scan and pinned file inspection; global search may still return empty. Other routes require a real authorized reader. GitHub/GitLab scans retain their original ASCII term validation; use concise English terms there. Forge scans accept Unicode and stop after three tree pages, expose partial results, and verify regular file mode and Git blob hash. No source execution.
 - rank-sources INPUT_JSON QUERY --profile PROFILE: array of provider,url,title, optional description,kind (skill/repository/documentation/legacy-project),blob_sha. Only canonical HTTPS URLs from each provider's scope, no query string/credentials. Produces unreviewed ranked candidates and possible mirrors. Do not enter private organization data into this public ranker.
 - read-cache PATH PROVIDER QUERY [--max-age-minutes 60]: read explicit public metadata cache (1–1440 minutes); stale/future cache returns CACHE_EXPIRED. Search cache is optional, fresh path only, never overwrites. No raw skill text, auth fields or private data should be stored. Revalidate source before use; no automatic persistent cache or polling.
 
@@ -60,6 +59,12 @@ For non-skill-specific tasks, use [Universal Resource Discovery](universal-resou
 
 See [actual verification policy](verification-policy.md) and scripts/verify_live_resources.py for real API probes. Provider route availability and unit-test success are distinct from observed external operation.
 
-Gitee uses web discovery by default (API returned no candidates), Codeberg is deferred due to HTTP 429; explicit API commands remain diagnostic-only. Registry api_evidence is historical evidence, not live availability. Four observed APIs are checked separately; no repeated automatic attempts against blocked sources.
+Gitee uses web discovery by default because global API search returned no candidates; direct public repository inspection is verified. Registry api_evidence is historical evidence, not live availability. Four observed APIs are checked separately; no repeated automatic attempts against blocked sources.
 
 See [external discovery](external-discovery.md) for the optional existing-login GitHub public metadata transport, explicit expiring cache, and preinstalled Skills CLI catalog search. No automatic third-party installation.
+
+## Gitee direct public access
+Gitee API v5 (https://gitee.com/api/v5/swagger) supports named public repository metadata, commits, trees and contents. Use the existing scan-source/inspect-source or scan-resource/inspect-resource commands with gitee and an explicit owner/repository. Require positive public visibility, pin the commit, bound tree and content sizes, verify the Git blob hash and compute SHA-256. Global search remains a separate unverified operation; a direct read does not certify it. No token, redirects, retries after denial, or alternate host fallback. Use `python3 scripts/verify_live_resources.py --provider gitee` for a direct probe of jeecg/JeecgBoot. Report actual response and failure evidence; never treat an unavailable endpoint as passing.
+
+## Provider reliability on dev
+The fixed GitHub integration probe uses the short-lived GitHub Actions token with contents: read only in trusted dev push/manual runs, including explicit Gitea-authenticated mode. No personal token is required for this attempt. The token is passed only to the fixed public GitHub search and selected repository GET routes; no inherited proxy, redirects, anonymous fallback or token forwarding. Public visibility, pinned content and hash verification remain mandatory; if the token cannot access the external public repository, report a real failure. PR and non-dev probes remain anonymous. General discovery/refresh adapters are unchanged and still public/anonymous. Public providers use a 15-second per-request network timeout. No retries after timeout or HTTP restrictions. This mitigates the observed failures but cannot guarantee future provider availability. See https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api and https://docs.github.com/en/rest/authentication/authenticating-to-the-rest-api.

@@ -14,7 +14,7 @@ class ResourceTests(unittest.TestCase):
                 if purpose!='skill': self.assertFalse(any('SKILL.md' in x.get('web_query','') for x in plan['sources']))
             self.assertEqual(r.plan({'gap':'covered'},profile)['action'],'REUSE_EXISTING')
         self.assertEqual(r.plan({'gap':'missing','keywords':'flutter player','kinds':['library']},'FAST')['sources'][0]['id'],'flutter-docs')
-        self.assertEqual(len(r.sources()['sources']),33)
+        self.assertEqual(len(r.sources()['sources']),32)
     def test_general_search_no_skill_topic(self):
         def fake(provider,route):
             self.assertNotIn('topic%3A',route)
@@ -37,7 +37,7 @@ class ResourceTests(unittest.TestCase):
         blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
         commit,tree='a'*40,'b'*40
         path='app/Player.kt'
-        for provider in ('github','gitlab','codeberg'):
+        for provider in ('github','gitlab','forgejo'):
             def fake(prov,route):
                 if '/commits/' in route: return {'id':commit,'sha':commit,'commit':{'tree':{'sha':tree}}}
                 if '/git/trees/' in route or '/repository/tree?' in route:

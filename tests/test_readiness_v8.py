@@ -38,7 +38,7 @@ class ReadinessTests(unittest.TestCase):
         result=ready.assess("a"*40,{"candidate_commit":"a"*40},ROOT)
         self.assertEqual(result["status"],"BLOCKED")
         self.assertFalse(result["promotion_authorized"])
-        self.assertEqual(len(result["blockers"]),15)
+        self.assertEqual(len(result["blockers"]),len(ready.GATES)+len(ready.RUNTIMES))
     def test_wrong_commit_rejected(self):
         with self.assertRaises(ValueError):
             ready.assess("a"*40,{"candidate_commit":"b"*40},ROOT)
@@ -148,7 +148,7 @@ class TechnicalReleaseTests(unittest.TestCase):
     def test_technical_missing_benchmarks_not_a_pass(self):
         report=ready.assess("a"*40,{"candidate_commit":"a"*40},ROOT,mode="technical")
         self.assertEqual(report["status"],"BLOCKED")
-        self.assertEqual(len(report["blockers"]),8)
+        self.assertEqual(len(report["blockers"]),len(ready.GATES))
         self.assertEqual(len(report["comparative_blockers"]),7)
         self.assertEqual(report["comparative_status"],"NOT_RUN")
         self.assertEqual(report["comparative_sessions_recorded"],0)

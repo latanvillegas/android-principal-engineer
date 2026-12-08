@@ -100,7 +100,7 @@ Reviewed on 2026-12-01. No external implementation is vendored.
 ## Universal discovery references
 - https://skills.sh/ and https://gitverse.ru/marketplace/skills — specialized catalogs.
 - https://docs.gitea.com/api/operations/repo-search/ — repository search; https://docs.gitea.com/api/operations/get-tree/ — tree API; https://docs.gitea.com/api/operations/repo-get-single-commit/ — commit API; https://docs.gitea.com/api/operations/repo-get-contents/ — source API.
-- https://forgejo.org/docs/latest/user/api/usage/ — Forgejo instance API; Codeberg uses Forgejo. Fixed public instances are not guaranteed reachable.
+- https://forgejo.org/docs/latest/user/api/usage/ — Forgejo instance API. Fixed public instances are not guaranteed reachable.
 - https://gitee.com/api/v5/swagger and https://gitee.com/openeuler/go-gitee/blob/3284d947aa89e38815cb6ffd3cdfe40566e512aa/docs/SearchApi.md — Gitee repository search documentation; anonymous live access not established.
 - https://sourcecraft.dev/, https://gitflic.ru/, https://gitcode.com/, https://atomgit.com/, https://sourceforge.net/ — public research routes, not bundled HTTP adapters.
 - https://azure.microsoft.com/products/devops, https://bitbucket.org/, https://help.aliyun.com/en/yunxiao/, https://coding.net/ — authorized workspace routes; no bundled authenticated adapter.
@@ -138,3 +138,6 @@ No upstream code or private cache is bundled; source and license review remain n
 ## AntiGem native plugin adapter — 2026-12-03
 - https://github.com/SantoshKurmi/antigem/blob/standalone/extension_docs/skills.md (blob ab761f990461aa9b6373238c8ce78fdbeb9b5345) — skills-only plugin layout, built-in get_skills/get_skill/get_skill_file and ZIP import.
 - https://github.com/SantoshKurmi/antigem/blob/standalone/extension_docs/README.md (blob 4ecf1ded7a5ea1a285cef0dd8a5782f1381e2bae) — manifest and native plugin workflow. No upstream runtime code copied. Actual host import not yet verified.
+
+## External capability candidates (2026-12-07)
+See [external capability registry](references/external-capabilities.json) and [integration contract](references/external-capabilities.md) for user-selected upstream leads, including earlier discussion sources. These are candidate references, not vendored code, audited dependencies, licensed assets or approved installations. Actual reuse requires immutable source inspection, license evidence and attribution. No upstream code copied in this increment.
