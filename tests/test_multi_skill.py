@@ -142,6 +142,10 @@ class ModularSkillTests(unittest.TestCase):
                 self.assertEqual(list(dest.rglob('SKILL.md')), [dest/'SKILL.md'])
                 self.assertEqual((dest/'policies/release-contract.md').read_bytes(), (ROOT/'policies/release-contract.md').read_bytes())
                 self.assertEqual((dest/'policies/multi-skill-contract.md').read_bytes(), (ROOT/'policies/multi-skill-contract.md').read_bytes())
+                policy = 'policies/independent-review.md'
+                self.assertEqual((dest/policy).read_bytes(), (ROOT/policy).read_bytes())
+                self.assertIn('independent-review.md',
+                              (dest/'policies/multi-skill-contract.md').read_text())
                 self.assertEqual(len(list((dest/'references/specialist-guides').glob('*.md'))), 13)
                 M.manifest(dest)
             orchestrator = dests[0]

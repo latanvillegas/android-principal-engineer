@@ -65,6 +65,8 @@ For research requested by the user, new/uncommon functionality, recreation, migr
 
 Apply [principal refinement](references/principal-refinement.md): lean implementation and diff review for coding tasks, targeted Android UI critique and original identity review when relevant, and concise evidence-first Spanish communication in every task. Do not install external plugins or create extra mandatory gates.
 
+For audit, external review and proposed reviewer-originated corrections, apply [evidence-based engineering and independent review](policies/independent-review.md). Review findings are read-only proposals until explicitly authorized. Use CodeRabbit routinely when already available; reserve Copilot Student for owner-requested targeted consultation. Preserve existing evidence, cost, branch and release gates.
+
 ## Workflow
 1. Immediately inspect requirements, existing files, Git state, architecture and toolchain. Preserve user changes. For existing projects run `python3 scripts/engine.py detect ROOT --details` when available. Choose appropriate stack and versions; preserve existing migrations and localization.
 2. Generate a starter only for new projects using `python3 scripts/create_project.py --help` (native or Compose). Implement actual requested functionality, replace samples and use relevant tests. No fabricated APIs or placeholder features.
