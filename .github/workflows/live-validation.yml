@@ -31,6 +31,10 @@ on:
       - 'templates/jetpack-compose/**'
   workflow_dispatch:
     inputs:
+      cold_gradle_cache:
+        description: Validate Android builds without the Gradle Actions cache
+        type: boolean
+        default: false
       accept_public_scan_terms:
         description: "I accept Gradle terms and public disclosure for ONE synthetic dev Release APK scan (scan-only run)"
         type: boolean
@@ -111,14 +115,39 @@ jobs:
           name: optional-provider-evidence
           path: ${{ runner.temp }}/optional-provider-evidence.json
           if-no-files-found: error
-  release-smoke:
+  select-smoke-variants:
     if: github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      variants: ${{ steps.select.outputs.variants }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        if: github.event_name != 'workflow_dispatch'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select release smoke variants
+        id: select
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          variants='["native","compose"]'
+          # Native files form the shared base. Only the Compose overlay is exclusive.
+          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
+             git diff --quiet "$BASE_SHA" HEAD -- . ':(exclude)templates/jetpack-compose/**'; then
+            variants='["compose"]'
+          fi
+          echo "variants=$variants" >> "$GITHUB_OUTPUT"
+  release-smoke:
+    needs: select-smoke-variants
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        ui: [native, compose]
+        ui: ${{ fromJSON(needs.select-smoke-variants.outputs.variants) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -130,7 +159,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
           gradle-version: '9.9.3'
-          cache-disabled: true
+          cache-disabled: ${{ github.event_name == 'workflow_dispatch' && inputs.cold_gradle_cache }}
+          cache-read-only: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/dev' }}
           dependency-graph: disabled
       - name: Provision stable Android SDK
         shell: bash
