@@ -59,23 +59,12 @@ jobs:
             curl --fail --silent --show-error --location --max-time 90 https://semgrep.dev/c/p/security-audit -o "$EVIDENCE_DIR/security-audit-rules.yml"
             (cd "$EVIDENCE_DIR" && sha256sum *-rules.yml > rules.sha256)
             set +e
-            "$bin/semgrep" scan --config "$EVIDENCE_DIR/python-rules.yml" --config "$EVIDENCE_DIR/security-audit-rules.yml" --metrics off --disable-version-check --disable-nosem --strict --error --json --output "$report" . > "$EVIDENCE_DIR/scan.log" 2>&1
+            "$bin/semgrep" scan --no-rewrite-rule-ids --config "$EVIDENCE_DIR/python-rules.yml" --config "$EVIDENCE_DIR/security-audit-rules.yml" --metrics off --disable-version-check --disable-nosem --strict --error --json --output "$report" . > "$EVIDENCE_DIR/scan.log" 2>&1
             rc=$?
             set -e
           fi
           printf '%s\n' "$rc" > "$EVIDENCE_DIR/exit-code.txt"
-          python3 - "$report" <<'PY'
-          import json, sys
-          from pathlib import Path
-          data = json.loads(Path(sys.argv[1]).read_text())
-          if not isinstance(data.get("results"), list) or not isinstance(data.get("errors"), list):
-              raise SystemExit("Invalid or incomplete scanner report")
-          print("Findings:", len(data["results"]))
-          print("Reported errors:", len(data["errors"]))
-          if data["results"] or data["errors"]:
-              raise SystemExit("Review required: findings or scanner errors")
-          PY
-          test "$rc" -eq 0
+          python3 .github/security/check_report.py "$SCANNER" "$report" "$rc"
       - name: Retain scanner evidence even when findings block the job
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
