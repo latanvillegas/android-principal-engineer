@@ -41,10 +41,12 @@ class BranchFastTests(unittest.TestCase):
                 self.assertIn('Select release (default) or debug explicitly before compiling.',script)
                 gradle=(project/'app/build.gradle.kts').read_text()
                 self.assertIn('isDebuggable = false',gradle)
-                self.assertIn('isMinifyEnabled = !branchFast',gradle)
-                self.assertIn('isShrinkResources = !branchFast',gradle)
+                self.assertIn('isMinifyEnabled = true',gradle)
+                self.assertIn('isShrinkResources = true',gradle)
                 self.assertIn('checkReleaseBuilds = !branchFast',gradle)
-                self.assertIn('if (branchFast) signingConfig = signingConfigs.getByName("debug")',gradle)
+                self.assertIn('signingConfig = signingConfigs.getByName("debug")',gradle)
+                self.assertIn('if (branchFast) {\n                applicationIdSuffix = ".preview"',gradle)
+                self.assertIn("cache-read-only: ${{ github.ref != 'refs/heads/dev' }}",source)
                 self.assertIn('orElse(false)',gradle)
                 for forbidden in ('testReleaseUnitTest','lintRelease','release-only.init.gradle','apksigner','ANDROID_KEYSTORE'):
                     self.assertNotIn(forbidden,script)
@@ -61,9 +63,8 @@ class BranchFastTests(unittest.TestCase):
             self.assertIn('Main and the default branch retain all existing release policies',text)
             self.assertIn('no production keys or secrets',text)
             self.assertIn('never substitute a mock APK',text)
-            self.assertIn('¿Qué APK quieres compilar en esta rama: Release (predeterminada) o Debug?',text)
-            self.assertIn('Wait for the answer',text)
-            self.assertIn('Never infer Debug',text)
+            self.assertIn('Use Release Preview by default',text)
+            self.assertIn('Select Debug only on explicit request',text)
 
     def test_compose_uses_direct_pinned_compiler_resolution(self):
         import re

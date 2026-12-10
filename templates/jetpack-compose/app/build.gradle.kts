@@ -15,9 +15,12 @@ android {
     buildTypes {
         release {
             isDebuggable = false
-            isMinifyEnabled = !branchFast
-            isShrinkResources = !branchFast
-            if (branchFast) signingConfig = signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            if (branchFast) {
+                applicationIdSuffix = ".preview"
+                signingConfig = signingConfigs.getByName("debug")
+            }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

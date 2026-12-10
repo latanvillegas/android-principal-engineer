@@ -17,7 +17,7 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 Follow `policies/git-branch-policy.md`: reuse dev or create it from reviewed main if absent; no other branch unless explicitly requested. Recommend promotion only and wait for explicit authorization.
 
 ## Branch test APK
-For an authorized GitHub Actions compilation of a dev (or explicitly selected eligible development branch), follow BRANCH_FAST in the shared contract and `docs/branch-fast-build.md`: ask Release (default) or Debug before dispatch and wait for the answer unless already explicit for this build. Assemble one real selected variant with a test signer, no automated test/lint/security gates. Main/default branch and production requests follow the full workflow below. Never use production keys for branch tests.
+For an authorized GitHub Actions compilation of a dev (or explicitly selected eligible development branch), follow BRANCH_FAST in the shared contract and `docs/branch-fast-build.md`: Use Release Preview by default for an authorized development APK build. Select Debug only on explicit request. Assemble one real selected variant with a test signer, no automated test/lint/security gates. Main/default branch and production requests follow the full workflow below. Never use production keys for branch tests.
 
 ## Workflow
 1. Verify the active explicit environment, source identity, compatible pinned toolchain, authorized credentials and artifact format. Do not change host automatically. Preserve application ID, signer and version history.

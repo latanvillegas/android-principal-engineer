@@ -19,3 +19,5 @@ After changes, capture a new inventory and compare it with the baseline using `a
 
 ## Documentation and credits
 Apply [application documentation and attribution policy](../policies/app-documentation.md). Preserve original authors, contributor records, fork provenance, license notices and existing About/Credits UI. Improve README and public documentation without rebuilding. Integrate missing in-app credits into the existing UI only within authorized binary changes; defer them to the next authorized release when the task is documentation-only. Do not claim an APK was modified by a README edit.
+
+For a development APK from existing source, use Release Preview by default. Inspect the existing module, flavors, application IDs, signing and providers. Reuse a compatible test-signed release variant or adapt the existing build with a preview-only application ID suffix so it can coexist with production. Preserve existing production identifiers, signing and mandatory checks. Check integrations bound to the package name or certificate. If only an APK is available, obtain the matching source project before rebuilding.
