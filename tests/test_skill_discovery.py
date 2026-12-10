@@ -4,7 +4,7 @@ import unittest
 from engines import skill_discovery as d
 
 RAW=b'---\nname: android-test\ndescription: fixture\n---\n# Fixture\n'
-BLOB=hashlib.sha1(b'blob '+str(len(RAW)).encode()+b'\0'+RAW).hexdigest()
+BLOB=hashlib.sha1(b'blob '+str(len(RAW)).encode()+b'\0'+RAW, usedforsecurity=False).hexdigest()
 COMMIT='a'*40
 TREE='b'*40
 PATH='skills/android-test/SKILL.md'

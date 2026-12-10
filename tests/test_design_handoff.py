@@ -1,7 +1,7 @@
 from pathlib import Path
 import tempfile
 import unittest
-from xml.etree import ElementTree as ET
+from engines.safe_xml import parse_xml
 from engines import design_handoff, brand
 
 class DesignHandoffTests(unittest.TestCase):
@@ -17,7 +17,7 @@ class DesignHandoffTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'screen.svg'
             self.assertEqual(design_handoff.prototype(spec,p,'STANDARD')['status'],'CONCEPT_GENERATED')
-            ET.parse(p)
+            parse_xml(p.read_bytes())
             self.assertIn('&lt;Go&gt;',p.read_text())
             spec['elements'][0]['x']=300
             with self.assertRaises(ValueError): design_handoff.prototype(spec,Path(d)/'bad.svg','STANDARD')

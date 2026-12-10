@@ -5,11 +5,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from engines import brand
+from engines.safe_xml import parse_xml
 
 
 class BrandTests(unittest.TestCase):
@@ -27,7 +27,7 @@ class BrandTests(unittest.TestCase):
                 tokens = json.loads((out/'brand-tokens.json').read_text())
                 self.assertEqual(tokens['themes']['light']['primary'], '#174EA6')
                 for xml in (out/'res').rglob('*.xml'):
-                    self.assertEqual(ET.parse(xml).getroot().tag, 'resources')
+                    self.assertEqual(parse_xml(xml.read_bytes()).tag, 'resources')
                 self.assertIn('Color(0xFF174EA6)', (out/'BrandTokens.kt').read_text())
                 self.assertIn('26.sp', (out/'BrandTokens.kt').read_text())
                 self.assertIn('Concept only', (out/'preview.html').read_text())

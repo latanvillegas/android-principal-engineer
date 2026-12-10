@@ -3,6 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT))
 from engines import design, motion, database, safety, planning, ci_economy, diagnostics, reporting, measurements, evaluation
+from engines.safe_xml import parse_xml
 from engines.common import digest
 
 class OfflineTests(unittest.TestCase):
@@ -20,17 +21,15 @@ class OfflineTests(unittest.TestCase):
     def test_bad_color(self):
         with self.assertRaises(ValueError): design.palette('"<script>')
     def test_export(self):
-        import xml.etree.ElementTree as ET
         dest=self.d/'tokens'; design.export('#316DCE',dest)
-        for p in dest.rglob('*.xml'): self.assertEqual(ET.parse(p).getroot().tag,'resources')
+        for p in dest.rglob('*.xml'): self.assertEqual(parse_xml(p.read_bytes()).tag,'resources')
         self.assertIn('object Dark',(dest/'DesignTokens.kt').read_text())
         with self.assertRaises(FileExistsError): design.export('#316DCE',dest)
     def test_icon(self):
         from PIL import Image
-        import xml.etree.ElementTree as ET
         p=self.d/'icon'; design.icon('#123456',p)
         with Image.open(p/'store/icon.png') as im: self.assertEqual(im.size,(512,512)); im.verify()
-        self.assertIsNotNone(ET.parse(p/'res/mipmap-anydpi-v33/ic_launcher.xml').getroot().find('monochrome'))
+        self.assertIsNotNone(parse_xml((p/'res/mipmap-anydpi-v33/ic_launcher.xml').read_bytes()).find('monochrome'))
         self.assertTrue((p/'res/mipmap-mdpi/ic_launcher.png').exists())
     def test_preview(self):
         p=self.d/'preview.html'; design.playground('#ABCDEF',p); s=p.read_text()

@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
-from xml.sax.saxutils import escape
+from html import escape
 
 ROOT = Path(__file__).resolve().parents[1]
 KEYWORDS = set("abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null as fun in is object typealias val var when by constructor delegate dynamic field file get init param property receiver set setparam where".split())
@@ -31,7 +31,7 @@ def generate(output, name, appid, ui="native"):
         raise ValueError('Output parent must already exist')
     template = ROOT / 'templates/native-kotlin'
     # Android resource strings need escaping in addition to XML escaping.
-    android_name = escape(name.replace('\\', '\\\\').replace('"', '\\"').replace("'", "\\'"))
+    android_name = escape(name.replace('\\', '\\\\').replace('"', '\\"').replace("'", "\\'"), quote=False)
     # The quoted resource preserves whitespace and treats @/? as literal text.
     android_name = '"' + android_name + '"'
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:

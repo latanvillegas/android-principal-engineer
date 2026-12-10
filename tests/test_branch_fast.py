@@ -91,7 +91,7 @@ class BranchFastTests(unittest.TestCase):
     def test_starter_toolchain_pins_and_authenticated_dev_scope(self):
         from toolchain_contract import verify
         verify(ROOT)
-        workflow = yaml.load((ROOT/'.github/workflows/live-validation.yml').read_text(),Loader=yaml.BaseLoader)
+        workflow = yaml.safe_load((ROOT/'.github/workflows/live-validation.yml').read_text())
         self.assertEqual(workflow['permissions'],{'contents':'read'})
         jobs = workflow['jobs']
         trusted = jobs['live-resource-api']

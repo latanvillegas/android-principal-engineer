@@ -64,9 +64,8 @@ class SecurityRegressionV9(unittest.TestCase):
     def test_redirect_blocked_before_following(self):
         def opener(handler):
             class FakeOpener:
-                def open(self, request, timeout):
-                    self_request = request
-                    assert self_request.full_url == 'https://api.github.com/repos/example/test'
+                def open(opener_self, request, timeout):
+                    self.assertEqual(request.full_url, 'https://api.github.com/repos/example/test')
                     return handler.redirect_request(request, io.BytesIO(), 302, 'redirect', {}, 'https://example.invalid/')
             return FakeOpener()
         with patch.object(skill_lifecycle.urllib.request,'build_opener',side_effect=opener), \

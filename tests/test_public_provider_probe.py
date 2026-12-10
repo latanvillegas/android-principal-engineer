@@ -14,7 +14,7 @@ import verify_live_resources as probe
 class PublicProviderProbeTests(unittest.TestCase):
     def test_gitee_direct_source_and_hash(self):
         raw = b"# Documentation\n"
-        blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw, usedforsecurity=False).hexdigest()
         commit, tree = "a" * 40, "b" * 40
         calls = []
 

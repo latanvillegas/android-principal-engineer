@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-import xml.etree.ElementTree as ET
+from engines.safe_xml import parse_xml
 import zipfile
 import shutil
 import sys
@@ -35,7 +35,7 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn(APP,(p/'app/build.gradle.kts').read_text())
             self.assertIn(APP,(p/'.github/workflows/android-release.yml').read_text())
             self.assertFalse(any('__APP_ID__' in x.read_text() for x in p.rglob('*') if x.is_file()))
-            for x in p.rglob('*.xml'): ET.parse(x)
+            for x in p.rglob('*.xml'): parse_xml(x.read_bytes())
     def test_existing_destination(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'existing'; p.mkdir(); (p/'keep').write_text('original')
@@ -47,7 +47,7 @@ class GeneratorTests(unittest.TestCase):
     def test_name_escape(self):
         with tempfile.TemporaryDirectory() as d:
             p=G.generate(Path(d)/'app','A & B <C> "D" 100%',APP)
-            val=ET.parse(p/'app/src/main/res/values/strings.xml').getroot()[0].text
+            val=parse_xml((p/'app/src/main/res/values/strings.xml').read_bytes())[0].text
             self.assertIn('A & B <C>',val); self.assertIn('100%',val); self.assertIn('\\"D\\"',val)
     def test_invalid_name(self):
         for n in ('','  ','a\nb','x'*81):
