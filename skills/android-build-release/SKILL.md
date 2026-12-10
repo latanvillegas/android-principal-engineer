@@ -43,3 +43,5 @@ Apply CORE/policies/build-intelligence.md: Apply build intelligence by default f
 
 ## Build Security Intelligence
 Apply CORE/policies/build-security-intelligence.md for new and resumed projects. Keep CI private signing files in RUNNER_TEMP, enforce known credential isolation and cleanup, and never rely on log masking or Build Scan redaction alone. Preserve signer identity and existing release/authorization policies.
+
+Before dispatching a dev Release Preview for new or resumed apps, follow the stable preview signing and reuse procedure in the skill’s docs/branch-fast-build.md. Use the installed skill’s scripts/reuse_preview.py for compatible workflows. Deliver a verified match, wait for an active matching run, or build on a confirmed miss. Keep the preview key exclusive to the protected signing environment.

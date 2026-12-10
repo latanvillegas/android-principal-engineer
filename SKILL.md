@@ -119,3 +119,5 @@ Skill release validation and independent comparative certification are separate 
 
 ## Optional external capabilities
 For a real capability gap, explicit research or useful reuse, apply `references/external-capabilities.md` and `scripts/capability_engine.py --help`. This additive candidate registry is not a new skill, trust list, build gate or mandatory dependency. Preserve all existing functions and use existing source inspection, security and authorization policies.
+
+Before dispatching a dev Release Preview for new or resumed apps, follow the stable preview signing and reuse procedure in the skill’s docs/branch-fast-build.md. Use the installed skill’s scripts/reuse_preview.py for compatible workflows. Deliver a verified match, wait for an active matching run, or build on a confirmed miss. Keep the preview key exclusive to the protected signing environment.

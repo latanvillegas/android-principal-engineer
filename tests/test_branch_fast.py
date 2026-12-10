@@ -26,11 +26,15 @@ class BranchFastTests(unittest.TestCase):
                 job=workflow['jobs']['build']
                 self.assertEqual(job['if'],"github.ref_type == 'branch' && github.ref_name != 'main' && (github.ref_name == 'dev' || github.ref_name != github.event.repository.default_branch)")
                 self.assertNotIn('environment',job)
-                self.assertNotIn('secrets.',source)
+                self.assertNotIn('secrets.',str(job))
+                signer = workflow['jobs']['sign-preview']
+                self.assertEqual(signer['environment'],'preview-signing')
+                self.assertIn("github.ref == 'refs/heads/dev'", signer['if'])
+                self.assertNotIn('actions/checkout', str(signer))
                 self.assertNotIn('pull_request_target',source)
                 self.assertIn('bash build_branch_apk.sh',source)
                 upload=job['steps'][-1]['with']
-                self.assertEqual(upload['name'],'app-branch-test-apk')
+                self.assertIn('app-branch-test-apk',upload['name'])
                 self.assertIn('app/build/outputs/apk/release/app-release.apk',upload['path'])
                 self.assertIn('app/build/outputs/apk/debug/app-debug.apk',upload['path'])
                 self.assertEqual(upload['compression-level'],0)
@@ -50,7 +54,7 @@ class BranchFastTests(unittest.TestCase):
                 self.assertIn('orElse(false)',gradle)
                 for forbidden in ('testReleaseUnitTest','lintRelease','release-only.init.gradle','apksigner','ANDROID_KEYSTORE'):
                     self.assertNotIn(forbidden,script)
-                    self.assertNotIn(forbidden,source)
+                    self.assertNotIn(forbidden,str(job))
                 for name in ('android-build.yml','android-release.yml'):
                     release=(workflows/name).read_text()
                     self.assertIn("github.ref == 'refs/heads/main' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)",release)
