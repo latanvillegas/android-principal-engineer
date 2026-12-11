@@ -23,6 +23,8 @@ For changed surface behavior, apply `references/surface-rendering-intelligence.m
 
 For changed design behavior use `references/creative-design-intelligence.md`; review selected paint evidence, contrast, adaptive layout, hierarchy, existing identity and runtime limitations proportionately. Do not claim creativity or accessibility from static metrics.
 
+Use `references/creative-project-integration.md` for relevant fresh project design: materialize an authored palette, launcher and layout via the existing generator; preserve existing applications and verify actual resource use. A generic scaffold is not a completed visual design.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

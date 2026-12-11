@@ -14,6 +14,7 @@ on:
       - 'scripts/github_readonly_probe.py'
       - 'scripts/gitea_readonly_probe.py'
       - 'scripts/create_project.py'
+      - 'templates/quality/creative-project.json'
       - 'scripts/audit_dependencies.py'
       - 'scripts/supply_chain.py'
       - 'scripts/resolved-inventory.init.gradle'
@@ -33,6 +34,7 @@ on:
       - 'scripts/github_readonly_probe.py'
       - 'scripts/gitea_readonly_probe.py'
       - 'scripts/create_project.py'
+      - 'templates/quality/creative-project.json'
       - 'scripts/audit_dependencies.py'
       - 'scripts/supply_chain.py'
       - 'scripts/resolved-inventory.init.gradle'
@@ -227,8 +229,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 scripts/create_project.py --output "$RUNNER_TEMP/ape-smoke" --app-name "APE release smoke" --application-id org.example.ape.release.smoke --ui "$UI"
+          python3 scripts/create_project.py --output "$RUNNER_TEMP/ape-smoke" --app-name "APE release smoke" --application-id org.example.ape.release.smoke --ui "$UI" --design-brief templates/quality/creative-project.json
           cd "$RUNNER_TEMP/ape-smoke"
+          test -s design/creative-report.json
+          test -s app/src/main/res/mipmap-anydpi-v33/ic_launcher.xml
           python3 build_android.py --phase build --profile-build
           test -n "$(find build/reports/profile -maxdepth 1 -type f -name '*.html' -size +0c -print -quit)"
           echo 'REAL_LOCAL_GRADLE_PROFILE_PRESENT'

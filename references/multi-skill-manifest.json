@@ -34,7 +34,8 @@
         "docs/branch-fast-build.md",
         "references/color-intelligence.md",
         "references/surface-rendering-intelligence.md",
-        "references/creative-design-intelligence.md"
+        "references/creative-design-intelligence.md",
+        "references/creative-project-integration.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -93,7 +94,8 @@
         "docs/branch-fast-build.md",
         "references/color-intelligence.md",
         "references/surface-rendering-intelligence.md",
-        "references/creative-design-intelligence.md"
+        "references/creative-design-intelligence.md",
+        "references/creative-project-integration.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -118,7 +120,8 @@
         "references/extended-capabilities.md",
         "references/color-intelligence.md",
         "references/surface-rendering-intelligence.md",
-        "references/creative-design-intelligence.md"
+        "references/creative-design-intelligence.md",
+        "references/creative-project-integration.md"
       ],
       "tools": [
         "scripts/quality_engine.py"
@@ -134,7 +137,8 @@
         "references/principal-refinement.md",
         "references/extended-capabilities.md",
         "references/color-intelligence.md",
-        "references/creative-design-intelligence.md"
+        "references/creative-design-intelligence.md",
+        "references/creative-project-integration.md"
       ],
       "tools": [
         "scripts/quality_engine.py"
@@ -223,7 +227,8 @@
         "references/compatibility-patch.md",
         "references/color-intelligence.md",
         "references/surface-rendering-intelligence.md",
-        "references/creative-design-intelligence.md"
+        "references/creative-design-intelligence.md",
+        "references/creative-project-integration.md"
       ],
       "tools": [
         "scripts/audit.py",
