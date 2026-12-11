@@ -19,6 +19,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 3. Review dependencies and Android compatibility, including relevant API levels and native ABI requirements. Do not invent APIs or compile in a different environment. For color changes in new or resumed apps, use `references/color-intelligence.md` and the shared quality CLI to identify literals, aliases, attributes, selectors, gradients and icon declarations. Prefer authorized source changes and preserve unrelated resources. Route APK-only intake through security.
 4. Run focused available checks and route testing for changed behavior; route build-release when compilation is required.
 
+For requested surface effects, apply `references/surface-rendering-intelligence.md`; distinguish content blur, window blur and true backdrop sampling, verify minor SDK guards and implement runtime fallback/lifecycle cleanup.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

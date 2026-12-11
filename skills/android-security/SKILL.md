@@ -19,6 +19,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 3. Run bounded static tools (`security_engine.py`, `audit.py`, `supply_chain.py`) as appropriate. Verify candidate findings against actual source and available official advisories; do not equate absence of candidates with safety. For authorized APK color and launcher review use `scripts/quality_engine.py apk-color-audit` and `references/color-intelligence.md`; preserve the original hash and signer boundary. Never execute or reconstruct an APK merely to inspect its colors.
 4. Fix requested issues with minimal safe changes and test regressions. Escalate signer or permission conflicts instead of bypassing controls.
 
+For authorized APK-only visual effect review, apply `references/surface-rendering-intelligence.md`; preserve source/hash/signer boundaries, do not infer runtime behavior from lexical evidence or capture protected content.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

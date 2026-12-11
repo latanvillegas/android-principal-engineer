@@ -22,6 +22,23 @@ def _api(value):
     return value
 
 
+def parse_api(value):
+    """Parse CLI major or major.minor without floating-point version arithmetic."""
+    require(isinstance(value, str) and len(value) <= 32
+            and re.fullmatch(r'[1-9][0-9]*(?:\.[0-9]+)?', value),
+            'Expected Android API major or major.minor')
+    parts = value.split('.')
+    if len(parts) == 1:
+        return _api(int(parts[0]))
+    major, minor = map(int, parts)
+    return (_api(major), _minor(minor))
+
+
+def _minor(value):
+    require(type(value) is int and 0 <= value < 100000, 'Invalid Android minor API level')
+    return value
+
+
 def _source(value):
     require(isinstance(value, str) and len(value) <= 512 and value.startswith('https://'),
             'Expected HTTPS evidence reference')
@@ -40,8 +57,11 @@ class Registry:
     def __init__(self, raw):
         require(isinstance(raw, bytes) and 0 < len(raw) <= 256 * 1024, 'Registry byte budget exceeded')
         data = json.loads(raw, object_pairs_hook=_unique_pairs)
-        require(isinstance(data, dict) and set(data) == {'schema_version', 'revision', 'reviewed_on', 'releases', 'spaces', 'capabilities'}, 'Invalid registry schema')
-        require(type(data['schema_version']) is int and data['schema_version'] == 1, 'Unsupported registry schema version')
+        fields = {'schema_version', 'revision', 'reviewed_on', 'releases', 'spaces', 'capabilities'}
+        require(isinstance(data, dict) and type(data.get('schema_version')) is int
+                and data['schema_version'] in (1, 2), 'Unsupported registry schema version')
+        version = data['schema_version']
+        require(set(data) == fields | ({'minor_releases'} if version == 2 else set()), 'Invalid registry schema')
         require(isinstance(data['revision'], str) and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}\.[1-9][0-9]*', data['revision']), 'Invalid registry revision')
         require(isinstance(data['reviewed_on'], str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', data['reviewed_on']), 'Invalid review date')
         datetime.date.fromisoformat(data['reviewed_on'])
@@ -59,6 +79,19 @@ class Registry:
         require(stable, 'No reviewed stable release')
         self.default_api = max(stable)
         self.releases = releases
+        self.minor_releases = {}
+        minors = data.get('minor_releases', [])
+        require(isinstance(minors, list) and len(minors) <= 256, 'Invalid minor release inventory')
+        for row in minors:
+            require(isinstance(row, dict) and set(row) == {'api','minor','channel','source'}, 'Invalid minor release record')
+            major, minor = _api(row['api']), _minor(row['minor'])
+            parent = self._release(major)
+            require(major >= 36 and minor > 0 and (major, minor) not in self.minor_releases
+                    and parent is not None and row['channel'] in CHANNELS
+                    and CHANNELS.index(row['channel']) >= CHANNELS.index(parent['channel']),
+                    'Invalid, duplicate or promoted minor release')
+            _source(row['source'])
+            self.minor_releases[(major, minor)] = row
         self.spaces = {}
         names = set()
         require(isinstance(data['spaces'], list) and 0 < len(data['spaces']) <= 64, 'Invalid color-space inventory')
@@ -75,55 +108,75 @@ class Registry:
         self.capabilities = {}
         require(isinstance(data['capabilities'], list) and 0 < len(data['capabilities']) <= 256, 'Invalid capabilities inventory')
         for row in data['capabilities']:
-            require(isinstance(row, dict) and set(row) == {'id','min_api','implementation','source'}, 'Invalid capability record')
+            required = {'id','min_api','implementation','source'}
+            require(isinstance(row, dict) and (set(row) == required
+                    or (version == 2 and set(row) == required | {'min_minor'})), 'Invalid capability record')
             key = row['id']
             require(isinstance(key, str) and re.fullmatch(r'[a-z][a-z0-9-]{0,79}', key) and key not in self.capabilities, 'Duplicate or invalid capability ID')
             require(isinstance(row['implementation'], str) and row['implementation'] in IMPLEMENTATIONS, 'Unknown implementation classification')
             if row['min_api'] is not None:
                 _api(row['min_api'])
                 require(self._release(row['min_api']) is not None, 'Capability API is not registered')
+            if 'min_minor' in row:
+                minor = _minor(row['min_minor'])
+                require(minor > 0 and (row['min_api'], minor) in self.minor_releases,
+                        'Capability minor API is not registered')
             _source(row['source'])
             self.capabilities[key] = row
-        self.metadata = {'schema_version': 1, 'revision': data['revision'], 'reviewed_on': data['reviewed_on'], 'sha256': digest(raw)}
+        self.metadata = {'schema_version': version, 'revision': data['revision'], 'reviewed_on': data['reviewed_on'], 'sha256': digest(raw)}
 
     def _release(self, api):
         return next((r for r in self.releases if r['min_api'] <= api <= r['max_api']), None)
 
     def context(self, api=None, channel=None):
         api_basis = 'latest-reviewed-stable-default' if api is None else 'caller-selected-target'
-        api = self.default_api if api is None else _api(api)
+        minor = None
+        if isinstance(api, tuple):
+            require(len(api) == 2, 'Expected major/minor pair')
+            api, minor = _api(api[0]), _minor(api[1])
+        else:
+            api = self.default_api if api is None else _api(api)
+        require(minor is None or minor == 0 or api >= 36, 'Minor SDK levels require API 36+')
         require(channel is None or channel in CHANNELS, 'Invalid release channel')
-        row = self._release(api)
+        row = self.minor_releases.get((api, minor)) if minor else self._release(api)
         recorded = row['channel'] if row else 'unknown'
         # A build's channel is not determined by its API number. Overrides can
         # only make the reviewed policy more restrictive; never promote it.
         order = {c: i for i, c in enumerate(CHANNELS)}
         effective = recorded if channel is None else max((recorded, channel), key=order.__getitem__)
-        return {'api': api, 'api_basis': api_basis, 'registered_channel': recorded, 'requested_channel': channel,
+        return {'api': api, 'api_minor': minor, 'api_version': str(api) if minor is None else f'{api}.{minor}',
+                'api_basis': api_basis, 'registered_channel': recorded, 'requested_channel': channel,
                 'effective_channel': effective, 'policy': POLICIES[effective],
                 'production_candidate': effective == 'stable', 'runtime_availability': 'not_verified',
                 'channel_basis': 'reviewed-api-baseline; actual build channel not verified',
                 'release_source': row['source'] if row else None, 'registry': dict(self.metadata)}
 
-    def availability(self, min_api, context):
+    def availability(self, min_api, context, min_minor=0):
         if min_api is None:
             return 'not-api-scoped'
-        if context['api'] < min_api:
+        target_api, target_minor = context['api'], context.get('api_minor')
+        if target_api < min_api:
             return 'requires-newer-api'
+        if target_api == min_api and min_minor:
+            if target_minor is None:
+                return 'requires-minor-api-verification'
+            if target_minor < min_minor:
+                return 'requires-newer-api'
         if context['effective_channel'] == 'unknown':
             return 'known-baseline-unverified-on-target'
         if context['effective_channel'] in ('beta', 'canary'):
             return 'preview-unverified-on-target'
         # A future registry can contain preview-only additions. Do not call
         # those stable merely because a later API number was registered.
-        if self._release(min_api)['channel'] != 'stable':
+        introduction = self.minor_releases.get((min_api, min_minor)) if min_minor else self._release(min_api)
+        if introduction is None or introduction['channel'] != 'stable':
             return 'preview-unverified-on-target'
         return 'named-api-available'
 
     def report(self, api=None, channel=None):
         ctx = self.context(api, channel)
         return {'status': 'INVENTORY_ONLY', **ctx, 'capabilities': [
-            {**row, 'platform_status': self.availability(row['min_api'], ctx)}
+            {**row, 'platform_status': self.availability(row['min_api'], ctx, row.get('min_minor', 0))}
             for row in self.capabilities.values()],
             'note': 'Reviewed metadata and offline implementation scope only; no build, device, release or production approval.'}
 

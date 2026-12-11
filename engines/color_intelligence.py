@@ -315,11 +315,17 @@ class Inventory:
                         v = (item.text or '').strip()
                         items[key].append(v)
                         self.add(path,'style/'+name+'/'+key,v,q,style=name)
+                        if re.fullmatch(color_spaces.FEATURES['window-blur'], key.split(':')[-1]):
+                            self.append({'path':path,'field':'style/'+name+'/'+key,'qualifier':q,
+                                         'kind':'modern-color-feature-candidate','feature':'window-blur','value':v})
                     parent = el.get('parent')
                     self.styles[(q,name)].append((parent,items))
         for el in root.iter():
             for key,v in el.attrib.items():
                 attr = _local(key)
+                if re.fullmatch(color_spaces.FEATURES['window-blur'], attr):
+                    self.append({'path':path,'field':_local(el.tag)+'/@'+attr,'qualifier':q,
+                                 'kind':'modern-color-feature-candidate','feature':'window-blur','value':v})
                 if attr in COLOR_ATTRIBUTES or (classify(v) and (v.startswith('@color/') or v.startswith('@android:color/'))):
                     states = {_local(k): x for k,x in el.attrib.items() if _local(k).startswith('state_')}
                     modifiers = {_local(k): x for k,x in el.attrib.items() if _local(k) in ('alpha','lStar','fillAlpha','strokeAlpha')}
@@ -600,7 +606,7 @@ def register(subparsers, profiles):
     for command in COMMANDS:
         p=subparsers.add_parser(command)
         p.add_argument('--profile',type=str.upper,choices=tuple(profiles),required=True)
-        p.add_argument('--api',type=int,help='Target API; defaults to latest reviewed stable baseline')
+        p.add_argument('--api',type=color_registry.parse_api,help='Target API major or major.minor; defaults to latest reviewed stable major')
         p.add_argument('--channel',type=str.lower,choices=color_registry.CHANNELS,help='Optional conservative build-channel override')
         if command in ('color-spaces','color-capabilities'):
             continue

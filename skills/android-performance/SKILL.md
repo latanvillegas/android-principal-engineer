@@ -19,6 +19,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 3. Use offline APK size/frame data tools as relevant. Device metrics require an expressly requested, already available authorized device; do not provision emulators.
 4. Report baseline, after measurement, conditions, uncertainty and remaining bottlenecks. Route testing and build-release only as required.
 
+For justified blur/shader effects, apply `references/surface-rendering-intelligence.md`; measure comparable frame timing, memory and overdraw on authorized devices if requested. Prefer bounded effects and fallback over unmeasured complexity.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

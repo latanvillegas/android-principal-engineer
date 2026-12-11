@@ -19,6 +19,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 3. Produce an actionable design or implement the requested refactor; use ADRs for significant tradeoffs. Review dependency direction, concurrency, lifecycle and rollback.
 4. Verify behavior and the actual diff; route development, data-network, security or testing only where needed. For shared color systems, use `references/color-intelligence.md`; separate semantic roles, resource qualifiers, encodings and runtime rendering. Reuse existing tokens and engines rather than introducing a parallel design system.
 
+For compositing and shared surface tokens, apply `references/surface-rendering-intelligence.md`; use the least complex compatible mechanism, separate effect layers from foreground content and require a fallback contract.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

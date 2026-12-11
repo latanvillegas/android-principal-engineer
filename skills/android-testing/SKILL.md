@@ -19,6 +19,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 3. Review duplication, unnecessary dependencies, concurrency, compatibility, test quality and regressions. Preserve existing behavior and required controls; document debt with impact and a concrete next action.
 4. Separate fixtures, static evidence, real integrations and actual device evidence. Device tests require explicit request and an already available authorized device. If an Android build is necessary, coordinate build-release. For color changes test encodings, qualifiers, aliases, alpha/contrast, icon layers, malformed resources and stable/preview/unknown policy as applicable. Follow `references/color-intelligence.md`; independently verify APK/runtime behavior before claiming it.
 
+For changed surface behavior, apply `references/surface-rendering-intelligence.md`; test minor SDK boundaries, fallback and lifecycle transitions, contrast and performance evidence as applicable; separate fixture results from runtime.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

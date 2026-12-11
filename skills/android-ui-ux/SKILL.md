@@ -19,6 +19,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 3. Prefer reusable tokens and components when justified. Apply the selected profile to design critique, interaction review, motion, static extraction and prototypes. Do not require a mockup, external image service or unrelated build.
 4. Run relevant static checks and report visual/device evidence separately. Static checks do not establish TalkBack or runtime accessibility. Route branding only for identity work. For color and theme tasks, apply `references/color-intelligence.md`; inspect alpha, contrast, state/qualifier variants, dynamic colors and target spaces. Static tokens and saturation do not establish rendered accessibility.
 
+Apply `references/surface-rendering-intelligence.md` only when appropriate to the actual app. Preserve approved identity; validate readable fallback, contrast, focus and layer hierarchy; never force glassmorphism.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

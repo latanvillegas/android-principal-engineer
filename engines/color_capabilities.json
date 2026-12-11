@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "revision": "2026-12-11.1",
+  "schema_version": 2,
+  "revision": "2026-12-11.2",
   "reviewed_on": "2026-12-11",
   "releases": [
     {
@@ -256,6 +256,70 @@
       "min_api": null,
       "implementation": "static-inventory",
       "source": "https://developer.android.com/guide/topics/resources/color-list-resource"
+    },
+    {
+      "id": "window-blur",
+      "min_api": 31,
+      "implementation": "lexical-detection",
+      "source": "https://source.android.com/docs/core/display/window-blurs"
+    },
+    {
+      "id": "window-blur-runtime",
+      "min_api": 31,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/reference/android/view/WindowManager"
+    },
+    {
+      "id": "content-render-effect",
+      "min_api": 31,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/reference/android/graphics/RenderEffect"
+    },
+    {
+      "id": "compose-content-blur",
+      "min_api": 31,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/develop/ui/compose/graphics/blur/overview"
+    },
+    {
+      "id": "minor-sdk-check",
+      "min_api": 36,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/reference/android/os/Build.VERSION"
+    },
+    {
+      "id": "backdrop-render-effect",
+      "min_api": 37,
+      "min_minor": 2,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/reference/android/graphics/RenderNode"
+    },
+    {
+      "id": "surface-blur-regions",
+      "min_api": 37,
+      "min_minor": 2,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp"
+    }
+  ],
+  "minor_releases": [
+    {
+      "api": 36,
+      "minor": 1,
+      "channel": "stable",
+      "source": "https://developer.android.com/blog/posts/android-16-qpr-2-is-released"
+    },
+    {
+      "api": 37,
+      "minor": 1,
+      "channel": "stable",
+      "source": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp"
+    },
+    {
+      "api": 37,
+      "minor": 2,
+      "channel": "stable",
+      "source": "https://developer.android.com/blog/posts/android-17-qpr-2-is-live-in-aosp"
     }
   ]
 }

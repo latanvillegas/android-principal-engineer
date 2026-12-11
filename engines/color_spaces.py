@@ -60,6 +60,13 @@ FEATURES={
  'hdr-headroom':r'\b(?:setDesiredHdrHeadroom|getDesiredHdrHeadroom|setHdrHeadroom)\b',
  'gainmap':r'\b(?:Gainmap|GainMap|hasGainmap|setGainmap|getGainmap)\b',
  'shader':r'\b(?:RuntimeShader|AGSL)\b',
+ 'window-blur':r'\b(?:setBackgroundBlurRadius|setBlurBehindRadius|FLAG_BLUR_BEHIND|windowBackgroundBlurRadius|windowBlurBehindEnabled|windowBlurBehindRadius)\b',
+ 'window-blur-runtime':r'\b(?:isCrossWindowBlurEnabled|addCrossWindowBlurEnabledListener|removeCrossWindowBlurEnabledListener)\b',
+ 'content-render-effect':r'\b(?:createBlurEffect|setRenderEffect|createRuntimeShaderEffect)\b',
+ 'compose-content-blur':r'\bModifier\s*\.\s*blur\b',
+ 'minor-sdk-check':r'\b(?:SDK_INT_FULL|VERSION_CODES_FULL)\b',
+ 'backdrop-render-effect':r'\bsetBackdropRenderEffect\b',
+ 'surface-blur-regions':r'\b(?:setBlurRegions|BlurRegion)\b',
  'color-space':r'\b(?:ColorSpace|ColorSpaces|ColorLong|ColorInt)\b',
  'hdr':r'\b(?:BT2020_HLG|BT2020_PQ|HDR10|HDR10_PLUS|DOLBY_VISION|HLG|DISPLAY_BT2020|COLOR_MODE_HDR)\b',
 }

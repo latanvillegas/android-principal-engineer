@@ -62,6 +62,8 @@ For relevant UI/UX work, apply [profile-aware Android design and brand guidance]
 
 For color, theme, launcher icon and APK-resource tasks, apply [shared Color & Logo Intelligence](references/color-intelligence.md). Distinguish new source, resumed source and APK-only evidence; use existing specialist routes and the shared quality CLI. No extra skill, selector or automatic build.
 
+For justified or requested blur, glass surfaces and shader effects, apply [Surface & Rendering Intelligence](references/surface-rendering-intelligence.md). Preserve approved appearance, verify exact SDK and runtime capability, and use an accessible fallback. Never impose a visual style.
+
 For relevant advanced visual, documentation, asset, parallel-agent or skill-maintenance work, use [extended capabilities](references/extended-capabilities.md) within the selected profile. Use real tools only when available; no compulsory external services or extra build gates.
 
 For relevant product research, distribution, copy, payments or subscriptions, apply [product lifecycle engineering](references/product-lifecycle.md). These capabilities are optional and profile-aware; essential payment/privacy controls apply in every profile. No new mandatory selector, SDK, paid service or unrelated compilation gate. Communicate verified outcomes and concrete next actions without inferring medical conditions.

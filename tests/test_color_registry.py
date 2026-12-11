@@ -22,7 +22,9 @@ class RegistryTests(unittest.TestCase):
         self.assertTrue(r['production_candidate'])
         self.assertEqual(r['runtime_availability'], 'not_verified')
         self.assertEqual(r['registry']['sha256'], digest(self.raw))
-        self.assertEqual(r['registry']['schema_version'], 1)
+        self.assertEqual(r['registry']['schema_version'], 2)
+        self.assertIsNone(r['api_minor'])
+        self.assertEqual(r['api_version'], '37')
 
     def test_preview_cannot_be_promoted_by_cli(self):
         for channel in (None, 'stable', 'beta'):
@@ -70,7 +72,12 @@ class RegistryTests(unittest.TestCase):
 
     def test_invalid_registry_rejected(self):
         for mutate in (
-            lambda d: d.update(schema_version=2),
+            lambda d: d.update(schema_version=3),
+            lambda d: d.update(schema_version=1),
+            lambda d: d['minor_releases'].append(d['minor_releases'][0]),
+            lambda d: d['minor_releases'][0].update(minor=True),
+            lambda d: d['minor_releases'][0].update(api=38),
+            lambda d: d['capabilities'][-1].update(min_minor=9),
             lambda d: d.update(schema_version=True),
             lambda d: d.update(revision='2026-12-10.1'),
             lambda d: d['releases'][1].update(min_api=37),
@@ -108,3 +115,55 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(out['platform_context']['effective_channel'], 'unknown')
         self.assertAlmostEqual(out['output'], .5080784, places=6)
         self.assertEqual(run('color-convert','DISPLAY_P3','1','0','0','--api','38')['platform_context']['effective_channel'], 'beta')
+
+    def test_minor_release_and_surface_requirements(self):
+        def status(api, capability='backdrop-render-effect', channel=None):
+            report = self.registry.report(api, channel)
+            return next(r['platform_status'] for r in report['capabilities'] if r['id'] == capability)
+        for api in (36, (36, 1), (37, 0), (37, 1)):
+            self.assertEqual(status(api), 'requires-newer-api')
+        self.assertEqual(status(37), 'requires-minor-api-verification')
+        self.assertEqual(status((37, 2)), 'named-api-available')
+        self.assertEqual(status((37, 2), 'surface-blur-regions'), 'named-api-available')
+        self.assertEqual(status((37, 2), channel='beta'), 'preview-unverified-on-target')
+        self.assertEqual(status((37, 3)), 'known-baseline-unverified-on-target')
+        self.assertEqual(status(38), 'preview-unverified-on-target')
+        self.assertEqual(status((38, 1)), 'known-baseline-unverified-on-target')
+        self.assertEqual(status(31, 'window-blur'), 'named-api-available')
+        self.assertEqual(status(30, 'content-render-effect'), 'requires-newer-api')
+        self.assertEqual(cs.describe('SRGB', (37, 2))['status'], 'named-api-available')
+        self.assertFalse(self.registry.context((37, 3), 'stable')['production_candidate'])
+
+    def test_minor_cli_and_invalid_versions(self):
+        parser = argparse.ArgumentParser()
+        ci.register(parser.add_subparsers(dest='cmd', required=True), ['PRODUCTION'])
+        result = ci.run(parser.parse_args(['color-capabilities','--api','37.2','--profile','PRODUCTION']))
+        self.assertEqual(result['api_minor'], 2)
+        self.assertEqual(result['api_version'], '37.2')
+        self.assertEqual(result['runtime_availability'], 'not_verified')
+        for val in ('37.2.1', '37.', '37.-1', '37.100000', '0.2', 'nan'):
+            with self.subTest(val=val), self.assertRaises(ValueError):
+                cr.parse_api(val)
+        for val in ((37, True), (35, 1), (37,), (37, -1)):
+            with self.subTest(val=val), self.assertRaises(ValueError):
+                self.registry.context(val)
+
+    def test_schema_one_still_reads_and_future_minor_data(self):
+        old = copy.deepcopy(self.data)
+        old['schema_version'] = 1
+        old.pop('minor_releases')
+        old['capabilities'] = [r for r in old['capabilities'] if 'min_minor' not in r]
+        self.assertEqual(self.from_data(old).context((37, 2))['effective_channel'], 'unknown')
+        future = copy.deepcopy(self.data)
+        future['minor_releases'].append(dict(api=37, minor=3, channel='beta', source='https://example.invalid/fixture'))
+        registry = self.from_data(future)
+        self.assertEqual(registry.context((37, 3), 'stable')['effective_channel'], 'beta')
+        self.assertFalse(registry.context((37, 3))['production_candidate'])
+
+    def test_surface_lexical_and_xml_evidence(self):
+        inv = ci.Inventory()
+        inv.source('Screen.kt', b'node.setBackdropRenderEffect(effect)\nModifier.blur(4.dp)\nview.setBlurRegions(regions)\nwindowManager.isCrossWindowBlurEnabled\nRenderEffect.createBlurEffect(2f, 2f, mode)\nBuild.VERSION.SDK_INT_FULL')
+        inv.xml('res/values/styles.xml', b'<resources><style name="Glass"><item name="android:windowBackgroundBlurRadius">20dp</item></style></resources>')
+        expected = {'backdrop-render-effect','compose-content-blur','surface-blur-regions','window-blur-runtime','content-render-effect','minor-sdk-check','window-blur'}
+        self.assertTrue(expected <= {r.get('feature') for r in inv.records})
+        self.assertTrue(all(r['kind'] == 'modern-color-feature-candidate' for r in inv.records))

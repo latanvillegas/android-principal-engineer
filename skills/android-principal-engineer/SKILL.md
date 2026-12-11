@@ -20,6 +20,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 4. Use the existing dispatch-plan tool only for independent authorized work. Do not claim that a subagent was launched unless a real runtime tool executed it. If delegation is unavailable, work sequentially. Integrate actual diffs, validate acceptance, and route build-release only if a build or release operation is explicitly requested or required by the accepted task.
 5. Deliver actual evidence and blockers, not a plan represented as execution.
 
+For requested or justified surface effects, apply `references/surface-rendering-intelligence.md` and route only relevant domains. Preserve existing UI; do not force glassmorphism or select a preview API for production.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 
