@@ -65,6 +65,38 @@ class ModularSkillTests(unittest.TestCase):
                                'do not silently replace missing functionality with a simulation'):
                     self.assertIn(phrase, text)
 
+    def test_manifest_routes(self):
+        color_domains = {'orchestration', 'architecture', 'development', 'ui-ux', 'branding', 'security', 'testing', 'resource-discovery'}
+        color_reference = 'references/color-intelligence.md'
+        color_tool = 'scripts/quality_engine.py'
+        data = M.manifest(ROOT)
+        self.assertEqual(len(data['skills']), 13)
+        self.assertEqual(sum(len(e['roles']) for e in data['skills']), 25)
+        self.assertEqual({e['domain'] for e in data['skills'] if color_reference in e['references']}, color_domains)
+        self.assertTrue(all(color_tool in e['tools'] for e in data['skills'] if e['domain'] in color_domains))
+        for domains, changes, expected in [
+            (['security', 'branding'], False, ['branding', 'security']),
+            (['development', 'ui-ux'], True, ['ui-ux', 'development', 'testing']),
+            (['resource-discovery', 'architecture'], False, ['resource-discovery', 'architecture']),
+        ]:
+            with self.subTest(domains=domains):
+                result = M.route(domains, changes=changes, root=ROOT)
+                self.assertEqual(result['status'], 'PLAN_ONLY')
+                self.assertEqual([s['domain'] for s in result['skills']], expected)
+                self.assertFalse(result['build_environment_required'])
+                self.assertTrue(all(color_reference in s['references'] and color_tool in s['tools'] for s in result['skills']))
+
+    def test_specialist_contracts(self):
+        color_domains = {'orchestration', 'architecture', 'development', 'ui-ux', 'branding', 'security', 'testing', 'resource-discovery'}
+        color_reference = 'references/color-intelligence.md'
+        data = json.loads((ROOT / 'references/multi-skill-manifest.json').read_text())
+        self.assertEqual(len(list((ROOT / 'skills').glob('*/SKILL.md'))), 13)
+        self.assertIn(color_reference, (ROOT / 'SKILL.md').read_text())
+        for entry in data['skills']:
+            if entry['domain'] in color_domains:
+                with self.subTest(domain=entry['domain']):
+                    self.assertIn(color_reference, (ROOT / 'skills' / entry['name'] / 'SKILL.md').read_text())
+
     def test_route_static_and_changes(self):
         result = M.route(['ui-ux', 'branding'], 'STANDARD', 'LOCAL')
         self.assertEqual(result['status'], 'PLAN_ONLY')

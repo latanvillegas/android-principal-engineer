@@ -284,7 +284,7 @@
         "scanner": "bandit"
       }
     ],
-    "sha256": "1b3decbc48d0acf8fc1dfeaf39627cae5d99a9197a1837aa8d8699b74095bca2"
+    "sha256": "2c671a173e78e2d387d9ad8bc972272853a6973b4057d0790aa5a4e2959302dd"
   },
   "scripts/release_manager.py": {
     "findings": [
@@ -593,27 +593,27 @@
       },
       {
         "column": 21,
-        "line": 110,
+        "line": 142,
         "reason": "Argument vector for local tooling without host shell interpolation.",
         "rule": "B603",
         "scanner": "bandit"
       },
       {
         "column": 22,
-        "line": 174,
+        "line": 206,
         "reason": "Argument vector for local tooling without host shell interpolation.",
         "rule": "B603",
         "scanner": "bandit"
       },
       {
         "column": 25,
-        "line": 228,
+        "line": 260,
         "reason": "Argument vector for local tooling without host shell interpolation.",
         "rule": "B603",
         "scanner": "bandit"
       }
     ],
-    "sha256": "56e87a82df37b34dc74e3d6bd0355afcd0c32ca55b7832aa49aefae877b9cb44"
+    "sha256": "8b558064990b46295369729fe24dabb0de10a58a922fa7634bb59a5e5540b94c"
   },
   "tests/test_principal_refinement.py": {
     "findings": [

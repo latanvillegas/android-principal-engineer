@@ -16,17 +16,19 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 ## Workflow
 1. Detect the existing stack, module/flavor configuration, SDK and language versions. Preserve compatible tooling and user changes. For a genuinely new project use the reviewed native/Compose generator and replace its sample behavior.
 2. Implement actual functionality with lifecycle-aware state, correct threading, error states, localization and backward compatibility. Preserve XML screens unless migration is justified.
-3. Review dependencies and Android compatibility, including relevant API levels and native ABI requirements. Do not invent APIs or compile in a different environment.
+3. Review dependencies and Android compatibility, including relevant API levels and native ABI requirements. Do not invent APIs or compile in a different environment. For color changes in new or resumed apps, use `references/color-intelligence.md` and the shared quality CLI to identify literals, aliases, attributes, selectors, gradients and icon declarations. Prefer authorized source changes and preserve unrelated resources. Route APK-only intake through security.
 4. Run focused available checks and route testing for changed behavior; route build-release when compilation is required.
+
+For requested surface effects, apply `references/surface-rendering-intelligence.md`; distinguish content blur, window blur and true backdrop sampling, verify minor SDK guards and implement runtime fallback/lifecycle cleanup.
 
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 
 Role guidance: `agents/android-engineer.md`, `agents/android-compatibility-engineer.md`, `agents/compose-engineer.md`, `agents/kotlin-java-expert.md`. These are instruction profiles, not running agents.
 
-References: `references/existing-apps.md`, `references/compatibility-patch.md`, `references/stable-toolchain.md`, `references/architecture.md`, `references/ui-data.md`, `references/advanced-engineering.md`.
+References: `references/existing-apps.md`, `references/compatibility-patch.md`, `references/stable-toolchain.md`, `references/architecture.md`, `references/ui-data.md`, `references/advanced-engineering.md`, `references/color-intelligence.md`.
 
-Tools: `scripts/engine.py`, `scripts/create_project.py`, `scripts/dependency_graph.py`.
+Tools: `scripts/engine.py`, `scripts/create_project.py`, `scripts/dependency_graph.py`, `scripts/quality_engine.py`.
 
 ## Handoff and acceptance
 Read `references/multi-skill-manifest.json` to identify relevant specialists when scope crosses domains. Use installed skills or the source `skills/` directory when available. If a required specialist is missing, read the matching `references/specialist-guides/NAME.md` if installed, apply the shared references and role guidance or report the gap; do not install anything automatically. Return actual changed files, executed checks, evidence, unresolved risks and the next concrete action. A plan, static check or fixture is not proof of runtime success. Do not claim independent review unless independently executed.

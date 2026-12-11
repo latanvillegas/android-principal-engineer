@@ -31,7 +31,9 @@
         "references/external-capabilities.md",
         "references/external-capabilities.json",
         "docs/v10-candidate-validation.md",
-        "docs/branch-fast-build.md"
+        "docs/branch-fast-build.md",
+        "references/color-intelligence.md",
+        "references/surface-rendering-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -60,7 +62,9 @@
         "references/advanced-engineering.md",
         "references/engineering-loop.md",
         "references/principal-refinement.md",
-        "references/quality.md"
+        "references/quality.md",
+        "references/color-intelligence.md",
+        "references/surface-rendering-intelligence.md"
       ],
       "tools": [
         "scripts/dependency_graph.py",
@@ -84,13 +88,16 @@
         "references/architecture.md",
         "references/ui-data.md",
         "references/advanced-engineering.md",
-        "docs/branch-fast-build.md"
+        "docs/branch-fast-build.md",
+        "references/color-intelligence.md",
+        "references/surface-rendering-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
         "scripts/create_project.py",
         "scripts/dependency_graph.py",
-        "scripts/reuse_preview.py"
+        "scripts/reuse_preview.py",
+        "scripts/quality_engine.py"
       ]
     },
     {
@@ -105,7 +112,9 @@
         "references/brand-ui-design.md",
         "references/ui-data.md",
         "references/principal-refinement.md",
-        "references/extended-capabilities.md"
+        "references/extended-capabilities.md",
+        "references/color-intelligence.md",
+        "references/surface-rendering-intelligence.md"
       ],
       "tools": [
         "scripts/quality_engine.py"
@@ -119,7 +128,8 @@
       "references": [
         "references/brand-ui-design.md",
         "references/principal-refinement.md",
-        "references/extended-capabilities.md"
+        "references/extended-capabilities.md",
+        "references/color-intelligence.md"
       ],
       "tools": [
         "scripts/quality_engine.py"
@@ -159,13 +169,16 @@
         "references/security-audit.md",
         "references/supply-chain.md",
         "references/apk-review.md",
-        "policies/build-security-intelligence.md"
+        "policies/build-security-intelligence.md",
+        "references/color-intelligence.md",
+        "references/surface-rendering-intelligence.md"
       ],
       "tools": [
         "scripts/security_engine.py",
         "scripts/audit.py",
         "scripts/supply_chain.py",
-        "scripts/audit_dependencies.py"
+        "scripts/audit_dependencies.py",
+        "scripts/quality_engine.py"
       ]
     },
     {
@@ -181,7 +194,8 @@
         "references/advanced-engineering.md",
         "policies/build-intelligence.md",
         "docs/build-intelligence.md",
-        "policies/build-security-intelligence.md"
+        "policies/build-security-intelligence.md",
+        "references/surface-rendering-intelligence.md"
       ],
       "tools": [
         "scripts/performance.py",
@@ -201,7 +215,9 @@
         "references/engineering-loop.md",
         "references/principal-refinement.md",
         "references/verification-policy.md",
-        "references/compatibility-patch.md"
+        "references/compatibility-patch.md",
+        "references/color-intelligence.md",
+        "references/surface-rendering-intelligence.md"
       ],
       "tools": [
         "scripts/audit.py",
@@ -305,12 +321,15 @@
         "policies/knowledge-awareness.md",
         "docs/v8-roadmap.md",
         "references/external-capabilities.md",
-        "references/external-capabilities.json"
+        "references/external-capabilities.json",
+        "references/color-intelligence.md",
+        "references/surface-rendering-intelligence.md"
       ],
       "tools": [
         "scripts/skill_engine.py",
         "scripts/knowledge_engine.py",
-        "scripts/capability_engine.py"
+        "scripts/capability_engine.py",
+        "scripts/quality_engine.py"
       ]
     }
   ]

@@ -17,14 +17,16 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 1. Reproduce the failure or define behavioral acceptance criteria. Inspect actual diffs, logs and project tests; prioritize root causes, security and correctness.
 2. Add or run proportionate unit, integration and static checks in the selected environment. Never suppress required failing tests or count unexecuted checks as passed.
 3. Review duplication, unnecessary dependencies, concurrency, compatibility, test quality and regressions. Preserve existing behavior and required controls; document debt with impact and a concrete next action.
-4. Separate fixtures, static evidence, real integrations and actual device evidence. Device tests require explicit request and an already available authorized device. If an Android build is necessary, coordinate build-release.
+4. Separate fixtures, static evidence, real integrations and actual device evidence. Device tests require explicit request and an already available authorized device. If an Android build is necessary, coordinate build-release. For color changes test encodings, qualifiers, aliases, alpha/contrast, icon layers, malformed resources and stable/preview/unknown policy as applicable. Follow `references/color-intelligence.md`; independently verify APK/runtime behavior before claiming it.
+
+For changed surface behavior, apply `references/surface-rendering-intelligence.md`; test minor SDK boundaries, fallback and lifecycle transitions, contrast and performance evidence as applicable; separate fixture results from runtime.
 
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 
 Role guidance: `agents/qa-engineer.md`. These are instruction profiles, not running agents.
 
-References: `references/quality.md`, `references/quality-v5.md`, `references/engineering-loop.md`, `references/principal-refinement.md`, `references/verification-policy.md`, `references/compatibility-patch.md`.
+References: `references/quality.md`, `references/quality-v5.md`, `references/engineering-loop.md`, `references/principal-refinement.md`, `references/verification-policy.md`, `references/compatibility-patch.md`, `references/color-intelligence.md`.
 
 Tools: `scripts/audit.py`, `scripts/quality_engine.py`, `scripts/engine.py`.
 
