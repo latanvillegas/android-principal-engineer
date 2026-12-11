@@ -26,11 +26,20 @@ class BranchFastTests(unittest.TestCase):
                 job=workflow['jobs']['build']
                 self.assertEqual(job['if'],"github.ref_type == 'branch' && github.ref_name != 'main' && (github.ref_name == 'dev' || github.ref_name != github.event.repository.default_branch)")
                 self.assertNotIn('environment',job)
-                self.assertNotIn('secrets.',source)
+                self.assertNotIn('secrets.',str(job))
+                signer = workflow['jobs']['sign-preview']
+                self.assertEqual(signer['environment'],'preview-signing')
+                self.assertIn("github.ref == 'refs/heads/dev'", signer['if'])
+                self.assertNotIn('actions/checkout', str(signer))
+                self.assertNotIn('PREVIEW_CERT_SHA256', signer['if'])
+                self.assertIn('Require dedicated preview identity before compilation',source)
+                self.assertIn('Verify essential APK identity and alignment',source)
+                self.assertIn('finalize_artifacts.py --preview',source)
+                self.assertEqual(workflow['jobs']['cleanup-preview']['permissions'], {'contents':'read','actions':'write'})
                 self.assertNotIn('pull_request_target',source)
                 self.assertIn('bash build_branch_apk.sh',source)
                 upload=job['steps'][-1]['with']
-                self.assertEqual(upload['name'],'app-branch-test-apk')
+                self.assertIn('app-branch-test-apk',upload['name'])
                 self.assertIn('app/build/outputs/apk/release/app-release.apk',upload['path'])
                 self.assertIn('app/build/outputs/apk/debug/app-debug.apk',upload['path'])
                 self.assertEqual(upload['compression-level'],0)
@@ -41,14 +50,16 @@ class BranchFastTests(unittest.TestCase):
                 self.assertIn('Select release (default) or debug explicitly before compiling.',script)
                 gradle=(project/'app/build.gradle.kts').read_text()
                 self.assertIn('isDebuggable = false',gradle)
-                self.assertIn('isMinifyEnabled = !branchFast',gradle)
-                self.assertIn('isShrinkResources = !branchFast',gradle)
+                self.assertIn('isMinifyEnabled = true',gradle)
+                self.assertIn('isShrinkResources = true',gradle)
                 self.assertIn('checkReleaseBuilds = !branchFast',gradle)
-                self.assertIn('if (branchFast) signingConfig = signingConfigs.getByName("debug")',gradle)
+                self.assertIn('signingConfig = signingConfigs.getByName("debug")',gradle)
+                self.assertIn('if (branchFast) {\n                applicationIdSuffix = ".preview"',gradle)
+                self.assertIn("cache-read-only: ${{ github.ref != 'refs/heads/dev' }}",source)
                 self.assertIn('orElse(false)',gradle)
-                for forbidden in ('testReleaseUnitTest','lintRelease','release-only.init.gradle','apksigner','ANDROID_KEYSTORE'):
+                for forbidden in ('testReleaseUnitTest','lintRelease','release-only.init.gradle','ANDROID_KEYSTORE'):
                     self.assertNotIn(forbidden,script)
-                    self.assertNotIn(forbidden,source)
+                    self.assertNotIn(forbidden,str(job))
                 for name in ('android-build.yml','android-release.yml'):
                     release=(workflows/name).read_text()
                     self.assertIn("github.ref == 'refs/heads/main' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)",release)
@@ -61,9 +72,8 @@ class BranchFastTests(unittest.TestCase):
             self.assertIn('Main and the default branch retain all existing release policies',text)
             self.assertIn('no production keys or secrets',text)
             self.assertIn('never substitute a mock APK',text)
-            self.assertIn('¿Qué APK quieres compilar en esta rama: Release (predeterminada) o Debug?',text)
-            self.assertIn('Wait for the answer',text)
-            self.assertIn('Never infer Debug',text)
+            self.assertIn('Use Release Preview by default',text)
+            self.assertIn('Select Debug only on explicit request',text)
 
     def test_compose_uses_direct_pinned_compiler_resolution(self):
         import re
@@ -91,7 +101,7 @@ class BranchFastTests(unittest.TestCase):
     def test_starter_toolchain_pins_and_authenticated_dev_scope(self):
         from toolchain_contract import verify
         verify(ROOT)
-        workflow = yaml.load((ROOT/'.github/workflows/live-validation.yml').read_text(),Loader=yaml.BaseLoader)
+        workflow = yaml.safe_load((ROOT/'.github/workflows/live-validation.yml').read_text())
         self.assertEqual(workflow['permissions'],{'contents':'read'})
         jobs = workflow['jobs']
         trusted = jobs['live-resource-api']

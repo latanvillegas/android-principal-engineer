@@ -20,7 +20,8 @@ def positive(value):
             'Invalid artifact or run ID')
     return int(value)
 
-def finalize(*, probe=False):
+def finalize(*, probe=False, preview=False):
+    require(not (probe and preview), 'Select only one cleanup mode')
     require(os.environ.get('GITHUB_ACTIONS')=='true','Only GitHub Actions is supported')
     repo=os.environ['GITHUB_REPOSITORY']
     require(re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',repo)
@@ -31,8 +32,8 @@ def finalize(*, probe=False):
     final=positive(os.environ['FINAL_ARTIFACT_ID'])
     require(transfer!=final,'Artifact identities must differ')
     token=os.environ['GH_TOKEN']; require(bool(token),'Missing scoped Actions token')
-    transfer_name='artifact-cleanup-probe-transfer' if probe else 'internal-encrypted-transfer'
-    final_name='artifact-cleanup-probe-final' if probe else 'app-release-apk'
+    transfer_name='artifact-cleanup-probe-transfer' if probe else ('preview-signing-input' if preview else 'internal-encrypted-transfer')
+    final_name='artifact-cleanup-probe-final' if probe else ('app-branch-test-apk' if preview else 'app-release-apk')
     allowed={transfer:transfer_name,final:final_name}
     base='https://api.github.com/repos/'+repo+'/actions/'
     opener=build_opener(NoRedirect())
@@ -95,8 +96,9 @@ def finalize(*, probe=False):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--probe',action='store_true',help='Use distinct disposable lifecycle-probe names; no APK')
+    p.add_argument('--preview',action='store_true',help='Remove only the current preview signing input')
     args=p.parse_args()
-    finalize(probe=args.probe)
+    finalize(probe=args.probe, preview=args.preview)
 
 if __name__=='__main__':
     main()

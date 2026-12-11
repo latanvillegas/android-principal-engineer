@@ -3,6 +3,11 @@ run-name: Android ${{ inputs.format }} · ${{ github.sha }}
 on:
   workflow_dispatch:
     inputs:
+      profile_build:
+        description: Collect a local Gradle profile for this build
+        type: boolean
+        required: false
+        default: false
       format:
         description: Requested artifact (release APK is the default)
         type: choice
@@ -48,7 +53,13 @@ jobs:
       - name: Compile exactly the requested artifact
         env:
           REQUESTED_FORMAT: ${{ inputs.format }}
-        run: python3 build_android.py --format "$REQUESTED_FORMAT" --phase build
+          APE_PROFILE_REQUESTED: ${{ inputs.profile_build }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$APE_PROFILE_REQUESTED" == true ]]; then args+=(--profile-build); fi
+          python3 build_android.py --format "$REQUESTED_FORMAT" --phase build "${args[@]}"
       - name: Sign and verify selected release artifact
         if: inputs.format != 'debug'
         env:

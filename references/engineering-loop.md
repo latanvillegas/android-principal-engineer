@@ -16,3 +16,5 @@ Compare the patch to the acceptance criteria and baseline, check lifecycle, conc
 Use [principal refinement](principal-refinement.md) for reuse-first implementation, risk-based diff review, measured optimization and deferred debt tracking.
 
 Follow [DEV_FIRST](../policies/git-branch-policy.md) before repository changes. Work on dev by default; recommend promotion only, and never modify main or open a promotion PR without explicit authorization.
+
+For CodeRabbit, Copilot and other external reviewers, apply [independent review](../policies/independent-review.md) to bind findings to the reviewed revision, reconcile evidence, preserve the owner's correction-authorization boundary and report measurable acceptance without extra mandatory builds.

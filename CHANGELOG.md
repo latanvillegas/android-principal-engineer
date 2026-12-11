@@ -2,7 +2,16 @@
 
 All notable changes are tracked here. New releases follow [SemVer 2.0.0](https://semver.org/) and [the versioning policy](policies/versioning.md). Historical entries are retained without renumbering or invented dates.
 
-## [Unreleased]
+## [Unreleased] — v10.0.0 candidate
+
+### Changed
+- BREAKING CHANGE: dev Release Preview requires a dedicated persistent PKCS12 signer and independently pinned SHA-256 certificate; missing credentials fail closed. Debug remains explicit. Preserve production application identity and signer.
+- Default Gradle diagnostics are local logs only; profiling and public Build Scan require per-run opt-in. Keep one APK build producer, isolated preview signing and scoped transfer cleanup. No FCM, emulators or prerelease publication.
+- Scope framework CI to changed inputs; export AntiGem and portable packages on demand or when preparing a new version. Preserve full candidate release gates and reviewed SAST checks.
+- Add real preview-signing integration evidence, bounded exact-commit preview reuse, and independent-review governance.
+
+### Previous release provenance
+The stable [v9.0.0 release](https://github.com/latanvillegas/android-principal-engineer/releases/tag/v9.0.0) was published on 2026-12-08 at production commit `d3f72d79cb654ceb96e324fae575d1369c3d4850`. Historical artifacts and accepted limitations remain unchanged.
 
 - Bound external CLI output during capture, discard diagnostic stderr, enforce per-response JSON budgets, reduce run pagination incrementally, and stream APK artifact ZIPs to a private temporary file with exact size, digest and bounded directory checks. CLI-backed Git inspection, optional CLI discovery and remote artifact verification require a POSIX host; pure offline parsing and HTTP discovery remain available.
 
@@ -191,7 +200,7 @@ Release evidence: see the exact source commit, scoped integration observations a
 - Use the already configured protected Gitea read-only environment for owner-repository dev integration, preventing recurring anonymous-search quota failures where authenticated access succeeds. Separate PR/fork anonymous jobs; preserve strict evidence and no retry/fallback.
 - Update new starter candidate to stable Kotlin/Compose compiler 2.5.0, AGP 9.4.1 and Gradle 9.8.1 within published compatibility limits. Synchronize generated workflows and local build pins, add official wrapper checksums, and require real smoke evidence. Retain SDK 36-compatible libraries and no beta by default.
 
-## 9.0.0 — Unreleased
+## [9.0.0] - 2026-12-08 (historical release details)
 - BREAKING CHANGE: Codeberg is no longer an accepted public discovery provider or live-diagnostic option; use the retained GitHub, GitLab, Gitea, Gitee and Forgejo routes. No automatic fallback to Codeberg or removal of specialist modules.
 - New optional capability registry, protected dev provider diagnostics and direct Compose compiler resolution. Gradle 9.9.3 security-maintenance candidate, with checked starter version pins and official hashes. Exact compatibility and vulnerability evidence must pass before publication.
 - Synchronize modular capability references and prepare scoped dependency inventory, CycloneDX SBOM and OSV results for the synthetic starter and Python CI. No host certification, licensing grant, promotion or publication implied.

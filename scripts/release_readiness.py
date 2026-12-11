@@ -9,7 +9,7 @@ import re
 from benchmark_v8 import SUITE, checked_file, evaluate, load
 
 RUNTIMES=("chatgpt","codex","claude-code","gemini-cli","antigravity","copilot","local")
-BASELINE="078e4fffeb87afc75bc83c5f5c986027f4a132e2"
+BASELINE="d3f72d79cb654ceb96e324fae575d1369c3d4850"
 GATES=("python_tests","native_smoke","compose_smoke","live_providers","portable_package",
        "chatgpt_package","antigem_package","public_build_scan",
        "gitee_direct","python_sca","native_sca","compose_sca",

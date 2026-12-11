@@ -27,7 +27,7 @@ Run static preflight and CI planning via `scripts/controller.py` from the instal
 
 The starter pins are reviewed in references/starter-toolchain.json; the v9 security-maintenance candidate uses JDK 17, Gradle 9.9.3, API 36 and build-tools 36.0.0. When a committed wrapper is present, its JAR and distribution checksum/properties are validated before invocation. No wrapper binary is bundled. The task graph guard is a defense in depth, not a sandbox. Configuration cache stays disabled for this guard. The runtime inventory covers `:app:releaseRuntimeClasspath`, not every plugin, test, local file or native component. Review missing coverage.
 
-No automatic publication is configured. Copy successful evidence and promote the verified APK to a stable approved release without recompiling; follow [distribution](distribution.md). Refer to [operational control](operational-v4.md) and [CI economy](ci-economy.md).
+No automatic publication or GitHub prerelease is configured. Additional profiling is opt-in (profile_build=true); FCM is not required. Copy successful evidence and promote the verified APK to a stable approved release without recompiling; follow [distribution](distribution.md). Refer to [operational control](operational-v4.md) and [CI economy](ci-economy.md).
 
 References:
 - https://docs.github.com/en/actions/reference/security/secure-use

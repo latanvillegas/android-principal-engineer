@@ -2,7 +2,7 @@
 name: android-testing
 description: "Debug Android failures, review code diffs and technical debt, create focused tests, perform QA, regression and acceptance verification, and evaluate evidence."
 metadata:
-  version: "9.0.0"
+  version: "10.0.0"
   language: "en"
   user-facing-language: "es"
 ---

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "target_version": "9.0.0",
-  "released_baseline": "8.0.0",
+  "target_version": "10.0.0",
+  "released_baseline": "9.0.0",
   "orchestrator": "android-principal-engineer",
   "skills": [
     {
@@ -30,7 +30,8 @@
         "policies/build-security-intelligence.md",
         "references/external-capabilities.md",
         "references/external-capabilities.json",
-        "docs/v9-candidate-validation.md"
+        "docs/v10-candidate-validation.md",
+        "docs/branch-fast-build.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -43,7 +44,8 @@
         "scripts/benchmark_v8.py",
         "scripts/adaptive_engine.py",
         "scripts/eval_sessions.py",
-        "scripts/capability_engine.py"
+        "scripts/capability_engine.py",
+        "scripts/reuse_preview.py"
       ]
     },
     {
@@ -81,12 +83,14 @@
         "references/stable-toolchain.md",
         "references/architecture.md",
         "references/ui-data.md",
-        "references/advanced-engineering.md"
+        "references/advanced-engineering.md",
+        "docs/branch-fast-build.md"
       ],
       "tools": [
         "scripts/engine.py",
         "scripts/create_project.py",
-        "scripts/dependency_graph.py"
+        "scripts/dependency_graph.py",
+        "scripts/reuse_preview.py"
       ]
     },
     {
@@ -227,7 +231,8 @@
         "policies/build-intelligence.md",
         "docs/build-intelligence.md",
         "policies/build-security-intelligence.md",
-        "references/starter-toolchain.json"
+        "references/starter-toolchain.json",
+        "docs/branch-fast-build.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -235,7 +240,8 @@
         "scripts/release_manager.py",
         "scripts/check_wrapper.py",
         "scripts/verify_portable_release.sh",
-        "scripts/toolchain_contract.py"
+        "scripts/toolchain_contract.py",
+        "scripts/reuse_preview.py"
       ]
     },
     {

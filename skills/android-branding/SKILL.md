@@ -2,7 +2,7 @@
 name: android-branding
 description: "Create and review original Android brand identity, logos, static SVG, launcher and adaptive icons, color palettes, design-system assets and raster exports."
 metadata:
-  version: "9.0.0"
+  version: "10.0.0"
   language: "en"
   user-facing-language: "es"
 ---

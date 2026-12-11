@@ -67,7 +67,7 @@ class ControllerTests(unittest.TestCase):
         with self.assertRaises(ValueError): C.preflight(root,sha)
     def test_workflow_isolation(self):
         import yaml
-        w=yaml.load((ROOT/'templates/native-kotlin/.github/workflows/android-release.yml').read_text(),Loader=yaml.BaseLoader)
+        w=yaml.safe_load((ROOT/'templates/native-kotlin/.github/workflows/android-release.yml').read_text())
         self.assertEqual(set(w['jobs']),{'build','sign','cleanup'}); self.assertNotIn('environment',w['jobs']['build']); self.assertEqual(w['jobs']['sign']['needs'],'build')
         self.assertNotIn('secrets.',str(w['jobs']['build'])); self.assertNotIn('assembleRelease',str(w['jobs']['sign']))
         self.assertIn('release-transfer.cms',str(w['jobs']['build'])); self.assertIn('releaseDependencyInventory',str(w['jobs']['build']))

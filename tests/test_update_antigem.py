@@ -100,6 +100,14 @@ class UpdateAndAntiGemTests(unittest.TestCase):
                     self.assertEqual(z.read(name), (ROOT/name).read_bytes())
                 self.assertEqual(len([n for n in z.namelist() if n.startswith('skills/') and n.count('/')==1]),13)
                 self.assertIn('skills/android-resource-discovery/policies/multi-skill-contract.md',z.namelist())
+                policy = 'policies/independent-review.md'
+                for module in (ROOT/'skills').iterdir():
+                    if not (module/'SKILL.md').is_file():
+                        continue
+                    prefix = f'skills/{module.name}/'
+                    self.assertEqual(z.read(prefix+policy), (ROOT/policy).read_bytes())
+                    self.assertIn(b'independent-review.md',
+                                  z.read(prefix+'policies/multi-skill-contract.md'))
                 self.assertIn(b'get_skill_file',z.read('skills/android-resource-discovery.md'))
                 self.assertIsNone(z.testzip())
             with self.assertRaises(FileExistsError):

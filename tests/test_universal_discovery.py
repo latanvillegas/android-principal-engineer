@@ -81,7 +81,7 @@ class UniversalDiscoveryTests(unittest.TestCase):
 
     def test_forge_pinned_inspection(self):
         raw=b'---\nname: demo\ndescription: Fixture\n---\n'
-        blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+        blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw, usedforsecurity=False).hexdigest()
         commit,tree='a'*40,'b'*40
         path='skills/android/SKILL.md'
         for provider in u.FORGE:
@@ -105,7 +105,7 @@ class UniversalDiscoveryTests(unittest.TestCase):
                 u.inspect(provider,'demo/skills',commit,path,'f'*40,fake)
     def test_gitee_named_public_repository(self):
         raw=b'# Example README\n'
-        blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+        blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw, usedforsecurity=False).hexdigest()
         commit,tree='a'*40,'b'*40
         calls=[]
         def fake(provider,route):

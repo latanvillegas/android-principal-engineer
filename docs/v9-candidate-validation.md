@@ -1,5 +1,7 @@
 # v9 candidate release and security review
 
+> Historical record. v9.0.0 was published as a stable technical release on 2026-12-08 at `d3f72d79cb654ceb96e324fae575d1369c3d4850`. The candidate-language sections below describe the preparation at that time, not the current release state. See the [verified Release](https://github.com/latanvillegas/android-principal-engineer/releases/tag/v9.0.0) and [v10 candidate requirements](v10-candidate-validation.md).
+
 ## Version and migration
 
 Released v8.0.0 is the annotated tag resolving to 078e4fffeb87afc75bc83c5f5c986027f4a132e2 (published 2026-12-06). Candidate metadata 9.0.0 is unreleased. The documented Codeberg API/CLI provider is removed at the owner's request following persistent access errors. This is a breaking public capability change under policies/versioning.md; no automatic fallback or source execution. Use another retained provider, not an invented redirect. All thirteen skills and 25 roles retain their identities. Existing installs upgrade only via the reviewed installer/update workflow and retain backups. No tag or release may be overwritten. The old v8-only publication workflow and historical evidence remain historical; do not repurpose that workflow.

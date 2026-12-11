@@ -43,7 +43,7 @@ class SkillLifecycleTests(unittest.TestCase):
 
     def test_mocked_online_discovery(self):
         raw=b'---\nname: test\ndescription: test\n---\n'
-        sha=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+        sha=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw, usedforsecurity=False).hexdigest()
         def fetch(path):
             if '/git/trees/' in path:
                 return {'sha':'a'*40,'tree':[{'path':'skills/test/SKILL.md','type':'blob','sha':sha}]}

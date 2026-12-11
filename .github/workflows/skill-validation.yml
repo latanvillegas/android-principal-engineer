@@ -1,18 +1,53 @@
 name: Skill Python validation
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Select requested validation or export
+        type: choice
+        default: full
+        options: [full, tests, security, chatgpt, packages, dependencies, evaluation]
 permissions:
   contents: read
+concurrency:
+  group: skill-validation-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      tests: ${{ steps.scope.outputs.tests }}
+      security: ${{ steps.scope.outputs.security }}
+      chatgpt: ${{ steps.scope.outputs.chatgpt }}
+      packages: ${{ steps.scope.outputs.packages }}
+      evaluation: ${{ steps.scope.outputs.evaluation }}
+      python_audit: ${{ steps.scope.outputs.python_audit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test and classify exact change scope
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CI_MODE: ${{ inputs.mode || 'full' }}
+        run: |
+          bash .github/scripts/ci_scope.sh --self-test
+          bash .github/scripts/ci_scope.sh
   specialized-static-security:
-    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+    needs: scope
+    if: needs.scope.outputs.security == 'true' && github.repository == 'latanvillegas/android-principal-engineer' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && github.event_name != 'pull_request'
     uses: ./.github/workflows/security-validation.yml
     permissions:
       contents: read
   python-tests:
+    needs: scope
+    if: needs.scope.outputs.tests == 'true' || needs.scope.outputs.chatgpt == 'true' || needs.scope.outputs.packages == 'true' || needs.scope.outputs.evaluation == 'true' || needs.scope.outputs.python_audit == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -20,35 +55,44 @@ jobs:
         with:
           persist-credentials: false
       - name: Prepare isolated Python test environment
+        if: needs.scope.outputs.tests == 'true' || needs.scope.outputs.python_audit == 'true'
         run: |
           python3 -m venv "$RUNNER_TEMP/skill-venv"
           "$RUNNER_TEMP/skill-venv/bin/python" -m pip install --only-binary=:all: --require-hashes --upgrade -r requirements-ci-bootstrap.txt
           "$RUNNER_TEMP/skill-venv/bin/python" -m pip install --only-binary=:all: -r requirements-ci.txt
           "$RUNNER_TEMP/skill-venv/bin/python" -m pip check
       - name: Run skill tests (no Android compilation)
+        if: needs.scope.outputs.tests == 'true'
         run: |
           python3 scripts/toolchain_contract.py
           "$RUNNER_TEMP/skill-venv/bin/python" -m unittest discover -s tests -v
       - name: Package one ChatGPT skill and checksum
+        if: needs.scope.outputs.chatgpt == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/chatgpt-export"
           cd "$RUNNER_TEMP/chatgpt-export"
-          package="android-principal-engineer-chatgpt-dev-${GITHUB_SHA:0:12}.zip"
+          version="$(python3 -c 'import json,os; print(json.load(open(os.environ["GITHUB_WORKSPACE"]+"/references/multi-skill-manifest.json", encoding="utf-8"))["target_version"])')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          package="android-principal-engineer-chatgpt-v${version}-dev-${GITHUB_SHA:0:12}.zip"
           python3 "$GITHUB_WORKSPACE/scripts/export_chatgpt.py" "$PWD/$package"
           sha256sum "$package" > "${package%.zip}.sha256"
           sha256sum -c "${package%.zip}.sha256"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: needs.scope.outputs.chatgpt == 'true'
         with:
           name: android-principal-engineer-chatgpt
           path: ${{ runner.temp }}/chatgpt-export/*
           if-no-files-found: error
       - name: Package reviewed development snapshot for portable and AntiGem
+        if: needs.scope.outputs.packages == 'true'
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/dev-export"
-          python3 scripts/export_antigem.py "$RUNNER_TEMP/dev-export/android-principal-engineer-antigem-dev-${GITHUB_SHA:0:12}.zip"
-          git archive --format=zip --prefix=android-principal-engineer/ --output="$RUNNER_TEMP/dev-export/android-principal-engineer-dev-${GITHUB_SHA:0:12}.zip" "$GITHUB_SHA"
+          version="$(python3 -c 'import json; print(json.load(open("references/multi-skill-manifest.json", encoding="utf-8"))["target_version"])')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          python3 scripts/export_antigem.py "$RUNNER_TEMP/dev-export/android-principal-engineer-antigem-v${version}-dev-${GITHUB_SHA:0:12}.zip"
+          git archive --format=zip --prefix=android-principal-engineer/ --output="$RUNNER_TEMP/dev-export/android-principal-engineer-v${version}-dev-${GITHUB_SHA:0:12}.zip" "$GITHUB_SHA"
           cd "$RUNNER_TEMP/dev-export"
           for zip in *.zip; do
             python3 -m zipfile -t "$zip"
@@ -57,25 +101,28 @@ jobs:
           done
           printf 'Unreleased development snapshot: %s\n' "$GITHUB_SHA" > SOURCE-COMMIT.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: needs.scope.outputs.packages == 'true'
         with:
           name: android-principal-engineer-dev-packages
           path: ${{ runner.temp }}/dev-export/*
           if-no-files-found: error
       - name: Prepare exact-commit evaluation matrix (no model calls)
+        if: needs.scope.outputs.evaluation == 'true'
         run: |
           python3 scripts/eval_matrix.py "$GITHUB_SHA" --output "$RUNNER_TEMP/v8-eval-plan.json"
           sha256sum "$RUNNER_TEMP/v8-eval-plan.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: needs.scope.outputs.evaluation == 'true'
         with:
           name: v8-evaluation-plan
           path: ${{ runner.temp }}/v8-eval-plan.json
           if-no-files-found: error
       - name: Inventory isolated public Python CI dependencies and query OSV
-        if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+        if: needs.scope.outputs.python_audit == 'true' && github.repository == 'latanvillegas/android-principal-engineer' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && github.event_name != 'pull_request'
         run: |
           "$RUNNER_TEMP/skill-venv/bin/python" scripts/audit_dependencies.py --python --output-dir "$RUNNER_TEMP/python-supply-chain" --query-osv
       - name: Retain Python SBOM and advisory evidence
-        if: always() && (github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request')
+        if: always() && needs.scope.outputs.python_audit == 'true' && (github.repository == 'latanvillegas/android-principal-engineer' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && github.event_name != 'pull_request')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: supply-chain-python
