@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "revision": "2026-12-11.1",
+  "reviewed_on": "2026-12-11",
+  "releases": [
+    {
+      "min_api": 1,
+      "max_api": 37,
+      "channel": "stable",
+      "source": "https://developer.android.com/guide/topics/manifest/uses-sdk-element"
+    },
+    {
+      "min_api": 38,
+      "max_api": 38,
+      "channel": "beta",
+      "source": "https://developer.android.com/about/versions/18/release-notes"
+    }
+  ],
+  "spaces": [
+    {
+      "id": 0,
+      "name": "SRGB",
+      "min_api": 26,
+      "transfer": "srgb",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 1,
+      "name": "LINEAR_SRGB",
+      "min_api": 26,
+      "transfer": "linear",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 2,
+      "name": "EXTENDED_SRGB",
+      "min_api": 26,
+      "transfer": "signed-srgb",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 3,
+      "name": "LINEAR_EXTENDED_SRGB",
+      "min_api": 26,
+      "transfer": "linear",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 4,
+      "name": "BT709",
+      "min_api": 26,
+      "transfer": "bt709",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 5,
+      "name": "BT2020",
+      "min_api": 26,
+      "transfer": "bt2020",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 6,
+      "name": "DCI_P3",
+      "min_api": 26,
+      "transfer": "gamma-2.6",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 7,
+      "name": "DISPLAY_P3",
+      "min_api": 26,
+      "transfer": "srgb",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 8,
+      "name": "NTSC_1953",
+      "min_api": 26,
+      "transfer": "gamma-2.2",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 9,
+      "name": "SMPTE_C",
+      "min_api": 26,
+      "transfer": "bt709",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 10,
+      "name": "ADOBE_RGB",
+      "min_api": 26,
+      "transfer": "gamma-2.2",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 11,
+      "name": "PRO_PHOTO_RGB",
+      "min_api": 26,
+      "transfer": "prophoto",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 12,
+      "name": "ACES",
+      "min_api": 26,
+      "transfer": "linear",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 13,
+      "name": "ACESCG",
+      "min_api": 26,
+      "transfer": "linear",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 14,
+      "name": "CIE_XYZ",
+      "min_api": 26,
+      "transfer": "xyz",
+      "model": "XYZ",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 15,
+      "name": "CIE_LAB",
+      "min_api": 26,
+      "transfer": "lab",
+      "model": "Lab",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 16,
+      "name": "BT2020_HLG",
+      "min_api": 34,
+      "transfer": "hlg",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 17,
+      "name": "BT2020_PQ",
+      "min_api": 34,
+      "transfer": "pq",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 18,
+      "name": "OK_LAB",
+      "min_api": 36,
+      "transfer": "oklab",
+      "model": "Lab",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": 19,
+      "name": "DISPLAY_BT2020",
+      "min_api": 37,
+      "transfer": "srgb",
+      "model": "RGB",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "binary-resources",
+      "min_api": null,
+      "implementation": "bounded-static-parser",
+      "source": "https://android.googlesource.com/platform/frameworks/base/+/master/libs/androidfw/include/androidfw/ResourceTypes.h"
+    },
+    {
+      "id": "color-int",
+      "min_api": 1,
+      "implementation": "explicit-decoding",
+      "source": "https://developer.android.com/reference/android/graphics/Color"
+    },
+    {
+      "id": "color-long",
+      "min_api": 26,
+      "implementation": "explicit-decoding",
+      "source": "https://developer.android.com/reference/android/graphics/Color"
+    },
+    {
+      "id": "material-hct",
+      "min_api": null,
+      "implementation": "lexical-detection",
+      "source": "https://github.com/material-foundation/material-color-utilities"
+    },
+    {
+      "id": "material-dynamic",
+      "min_api": null,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/develop/ui/compose/designsystems/material3"
+    },
+    {
+      "id": "material-expressive",
+      "min_api": null,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/develop/ui/compose/designsystems/material3"
+    },
+    {
+      "id": "shader",
+      "min_api": 33,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/reference/android/graphics/RuntimeShader"
+    },
+    {
+      "id": "gainmap",
+      "min_api": 34,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/reference/android/graphics/Gainmap"
+    },
+    {
+      "id": "hdr-headroom",
+      "min_api": null,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/reference/android/view/Window"
+    },
+    {
+      "id": "color-space",
+      "min_api": 26,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/reference/android/graphics/ColorSpace.Named"
+    },
+    {
+      "id": "hdr",
+      "min_api": null,
+      "implementation": "lexical-detection",
+      "source": "https://developer.android.com/media/grow/hdr"
+    },
+    {
+      "id": "logo-saturation",
+      "min_api": null,
+      "implementation": "offline-image-analysis",
+      "source": "https://www.w3.org/TR/css-color-4/"
+    },
+    {
+      "id": "selector-modifiers",
+      "min_api": null,
+      "implementation": "static-inventory",
+      "source": "https://developer.android.com/guide/topics/resources/color-list-resource"
+    }
+  ]
+}

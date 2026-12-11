@@ -4,10 +4,12 @@ import argparse, json, sqlite3, subprocess, sys, zipfile
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from engines import logo_review,billing,retention,market_research,discovery,research,copy_review,dispatch,design_handoff,diagrams,assets,design_extract,interaction,brand,design,motion,database,safety,planning,ci_economy,diagnostics,reporting,measurements,evaluation
+from engines import color_intelligence
 from engines.common import read_json,json_text,require
 
 def main():
     p=argparse.ArgumentParser(description=__doc__); s=p.add_subparsers(dest='cmd',required=True)
+    color_intelligence.register(s, brand.PROFILES)
     for name in ('palette','icon','playground'):
         a=s.add_parser(name); a.add_argument('seed'); a.add_argument('output',type=Path)
     a=s.add_parser('design-system'); a.add_argument('input',type=Path); a.add_argument('output',type=Path); a.add_argument('--profile',type=str.upper,choices=tuple(brand.PROFILES),required=True)
@@ -48,7 +50,8 @@ def main():
     a=p.parse_args()
     try:
         c=a.cmd
-        if c=='palette': out=design.export(a.seed,a.output)
+        if c in color_intelligence.COMMANDS: out=color_intelligence.run(a)
+        elif c=='palette': out=design.export(a.seed,a.output)
         elif c=='icon': out=design.icon(a.seed,a.output)
         elif c=='playground': out=design.playground(a.seed,a.output)
         elif c=='design-system': out=brand.export(read_json(a.input),a.output,a.profile)

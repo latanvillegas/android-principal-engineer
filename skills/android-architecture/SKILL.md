@@ -17,14 +17,14 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 1. Identify existing boundaries, public contracts, dependencies and acceptance criteria. Prefer a small compatible change over a speculative rewrite.
 2. Reuse established abstractions and platform APIs; justify every new module, dependency and abstraction against actual requirements. Preserve state, persistence, signer and package identity.
 3. Produce an actionable design or implement the requested refactor; use ADRs for significant tradeoffs. Review dependency direction, concurrency, lifecycle and rollback.
-4. Verify behavior and the actual diff; route development, data-network, security or testing only where needed.
+4. Verify behavior and the actual diff; route development, data-network, security or testing only where needed. For shared color systems, use `references/color-intelligence.md`; separate semantic roles, resource qualifiers, encodings and runtime rendering. Reuse existing tokens and engines rather than introducing a parallel design system.
 
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 
 Role guidance: `agents/principal-architect.md`. These are instruction profiles, not running agents.
 
-References: `references/architecture.md`, `references/advanced-engineering.md`, `references/engineering-loop.md`, `references/principal-refinement.md`, `references/quality.md`.
+References: `references/architecture.md`, `references/advanced-engineering.md`, `references/engineering-loop.md`, `references/principal-refinement.md`, `references/quality.md`, `references/color-intelligence.md`.
 
 Tools: `scripts/dependency_graph.py`, `scripts/quality_engine.py`.
 
