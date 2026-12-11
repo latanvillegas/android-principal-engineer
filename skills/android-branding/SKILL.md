@@ -22,6 +22,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 
 Apply `references/creative-design-intelligence.md` for original identity work: target 100% HSL saturation for selected principal chromatic paints in new or authorized redesigned logos, preserving neutrals, edges and monochrome variants. Review actual candidate appearance and justified exceptions.
 
+For relevant original palettes, use the creative-palette brief workflow in `references/creative-design-intelligence.md` and its perceptual palette reference. Choose arbitrary color coordinates from product intent, not a fixed palette or blanket saturation; verify new space adapters before use.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

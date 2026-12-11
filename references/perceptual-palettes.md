@@ -1,0 +1,16 @@
+# Perceptual creative palettes
+
+For relevant new or authorized visual work, derive an actual product brief and use arbitrary continuous coordinates, not a fixed list of color names or saturation levels. The engineer must decide and explain a product-specific visual direction, not hash the app name or infer its purpose from a preset. The engine maps those deliberate choices to realizable display coordinates.
+
+Run:
+```sh
+python3 scripts/quality_engine.py creative-palette BRIEF.json --api 37.2 --profile PRODUCTION > CANDIDATES.json
+```
+
+The input is JSON with brand, revision, purpose, audience, direction, themes (light and dark), and optional gamuts. Every theme contains explicit background, surface, primary, error, success, warning roles; additional custom role identifiers are supported (e.g. accent, map_route, artwork_frame). Both themes must contain the same roles. Each role contains color (hex #RRGGBB or [OKLCH lightness 0..1, chroma 0..1, hue degrees 0..360]), reason and optional on (foreground color). The omitted foreground selects black or white by actual contrast. Explicit foreground is preserved even on failure. Never mistake semantic status colors for decoration or require them to be identical across products. The sRGB opaque contrast report uses 4.5:1 for all pairs, conservatively; inspect actual component relationships and accessibility separately.
+
+An executable example is templates/quality/creative-palette.json. The report contains exact sRGB tokens, intended/mapped OKLCH coordinates, role rationale, contrast results, optional Display P3 and DISPLAY_BT2020 candidates, and an existing design-system-compatible brand_spec with all six base roles explicitly populated. Extract brand_spec to a new JSON file and pass it to design-system; apply extra roles from themes separately to the actual project. The command does not create an app or automatically install a theme. Preserve explicit approved hex colors exactly in sRGB. For vector logos use editable original artwork; selected principal chromatic paints may target 100% HSL independently of the UI.
+
+Color math is based on published OKLab transforms and D65 RGB matrices. Bounded bisection reduces chroma while retaining intended hue/lightness until normalized coordinates fit the requested gamut; this is a simple reference mapper, not the full CSS gamut mapping algorithm, HCT or a proof of physical display appearance. sRGB hex quantization can alter hue/lightness. Display P3 and DISPLAY_BT2020 candidates use normalized SDR encoding; retain float components and space identity, never relabel as sRGB hex or Android packed values. Only offer wide-gamut candidates for registered stable platform baselines. Runtime availability, actual contrast, display mode and framework compatibility remain unverified; keep sRGB fallback. Unknown, unsupported and preview spaces report metadata without invented conversions. No claim that all named spaces are implemented. Future spaces require reviewed adapters and tests, but no finite list of named colors constrains the palette. See https://www.w3.org/TR/css-color-4/ and https://developer.android.com/reference/android/graphics/ColorSpace.Named.
+
+The legacy palette and icon commands remain compatible utilities; their defaults are concept samples, not an acceptable finished product by themselves.

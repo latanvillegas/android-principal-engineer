@@ -14,7 +14,8 @@ from pathlib import Path, PurePosixPath
 
 from .common import require, digest, number
 from .safe_xml import parse_xml
-from . import color_binary, color_spaces, color_registry
+from . import color_binary, color_spaces, color_registry, creative_palette
+from .common import read_json
 
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 MAX_TEXT = 512 * 1024
@@ -622,7 +623,7 @@ def apk(path, threshold=.75, decoded_root=None, qualifier='values', theme=None):
     return out
 
 
-COMMANDS=('color-value','color-audit','logo-color-audit','apk-color-audit','logo-saturation','color-spaces','color-transfer','color-convert','color-capabilities')
+COMMANDS=('color-value','color-audit','logo-color-audit','apk-color-audit','logo-saturation','color-spaces','color-transfer','color-convert','color-capabilities','creative-palette')
 
 
 def register(subparsers, profiles):
@@ -632,6 +633,9 @@ def register(subparsers, profiles):
         p.add_argument('--api',type=color_registry.parse_api,help='Target API major or major.minor; defaults to latest reviewed stable major')
         p.add_argument('--channel',type=str.lower,choices=color_registry.CHANNELS,help='Optional conservative build-channel override')
         if command in ('color-spaces','color-capabilities'):
+            continue
+        if command=='creative-palette':
+            p.add_argument('input',type=Path)
             continue
         if command=='color-convert':
             p.add_argument('space',choices=color_spaces.CONVERTIBLE)
@@ -665,6 +669,8 @@ def run(args):
     context=registry.context(args.api,args.channel)
     if args.cmd=='color-capabilities':
         out=registry.report(args.api,args.channel)
+    elif args.cmd=='creative-palette':
+        out=creative_palette.generate(read_json(args.input),registry,args.api,args.channel)
     elif args.cmd=='color-spaces':
         out=color_spaces.catalog(args.api,args.channel,registry=registry)
     elif args.cmd=='color-convert':

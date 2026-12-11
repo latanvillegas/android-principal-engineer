@@ -16,6 +16,8 @@ For example, an APK-only launcher color review can use `python3 scripts/multi_sk
 
 Use only for an authorized source, decoded tree, image or APK. The offline quality engine shares the existing profile contract, safe XML parser and Pillow dependency; it does not install a new skill or invoke Android compilation, emulators, network services, third-party decoders or APK code. Preserve approved brand assets and production signing identity. The audit commands are read-only; the separate saturation command is an explicit candidate generation operation.
 
+For product-specific colors rather than fixed HSL seed defaults, use [perceptual creative palettes](perceptual-palettes.md). Arbitrary OKLCH and explicit sRGB paints are supported; optional verified numerical adapters produce SDR wide-gamut candidates with conservative platform metadata.
+
 ## Commands
 
 ```sh

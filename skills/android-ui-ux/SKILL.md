@@ -23,6 +23,8 @@ Apply `references/surface-rendering-intelligence.md` only when appropriate to th
 
 Apply `references/creative-design-intelligence.md` for relevant UI work: purposeful hierarchy, original product-specific palettes, contextual saturation, no unnecessary clutter and adaptive use of space. Select a verified system, not a fixed Material appearance.
 
+For relevant original palettes, use the creative-palette brief workflow in `references/creative-design-intelligence.md` and its perceptual palette reference. Choose arbitrary color coordinates from product intent, not a fixed palette or blanket saturation; verify new space adapters before use.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

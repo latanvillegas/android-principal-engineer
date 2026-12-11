@@ -24,6 +24,8 @@ For new rendering APIs or QPR behavior, apply `references/surface-rendering-inte
 
 For unfamiliar or future design systems, apply `references/creative-design-intelligence.md`: verify official source, channel, compatible implementation, licensing and maintenance; no fixed allowlist or automatic installation.
 
+For relevant original palettes, use the creative-palette brief workflow in `references/creative-design-intelligence.md` and its perceptual palette reference. Choose arbitrary color coordinates from product intent, not a fixed palette or blanket saturation; verify new space adapters before use.
+
 ## Resources
 Read relevant references relative to CORE: `references/resource-intelligence.md`, `references/external-discovery.md`, `references/universal-resource-discovery.md`, `references/universal-skill-discovery.md`, `references/dynamic-skill-discovery.md`, `references/supply-chain.md`, `references/verification-policy.md`. Use `scripts/skill_engine.py --help`. Provider routes and local caches do not establish live availability. Do not claim tool use unless executed. No new mandatory selector or build dependency. For new Android color APIs, verify official release/channel and framework evidence; update the reviewed registry according to `references/color-intelligence.md`. Use `scripts/quality_engine.py color-capabilities` for local metadata, not live SDK detection. Never infer future space IDs or promote an unverified API to stable.
 
