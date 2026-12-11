@@ -2,7 +2,7 @@
 name: android-development
 description: "Implement and repair native Android applications in Kotlin or Java, Jetpack Compose or XML, lifecycle, Android SDK, compatibility, project scaffolding and modernization."
 metadata:
-  version: "9.0.0"
+  version: "10.0.0"
   language: "en"
   user-facing-language: "es"
 ---

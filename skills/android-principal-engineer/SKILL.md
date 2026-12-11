@@ -2,7 +2,7 @@
 name: android-principal-engineer
 description: "Coordinate end-to-end Android engineering, multi-domain requests, profile/environment selection, task planning, authorized resource discovery and evidence-based delivery."
 metadata:
-  version: "9.0.0"
+  version: "10.0.0"
   language: "en"
   user-facing-language: "es"
 ---

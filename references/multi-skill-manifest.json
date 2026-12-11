@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "target_version": "9.0.0",
-  "released_baseline": "8.0.0",
+  "target_version": "10.0.0",
+  "released_baseline": "9.0.0",
   "orchestrator": "android-principal-engineer",
   "skills": [
     {
@@ -30,7 +30,7 @@
         "policies/build-security-intelligence.md",
         "references/external-capabilities.md",
         "references/external-capabilities.json",
-        "docs/v9-candidate-validation.md",
+        "docs/v10-candidate-validation.md",
         "docs/branch-fast-build.md"
       ],
       "tools": [

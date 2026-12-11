@@ -315,7 +315,7 @@
         "scanner": "bandit"
       }
     ],
-    "sha256": "82b2c1b04ea9399418740ea85bb18a59fb4d85ad09c6c8c1210ac6e082a6568d"
+    "sha256": "3c665f1fc8ec7494f6f60fbb1668e8162e98c7ee7f21884460fe2dac1caf24e8"
   },
   "scripts/skill_engine.py": {
     "findings": [

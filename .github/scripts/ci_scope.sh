@@ -87,6 +87,18 @@ else
      git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
      git diff --name-only --no-renames -z "$BASE_SHA" HEAD > "$changes"; then
     while IFS= read -r -d '' path; do classify "$path"; done < "$changes"
+    # A new target version is explicit release preparation, not ordinary dev CI.
+    # Read data only; do not execute changed source. No public scan or model call.
+    if [[ "${GITHUB_EVENT_NAME:-}" == push && "${GITHUB_REF:-}" == refs/heads/dev ]] &&
+       ! git diff --quiet "$BASE_SHA" HEAD -- references/multi-skill-manifest.json; then
+      previous_version="$(git show "$BASE_SHA:references/multi-skill-manifest.json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_version"])')"
+      current_version="$(python3 -c 'import json; print(json.load(open("references/multi-skill-manifest.json", encoding="utf-8"))["target_version"])')"
+      if [[ "$previous_version" != "$current_version" ]]; then
+        full_scope
+        evaluation=false
+        echo 'VERSION_TRANSITION_FULL_TECHNICAL_CI'
+      fi
+    fi
   else
     full_scope
     # Development fallback never implicitly creates optional distribution packages.

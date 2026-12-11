@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/live-validation.yml'
       - '.github/scripts/ci_scope.sh'
+      - 'references/multi-skill-manifest.json'
       - 'scripts/toolchain_contract.py'
       - 'references/external-capabilities.*'
       - 'references/skill-catalog.json'
@@ -23,6 +24,7 @@ on:
     paths:
       - '.github/workflows/live-validation.yml'
       - '.github/scripts/ci_scope.sh'
+      - 'references/multi-skill-manifest.json'
       - 'scripts/toolchain_contract.py'
       - 'references/external-capabilities.*'
       - 'references/skill-catalog.json'

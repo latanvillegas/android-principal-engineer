@@ -2,7 +2,7 @@
 
 # Android Principal Engineer
 
-> **v9.0.0 development candidate — Real implementation, build intelligence and secure dev-first engineering.** Technical release track; comparative agent certification NOT_RUN. Previous stable baseline: v8.0.0. Publication is established only by the matching verified GitHub Release and tag. Thirteen independent Skill manifests, shared core, explicit production promotion, test-signed Release/Debug selection on development branches, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
+> **v10.0.0 development candidate — Real implementation, build intelligence and secure dev-first engineering.** Technical release track; comparative agent certification NOT_RUN. Previous stable baseline: v9.0.0. Publication is established only by the matching verified GitHub Release and tag. Thirteen independent Skill manifests, shared core, explicit production promotion, persistent Release Preview signing on dev and explicit Debug selection, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -10,7 +10,7 @@
 
 A modular suite of Agent Skills for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
-[![Version](https://img.shields.io/badge/version-9.0.0-2563eb?style=flat-square)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-10.0.0-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
@@ -92,7 +92,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ### ChatGPT Skills — single ZIP
 
-Use [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases) to obtain published versioned packages and their matching SHA-256 files. The source targets unreleased v9.0.0; v8.0.0 is its previous stable baseline. A development artifact alone is not a release. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v9.0.0-candidate.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
+Use [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases) to obtain published versioned packages and their matching SHA-256 files. The source targets unreleased v10.0.0; v9.0.0 is its previous stable baseline. A development artifact alone is not a release. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v10.0.0-candidate.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
 
 ### Choose your conversation profile
 
@@ -557,8 +557,8 @@ A technically validated skill release requires the full technical gates and expl
 ## Optional external capability registry (development)
 The existing skills and specialists can route relevant capability gaps to the additive [external capability registry](references/external-capabilities.md). Use `python3 scripts/capability_engine.py list`, `plan` or an explicitly authorized `refresh` with an external state path. Upstream observations are candidates for review, not automatic installations, trusted dependencies or a new build gate. The core remains functional without external providers.
 
-## v9 development candidate
-See [security maintenance and release evidence](docs/v9-candidate-validation.md). The intentional retirement of the public Codeberg discovery option requires a major version bump under the existing public-interface policy. Other providers, thirteen modules and 25 role profiles remain. This is not a published release. The starter uses the security-patched Gradle candidate and a checked canonical pin manifest; confirm actual compatibility and SCA before release.
+## v10 development candidate
+The published v9.0.0 baseline is retained. The mandatory persistent preview identity changes the dev Release Preview contract; follow the [migration and candidate gates](docs/v10-candidate-validation.md) before upgrading. Thirteen modules and 25 roles remain. Build diagnostics are opt-in and framework CI selects changed scopes. No published v10 release or comparative certification is claimed. Historical [v9 evidence](docs/v9-candidate-validation.md) remains historical.
 
 
 ## Scope-aware framework CI
