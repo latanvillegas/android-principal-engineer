@@ -417,7 +417,7 @@
         "scanner": "bandit"
       }
     ],
-    "sha256": "d5740f8c3b84298a7444db9410b2a9d3376001a0fc2593e68b98557ba2dcf7b5"
+    "sha256": "5b29ab387faf35444320ba41c0a87cb015b7e4aae443b0c934cf4a7c07aa2b38"
   },
   "tests/test_artifact_lifecycle.py": {
     "findings": [
