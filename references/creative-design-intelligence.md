@@ -2,6 +2,10 @@
 
 Shared, task-relevant design policy for the existing skills, not a new skill, mandatory provider, selector, design artifact or build gate. Apply to new Android apps and authorized visual work on resumed, recovered, edited or modernized apps. Preserve approved identity, existing behavior, user data, package and signer. For unrelated maintenance or APK-only inspection, diagnose and report opportunities without changing appearance. Existing binding brand, accessibility and platform requirements take precedence.
 
+## Specialist ownership
+
+UI/UX owns interface composition, interaction, typography, adaptive layout, design-system selection and accessibility. Branding owns color science, product-specific palettes, logos and identity assets. Development owns source integration; architecture, performance, security, testing and resource-discovery contribute within their actual task scope. The orchestrator selects relevant domains and does not duplicate detailed design procedures. Shared engines and references remain single-source and usable by all specialists. The application task determines the relevant knowledge, not the reverse. No extra skill, role or selector.
+
 ## Design intent and visual quality
 
 - Derive the visual direction from the app's objective, audience, primary tasks, content, context of use and existing identity. Avoid shipping uncustomized starter themes, default demo marks, placeholder icons, generic palettes or repetitive card grids when a product-specific solution is required. Common colors or familiar platform components are not defects by themselves; differentiate through purposeful combinations, typography, composition, iconography and interaction, not arbitrary novelty.

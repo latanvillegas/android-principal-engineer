@@ -32,10 +32,7 @@
         "references/external-capabilities.json",
         "docs/v10-candidate-validation.md",
         "docs/branch-fast-build.md",
-        "references/color-intelligence.md",
-        "references/surface-rendering-intelligence.md",
-        "references/creative-design-intelligence.md",
-        "references/creative-project-integration.md"
+        "references/color-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -121,7 +118,8 @@
         "references/color-intelligence.md",
         "references/surface-rendering-intelligence.md",
         "references/creative-design-intelligence.md",
-        "references/creative-project-integration.md"
+        "references/creative-project-integration.md",
+        "references/perceptual-palettes.md"
       ],
       "tools": [
         "scripts/quality_engine.py"
@@ -138,7 +136,8 @@
         "references/extended-capabilities.md",
         "references/color-intelligence.md",
         "references/creative-design-intelligence.md",
-        "references/creative-project-integration.md"
+        "references/creative-project-integration.md",
+        "references/perceptual-palettes.md"
       ],
       "tools": [
         "scripts/quality_engine.py"

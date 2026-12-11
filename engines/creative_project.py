@@ -253,10 +253,11 @@ def materialize(stage, appid, ui, spec):
         _write(folder,'ape_colors.xml','<resources>\n'+''.join(
             f'    <color name="ape_{name}">{value}</color>\n' for name,value in sorted(tokens.items()))+'</resources>\n')
         (folder/'styles.xml').write_text(_styles(mode,tokens),encoding='utf-8')
-    # Retain a readable navigation bar on API 24–25, which lacks dark navigation icons.
+    # The XML windowLightNavigationBar attribute was added in API 27.
+    # Use a conservative readable fallback through API 26; no runtime flags required.
     # An opaque black navigation bar is a platform fallback, not a brand token.
     for mode,tokens in report['themes'].items():
-        folder=res/('values-v26' if mode=='light' else 'values-night-v26')
+        folder=res/('values-v27' if mode=='light' else 'values-night-v27')
         styles=_styles(mode,tokens)
         light=design.luminance(tokens['background'])>.179
         _write(folder,'styles.xml',styles.replace('</style>',f'<item name="android:windowLightNavigationBar">{str(light).lower()}</item>\n</style>'))

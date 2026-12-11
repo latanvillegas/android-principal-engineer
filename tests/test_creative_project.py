@@ -49,6 +49,28 @@ class CreativeProjectTests(unittest.TestCase):
                 for xml in res.rglob('*.xml'):
                     parse_xml(xml.read_bytes())
 
+    def test_navigation_attribute_requires_api_27(self):
+        for ui in ('native','compose'):
+            with self.subTest(ui=ui), tempfile.TemporaryDirectory() as d:
+                root=G.generate(Path(d)/'app','Field journal',APP,ui,design_brief=self.spec)
+                res=root/'app/src/main/res'
+                report=json.loads((root/'design/creative-report.json').read_text())
+                for mode,base in [('light','values'),('dark','values-night')]:
+                    def items(folder):
+                        style=parse_xml((res/folder/'styles.xml').read_bytes()).find('style')
+                        return {e.get('name'):e.text for e in style}
+                    legacy=items(base)
+                    modern=items(base+'-v27')
+                    self.assertFalse((res/(base+'-v26')/'styles.xml').exists())
+                    self.assertNotIn('android:windowLightNavigationBar',legacy)
+                    self.assertEqual(legacy['android:navigationBarColor'],'#000000')
+                    self.assertEqual(modern['android:navigationBarColor'],'@color/ape_background')
+                    expected=str(cp.design.luminance(report['themes'][mode]['background'])>.179).lower()
+                    self.assertEqual(modern['android:windowLightNavigationBar'],expected)
+                    self.assertEqual(set(modern)-set(legacy),{'android:windowLightNavigationBar'})
+                self.assertTrue((res/'mipmap-anydpi-v26/ic_launcher.xml').is_file())
+                self.assertTrue((res/'mipmap-anydpi-v33/ic_launcher.xml').is_file())
+
     def test_different_product_creates_different_assets(self):
         with tempfile.TemporaryDirectory() as d:
             first=G.generate(Path(d)/'a','A','org.example.a',design_brief=self.spec)

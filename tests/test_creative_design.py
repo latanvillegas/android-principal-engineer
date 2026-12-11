@@ -71,7 +71,7 @@ class CreativeDesignTests(unittest.TestCase):
         manifest = json.loads((ROOT/'references/multi-skill-manifest.json').read_text())
         self.assertEqual(len(manifest['skills']),13)
         self.assertEqual(sum(len(s['roles']) for s in manifest['skills']),25)
-        domains = {'orchestration','architecture','development','ui-ux','branding','testing',
+        domains = {'architecture','development','ui-ux','branding','testing',
                    'resource-discovery','cross-platform','product'}
         self.assertEqual({s['domain'] for s in manifest['skills'] if path in s['references']},domains)
         self.assertIn(path,(ROOT/'SKILL.md').read_text())
@@ -79,3 +79,33 @@ class CreativeDesignTests(unittest.TestCase):
             if skill['domain'] in domains:
                 self.assertIn(path,(ROOT/'skills'/skill['name']/'SKILL.md').read_text())
         self.assertTrue((ROOT/path).is_file())
+
+    def test_specialist_ownership_and_generalist_routing(self):
+        from scripts import multi_skill
+        manifest = multi_skill.manifest(ROOT)
+        domains = {s['domain']:s for s in manifest['skills']}
+        owner_refs = ('references/creative-design-intelligence.md',
+                      'references/perceptual-palettes.md',
+                      'references/creative-project-integration.md')
+        for owner in ('ui-ux','branding'):
+            skill = domains[owner]
+            text = (ROOT/'skills'/skill['name']/'SKILL.md').read_text()
+            self.assertIn('primary owner',text)
+            for ref in owner_refs:
+                self.assertIn(ref,skill['references'])
+                self.assertIn(ref,text)
+        orchestrator = domains['orchestration']
+        for ref in (*owner_refs,'references/surface-rendering-intelligence.md'):
+            self.assertNotIn(ref,orchestrator['references'])
+        for selected,changes,build,expected in (
+            (['data-network','development'],True,False,['development','data-network','testing']),
+            (['security'],False,False,['security']),
+            (['performance'],True,False,['performance','testing']),
+            (['build-release'],False,True,['testing','build-release']),
+            (['development','branding','ui-ux'],True,False,['branding','ui-ux','development','testing']),
+        ):
+            with self.subTest(selected=selected):
+                route = multi_skill.route(selected,changes=changes,build=build,root=ROOT)
+                self.assertEqual(route['status'],'PLAN_ONLY')
+                self.assertEqual([s['domain'] for s in route['skills']],expected)
+                self.assertEqual(route['build_environment_required'],build)
