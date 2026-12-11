@@ -1,0 +1,174 @@
+# One-time owner-authorized stable publication. Not a recurring release workflow.
+# Four outstanding technical gates are deferred, not passed; preflight is unchanged.
+name: Publish authorized stable v10.0.0
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-v10.0.0.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: publish-v10-0-0-once
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/main' && github.event.before == 'd3f72d79cb654ceb96e324fae575d1369c3d4850'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact authorized merge and candidate provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^1)" = '34c9f04dcd64675ebdbff62d0748480e3f53f3e8'
+          test "$(git rev-parse HEAD^1^1)" = 'd3f72d79cb654ceb96e324fae575d1369c3d4850'
+          test "$(git rev-parse HEAD^1^2)" = '94307dd9208c705784fdb9505f714e26a6c3075d'
+          test "$(git rev-parse 'HEAD^1^{tree}')" = '1196142db437474a1fe7431105067b18b006eea1'
+          test "$(git diff --name-only HEAD^1 HEAD)" = '.github/workflows/publish-v10.0.0.yml'
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = v9.0.0
+          for run in 48793724162 48793724158 48793724097; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e '.head_sha == "94307dd9208c705784fdb9505f714e26a6c3075d" and .head_branch == "dev" and .status == "completed" and .conclusion == "success"' >/dev/null
+          done
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48791326536" | jq -e '.head_sha == "ac028e3202dc66dd2d3f2889338793e4a00aeea5" and .conclusion == "success"' >/dev/null
+          git diff --exit-code ac028e3202dc66dd2d3f2889338793e4a00aeea5 '94307dd9208c705784fdb9505f714e26a6c3075d' -- templates scripts/create_project.py
+          echo 'EXACT_MERGE_AND_CI_VERIFIED'
+      - name: Download and verify original CI packages without recompiling
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v10-release"
+          mkdir -p "$out" "$RUNNER_TEMP/v10-ci"
+          cd "$RUNNER_TEMP/v10-ci"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/48793724162/artifacts?per_page=100" > artifacts.json
+          jq -e '[.artifacts[] | select(.id == 16526722471 and .name == "android-principal-engineer-chatgpt" and .expired == false and .digest == "sha256:9e505034297cf317fce6e6d8e7014e22447b9171917a16cab2adc24233b288d1")] | length == 1' artifacts.json >/dev/null
+          jq -e '[.artifacts[] | select(.id == 16527475343 and .name == "android-principal-engineer-dev-packages" and .expired == false and .digest == "sha256:f300fcb32e17e968dfce50d13975a7f39dcd79fd2a409b8add27ea8e1bff5037")] | length == 1' artifacts.json >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16526722471/zip" > chatgpt.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16527475343/zip" > packages.zip
+          printf '%s  %s\n' 9e505034297cf317fce6e6d8e7014e22447b9171917a16cab2adc24233b288d1 chatgpt.zip f300fcb32e17e968dfce50d13975a7f39dcd79fd2a409b8add27ea8e1bff5037 packages.zip | sha256sum -c -
+          python3 - "$out" <<'PY'
+          import hashlib, io, json, pathlib, sys, zipfile
+          out = pathlib.Path(sys.argv[1])
+          base = 'android-principal-engineer'
+          entries = [
+              ('chatgpt.zip', base+'-chatgpt', 'a52e7c3212715b1aa7be09731defcc14c8319f570c007b0aa713df1794671a06', 489627),
+              ('packages.zip', base+'-antigem', '60e081a03e85fafdf583407236c031319f1b69c43cf2fba6e30bf735132e39dc', 1869247),
+              ('packages.zip', base, 'a7f681d19e56c0332774061cd888a2210729f40fdefc8aff4c2409ddca1bcfcf', 637277),
+          ]
+          for outer, prefix, digest, size in entries:
+              source = prefix+'-v10.0.0-dev-94307dd9208c.zip'
+              target = prefix+'-v10.0.0.zip'
+              with zipfile.ZipFile(outer) as z:
+                  assert z.testzip() is None
+                  assert z.namelist().count(source) == 1
+                  assert z.getinfo(source).file_size == size
+                  data = z.read(source)
+                  assert hashlib.sha256(data).hexdigest() == digest
+                  checksum = z.read(source[:-4]+'.sha256').decode().split()
+                  assert checksum == [digest, source]
+              with zipfile.ZipFile(io.BytesIO(data)) as z:
+                  assert z.testzip() is None
+                  assert len(z.namelist()) == len(set(z.namelist()))
+                  if prefix.endswith('-antigem'):
+                      assert json.loads(z.read('manifest.json'))['version'] == '10.0.0'
+                  else:
+                      assert b'version: "10.0.0"' in z.read(base+'/SKILL.md')
+              (out/target).write_bytes(data)
+              (out/(target[:-4]+'.sha256')).write_text(digest+'  '+target+'\n', encoding='ascii')
+              print(target, size, digest, 'verified original bytes')
+          PY
+          (cd "$out"; sha256sum -c -- *.sha256)
+      - name: Create and verify only the authorized stable release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag=v10.0.0
+          target='34c9f04dcd64675ebdbff62d0748480e3f53f3e8'
+          test "$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$repo/releases/latest" --jq .tag_name)" = v9.0.0
+          assert_missing() {
+            local response
+            if response="$(gh api --include "$1" 2>&1)"; then
+              echo "Refusing to overwrite existing object: $1" >&2
+              exit 1
+            fi
+            grep -Eq '^HTTP/[0-9.]+ 404([[:space:]]|$)' <<< "$response" || { echo "Could not establish absence: $1" >&2; exit 1; }
+          }
+          assert_missing "repos/$repo/git/ref/tags/$tag"
+          assert_missing "repos/$repo/releases/tags/$tag"
+          cd "$RUNNER_TEMP/v10-release"
+          files=(android-principal-engineer-v10.0.0.zip android-principal-engineer-v10.0.0.sha256 android-principal-engineer-chatgpt-v10.0.0.zip android-principal-engineer-chatgpt-v10.0.0.sha256 android-principal-engineer-antigem-v10.0.0.zip android-principal-engineer-antigem-v10.0.0.sha256)
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 6
+          sha256sum -c -- *.sha256
+          cat > "$RUNNER_TEMP/v10-notes.md" <<'NOTES'
+          # Android Principal Engineer v10.0.0
+
+          Stable release explicitly authorized by the repository owner with four technical validation controls deferred. This is **not** full technical preflight approval or independent comparative certification.
+
+          ## Breaking change and migration
+          - Development Release Preview requires a dedicated persistent PKCS12 preview signer and independently pinned certificate SHA-256. Missing configuration fails closed. Preserve production signing identity and existing preview keys.
+          - APK-only ordinary builds, one Gradle producer, cached inputs, isolated preview signing and scoped cleanup. Diagnostics are opt-in. No FCM, emulator or prerelease publication.
+          - Scope-aware framework CI, on-demand auxiliary packages, exact-commit preview reuse, reviewed static security findings, 13 specialist skills and 25 roles. Apache License 2.0 and NOTICE retained.
+          - Read the migration guide: https://github.com/latanvillegas/android-principal-engineer/blob/94307dd9208c705784fdb9505f714e26a6c3075d/docs/v10-candidate-validation.md
+
+          ## Provenance and verification
+          - Reviewed package source: `94307dd9208c705784fdb9505f714e26a6c3075d`.
+          - Production merge and tag target: `34c9f04dcd64675ebdbff62d0748480e3f53f3e8`.
+          - Identical source tree: `1196142db437474a1fe7431105067b18b006eea1`. The subsequent publication-only commit adds this one-time workflow; the release tag does not include it.
+          - Original CI ZIP bytes reused without rebuilding; only stable filenames and matching checksum filenames/content change. Portable archive retains the candidate Git commit identity.
+          - Python 345/345; Bandit and Semgrep pass with individually reviewed findings; six real Native/Compose synthetic APK builds; five public provider checks; Python and Maven OSV reports with no matches in the reviewed inventories. Portable v9-to-v10 update and backups verified; all three ZIP hashes, CRCs and structural inventories checked.
+          - CI: https://github.com/latanvillegas/android-principal-engineer/actions/runs/48793724162
+          - Native/Compose integration: https://github.com/latanvillegas/android-principal-engineer/actions/runs/48793724097
+          - Gitee: https://github.com/latanvillegas/android-principal-engineer/actions/runs/48793724158
+          - Preview signing mechanism with disposable fixture, certificate equality and one retained final artifact: https://github.com/latanvillegas/android-principal-engineer/actions/runs/48791326536 (historical unchanged template; not a real application's persistent secret configuration).
+
+          ## Explicitly deferred controls
+          The owner authorized promotion and stable publication before completing these four checks; the strict release-readiness preflight remains BLOCKED (12/16 evidenced). No pending gate is marked PASS and no general security or readiness requirement has been removed.
+          - ChatGPT host import and execution: NOT_RUN.
+          - AntiGem host import and MCP calls: NOT_RUN.
+          - Public Gradle Build Scan: NOT_RUN; no public scan consent inferred.
+          - Final independent license review: NOT_RUN; packaged LICENSE/NOTICE checks are not an independent rights audit.
+
+          Comparative certification: NOT_RUN; no universal compatibility, legal certification or absence-of-vulnerabilities claim. Verify each SHA-256 file before installation.
+          NOTES
+          tag_sha="$(gh api -X POST "repos/$repo/git/tags" -f tag="$tag" -f message='Android Principal Engineer v10.0.0 - owner-authorized stable release' -f object="$target" -f type=commit --jq .sha)"
+          gh api -X POST "repos/$repo/git/refs" -f ref="refs/tags/$tag" -f sha="$tag_sha" --jq .ref
+          test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$tag_sha"
+          test "$(gh api "repos/$repo/git/tags/$tag_sha" --jq .object.sha)" = "$target"
+          gh release create "$tag" "${files[@]}" --repo "$repo" --verify-tag --draft --title 'Android Principal Engineer v10.0.0' --notes-file "$RUNNER_TEMP/v10-notes.md"
+          id="$(gh release view "$tag" --repo "$repo" --json databaseId --jq .databaseId)"
+          metadata="$RUNNER_TEMP/v10-draft.json"
+          gh api "repos/$repo/releases/$id" > "$metadata"
+          jq -e --arg tag "$tag" '.tag_name == $tag and .draft == true and .prerelease == false and (.assets|length) == 6' "$metadata" >/dev/null
+          verified="$(mktemp -d)"
+          for f in "${files[@]}"; do
+            asset_id="$(jq -er --arg f "$f" '.assets[] | select(.name == $f and .state == "uploaded") | .id' "$metadata")"
+            digest="$(sha256sum "$f" | cut -d' ' -f1)"
+            jq -e --arg f "$f" --arg hash "sha256:$digest" '.assets[] | select(.name == $f) | .digest == $hash' "$metadata" >/dev/null
+            gh api -H 'Accept: application/octet-stream' "repos/$repo/releases/assets/$asset_id" > "$verified/$f"
+            cmp -- "$f" "$verified/$f"
+            echo "Verified uploaded asset: $f"
+          done
+          (cd "$verified"; sha256sum -c -- *.sha256)
+          test "$(gh api "repos/$repo/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release edit "$tag" --repo "$repo" --draft=false --latest
+          gh api "repos/$repo/releases/tags/$tag" | jq -e --arg tag "$tag" '.tag_name == $tag and .draft == false and .prerelease == false and (.assets|length) == 6' >/dev/null
+          test "$(gh api "repos/$repo/releases/latest" --jq .tag_name)" = "$tag"
+          echo 'STABLE_SKILL_RELEASE_V10_0_0_PUBLISHED'
