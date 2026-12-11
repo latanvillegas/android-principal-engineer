@@ -78,7 +78,7 @@ def gradle_command():
     return [gradle]
 
 
-def compile_selected(kind, sdk, profile=True):
+def compile_selected(kind, sdk, profile=False):
     env = clean_env()
     env['ANDROID_HOME'] = str(sdk)
     env['ANDROID_SDK_ROOT'] = str(sdk)
@@ -227,7 +227,7 @@ def main():
     parser.add_argument('--phase', choices=('all', 'build', 'package'), default='all',
                         help='build/package are internal phases for authorized CI')
     profile_options = parser.add_mutually_exclusive_group()
-    profile_options.add_argument('--profile-build', dest='profile_build', action='store_true', help='Local Gradle HTML profile (default for compilation); no external Build Scan')
+    profile_options.add_argument('--profile-build', dest='profile_build', action='store_true', help='Opt in to local Gradle HTML profile; no external Build Scan')
     profile_options.add_argument('--no-profile-build', dest='profile_build', action='store_false', help='Disable local profiling for this build')
     parser.set_defaults(profile_build=None)
     parser.add_argument('--sdk')
@@ -248,7 +248,7 @@ def main():
             if args.format != 'debug':
                 signing_inputs(args.new_key)
         if args.phase != 'package':
-            compile_selected(args.format, sdk, profile=args.profile_build is not False)
+            compile_selected(args.format, sdk, profile=args.profile_build is True)
         if args.phase != 'build':
             artifact = package_selected(args.format, sdk, output)
             print('Artifact:', artifact)

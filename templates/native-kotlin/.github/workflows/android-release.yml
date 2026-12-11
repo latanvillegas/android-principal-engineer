@@ -2,6 +2,11 @@ name: Android signed APK release
 on:
   workflow_dispatch:
     inputs:
+      profile_build:
+        description: Collect a local Gradle profile for this build
+        type: boolean
+        required: false
+        default: false
       expected_commit:
         description: Reviewed default-branch commit SHA
         required: true
@@ -58,12 +63,16 @@ jobs:
           fi
       - name: Test, lint and assemble release
         shell: bash
+        env:
+          APE_PROFILE_REQUESTED: ${{ inputs.profile_build }}
         run: |
           set -euo pipefail
+          diagnostics=(--no-scan)
+          if [[ "$APE_PROFILE_REQUESTED" == true ]]; then diagnostics+=(--profile); fi
           if [[ -f gradle/wrapper/gradle-wrapper.jar ]]; then
-            java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon --no-scan --profile --build-cache --init-script .github/release-tools/release-only.init.gradle --init-script .github/release-tools/release-inventory.init.gradle :app:releaseDependencyInventory :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
+            java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain --no-daemon "${diagnostics[@]}" --build-cache --init-script .github/release-tools/release-only.init.gradle --init-script .github/release-tools/release-inventory.init.gradle :app:releaseDependencyInventory :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
           else
-            gradle --no-daemon --no-scan --profile --build-cache --init-script .github/release-tools/release-only.init.gradle --init-script .github/release-tools/release-inventory.init.gradle :app:releaseDependencyInventory :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
+            gradle --no-daemon "${diagnostics[@]}" --build-cache --init-script .github/release-tools/release-only.init.gradle --init-script .github/release-tools/release-inventory.init.gradle :app:releaseDependencyInventory :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
           fi
       - name: Encrypt sole unsigned release intermediate
         id: transfer

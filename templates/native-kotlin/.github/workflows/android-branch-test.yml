@@ -11,13 +11,18 @@ on:
         options:
           - release
           - debug
+      profile_build:
+        description: Collect a local Gradle profile for this build
+        type: boolean
+        required: false
+        default: false
       publish_build_scan:
         description: Explicitly consent to public Build Scan for this run (Gradle terms and disclosure)
         type: boolean
         required: false
         default: false
       disable_build_scan:
-        description: Disable public Build Scan for this run, even with stored project consent
+        description: Disable public Build Scan for this run
         type: boolean
         required: false
         default: false
@@ -34,6 +39,17 @@ jobs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
     timeout-minutes: 25
     steps:
+      - name: Require dedicated preview identity before compilation
+        if: github.ref == 'refs/heads/dev' && inputs.format == 'release'
+        env:
+          EXPECTED_CERT: ${{ vars.PREVIEW_CERT_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$EXPECTED_CERT" =~ ^[[:xdigit:]]{64}$ ]] || {
+            echo "::error::Configure the dedicated preview-signing environment and PREVIEW_CERT_SHA256 before building Release Preview."
+            exit 1
+          }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
@@ -43,7 +59,7 @@ jobs:
           java-version: '17'
       - name: Check known signing and scan environment before instrumentation
         env:
-          APE_SCAN_AUTHORIZED: ${{ (inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan }}
+          APE_SCAN_AUTHORIZED: ${{ inputs.publish_build_scan && !inputs.disable_build_scan }}
         shell: bash
         run: |
           set -euo pipefail
@@ -57,9 +73,9 @@ jobs:
           gradle-version: '9.9.3'
           cache-read-only: ${{ github.ref != 'refs/heads/dev' }}
           dependency-graph: disabled
-          build-scan-publish: ${{ (inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan }}
-          build-scan-terms-of-use-url: ${{ ((inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan) && 'https://gradle.com/terms-of-service' || '' }}
-          build-scan-terms-of-use-agree: ${{ ((inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan) && 'yes' || '' }}
+          build-scan-publish: ${{ inputs.publish_build_scan && !inputs.disable_build_scan }}
+          build-scan-terms-of-use-url: ${{ (inputs.publish_build_scan && !inputs.disable_build_scan) && 'https://gradle.com/terms-of-service' || '' }}
+          build-scan-terms-of-use-agree: ${{ (inputs.publish_build_scan && !inputs.disable_build_scan) && 'yes' || '' }}
       - name: Provision only missing SDK components
         shell: bash
         run: |
@@ -74,30 +90,48 @@ jobs:
       - name: Assemble selected real APK for manual testing
         env:
           BRANCH_FORMAT: ${{ inputs.format }}
-          APE_SCAN_AUTHORIZED: ${{ (inputs.publish_build_scan || vars.APE_PUBLIC_BUILD_SCAN_CONSENT == 'accepted') && !inputs.disable_build_scan }}
+          APE_PROFILE_REQUESTED: ${{ inputs.profile_build }}
+          APE_SCAN_AUTHORIZED: ${{ inputs.publish_build_scan && !inputs.disable_build_scan }}
         shell: bash
         run: |
           set -euo pipefail
           if [[ "$APE_SCAN_AUTHORIZED" == true ]]; then
             bash build_branch_apk.sh "$BRANCH_FORMAT" --scan
+          elif [[ "$APE_PROFILE_REQUESTED" == true ]]; then
+            bash build_branch_apk.sh "$BRANCH_FORMAT" --profile
           else
             bash build_branch_apk.sh "$BRANCH_FORMAT"
           fi
+      - name: Verify essential APK identity and alignment
+        shell: bash
+        env:
+          BRANCH_FORMAT: ${{ inputs.format }}
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          apk="app/build/outputs/apk/$BRANCH_FORMAT/app-$BRANCH_FORMAT.apk"
+          expected="__APP_ID__"
+          if [[ "$BRANCH_FORMAT" == release ]]; then expected="$expected.preview"; fi
+          test "$("$tools/aapt" dump badging "$apk" | awk -F"'" '/^package: name=/{print $2}')" = "$expected"
+          "$tools/apksigner" verify --verbose "$apk"
+          "$tools/zipalign" -c -P 16 4 "$apk"
       - id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ (github.ref == 'refs/heads/dev' && inputs.format == 'release' && vars.PREVIEW_CERT_SHA256 != '') && 'preview-signing-input' || 'app-branch-test-apk' }}
+          name: ${{ (github.ref == 'refs/heads/dev' && inputs.format == 'release') && 'preview-signing-input' || 'app-branch-test-apk' }}
           path: ${{ inputs.format == 'release' && 'app/build/outputs/apk/release/app-release.apk' || 'app/build/outputs/apk/debug/app-debug.apk' }}
           if-no-files-found: error
           compression-level: 0
-          retention-days: ${{ (github.ref == 'refs/heads/dev' && inputs.format == 'release' && vars.PREVIEW_CERT_SHA256 != '') && 1 || 0 }}
+          retention-days: ${{ (github.ref == 'refs/heads/dev' && inputs.format == 'release') && 1 || 0 }}
 
   sign-preview:
     needs: build
-    if: github.ref == 'refs/heads/dev' && inputs.format == 'release' && vars.PREVIEW_CERT_SHA256 != ''
+    if: github.ref == 'refs/heads/dev' && inputs.format == 'release'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     environment: preview-signing
+    outputs:
+      final_artifact_id: ${{ steps.upload-final.outputs.artifact-id }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -132,11 +166,32 @@ jobs:
           "$signer" sign --ks "$key" --ks-key-alias preview --ks-pass env:PREVIEW_PASSWORD --key-pass env:PREVIEW_PASSWORD --out final/app-release.apk input/app-release.apk
           actual="$("$signer" verify --verbose --print-certs final/app-release.apk | awk '/^Signer #[0-9]+ certificate SHA-256 digest:/{print $NF}')"
           [[ "$EXPECTED_CERT" =~ ^[[:xdigit:]]{64}$ && "$actual" == "${EXPECTED_CERT,,}" ]]
+          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 final/app-release.apk
           sha256sum final/app-release.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: upload-final
         with:
           name: app-branch-test-apk
           path: final/app-release.apk
           if-no-files-found: error
           compression-level: 0
           retention-days: 0
+
+  cleanup-preview:
+    needs: [build, sign-preview]
+    if: github.ref == 'refs/heads/dev' && inputs.format == 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Keep only the verified preview APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRANSFER_ARTIFACT_ID: ${{ needs.build.outputs.artifact-id }}
+          FINAL_ARTIFACT_ID: ${{ needs.sign-preview.outputs.final_artifact_id }}
+        run: python3 .github/release-tools/finalize_artifacts.py --preview

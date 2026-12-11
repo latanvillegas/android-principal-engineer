@@ -31,6 +31,11 @@ class BranchFastTests(unittest.TestCase):
                 self.assertEqual(signer['environment'],'preview-signing')
                 self.assertIn("github.ref == 'refs/heads/dev'", signer['if'])
                 self.assertNotIn('actions/checkout', str(signer))
+                self.assertNotIn('PREVIEW_CERT_SHA256', signer['if'])
+                self.assertIn('Require dedicated preview identity before compilation',source)
+                self.assertIn('Verify essential APK identity and alignment',source)
+                self.assertIn('finalize_artifacts.py --preview',source)
+                self.assertEqual(workflow['jobs']['cleanup-preview']['permissions'], {'contents':'read','actions':'write'})
                 self.assertNotIn('pull_request_target',source)
                 self.assertIn('bash build_branch_apk.sh',source)
                 upload=job['steps'][-1]['with']
@@ -52,7 +57,7 @@ class BranchFastTests(unittest.TestCase):
                 self.assertIn('if (branchFast) {\n                applicationIdSuffix = ".preview"',gradle)
                 self.assertIn("cache-read-only: ${{ github.ref != 'refs/heads/dev' }}",source)
                 self.assertIn('orElse(false)',gradle)
-                for forbidden in ('testReleaseUnitTest','lintRelease','release-only.init.gradle','apksigner','ANDROID_KEYSTORE'):
+                for forbidden in ('testReleaseUnitTest','lintRelease','release-only.init.gradle','ANDROID_KEYSTORE'):
                     self.assertNotIn(forbidden,script)
                     self.assertNotIn(forbidden,str(job))
                 for name in ('android-build.yml','android-release.yml'):

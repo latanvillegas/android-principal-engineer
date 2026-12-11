@@ -40,7 +40,7 @@ class AdaptiveBuildTests(unittest.TestCase):
                         args = run.call_args.args[0]
                         self.assertIn('-PapeArtifact=' + kind, args)
                         self.assertIn(task, args)
-                        self.assertIn('--profile', args)
+                        self.assertNotIn('--profile', args)
                         self.assertIn('--no-scan', args)
                         self.assertEqual(set(args) & {':app:assembleRelease', ':app:assembleDebug', ':app:bundleRelease'}, {task})
 
