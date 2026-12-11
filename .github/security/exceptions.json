@@ -482,20 +482,20 @@
       },
       {
         "column": 23,
-        "line": 49,
+        "line": 50,
         "reason": "Fixed tool name resolved from the operator or CI toolchain PATH; requires a trusted PATH.",
         "rule": "B607",
         "scanner": "bandit"
       },
       {
         "column": 23,
-        "line": 49,
+        "line": 50,
         "reason": "Argument vector for local tooling without host shell interpolation.",
         "rule": "B603",
         "scanner": "bandit"
       }
     ],
-    "sha256": "9ddb75c4e521d39147f042217a7b63060b9c36032e86f3ce0072ed8dcdb481ee"
+    "sha256": "86c2e51b44a83b7e610e2279d348a54c9c9f57919e70870b8717e3cc134d8980"
   },
   "tests/test_build_security.py": {
     "findings": [
