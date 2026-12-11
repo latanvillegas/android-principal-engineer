@@ -85,9 +85,29 @@ jobs:
           name: live-resource-evidence
           path: ${{ runner.temp }}/live-resource-evidence.json
           if-no-files-found: error
+  main-live-resource-api:
+    needs: select-smoke-variants
+    if: needs.select-smoke-variants.outputs.providers == 'true' && github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify four public providers with scoped GitHub authentication
+        env:
+          APE_GITHUB_READONLY_TOKEN: ${{ github.token }}
+        run: python3 scripts/verify_live_resources.py --authenticated-github --output "$RUNNER_TEMP/live-resource-evidence.json"
+      - name: Retain real provider evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: live-resource-evidence
+          path: ${{ runner.temp }}/live-resource-evidence.json
+          if-no-files-found: error
   anonymous-live-resource-api:
     needs: select-smoke-variants
-    if: needs.select-smoke-variants.outputs.providers == 'true' && (github.repository != 'latanvillegas/android-principal-engineer' || github.ref != 'refs/heads/dev' || github.event_name == 'pull_request') && (github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea))
+    if: needs.select-smoke-variants.outputs.providers == 'true' && (github.repository != 'latanvillegas/android-principal-engineer' || (github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main') || github.event_name == 'pull_request') && (github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea))
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
@@ -146,6 +166,24 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         shell: bash
         run: |
+          set -euo pipefail
+          # Provider-routing-only workflow edits do not change the APK producer.
+          # Restrict this optimization to trusted pushes with an exact known base,
+          # one changed workflow, and unchanged complete Android job definitions.
+          workflow='.github/workflows/live-validation.yml'
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REPOSITORY" == 'latanvillegas/android-principal-engineer' &&
+                ( "$GITHUB_REF" == refs/heads/dev || "$GITHUB_REF" == refs/heads/main ) &&
+                "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] &&
+             git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
+             [[ "$(git diff --name-only --no-renames "$BASE_SHA" HEAD)" == "$workflow" ]]; then
+            before="$(git show "$BASE_SHA:$workflow" | sed -n '/^  release-smoke:$/,/^  reject_conflicting_modes:$/p')"
+            after="$(sed -n '/^  release-smoke:$/,/^  reject_conflicting_modes:$/p' "$workflow")"
+            if [[ -n "$before" && "$before" == "$after" ]]; then
+              printf '%s\n' 'variants=[]' 'providers=true' 'maven_audit=false' >> "$GITHUB_OUTPUT"
+              echo 'PROVIDER_ROUTING_ONLY_NO_ANDROID_BUILD'
+              exit 0
+            fi
+          fi
           bash .github/scripts/ci_scope.sh
   release-smoke:
     needs: select-smoke-variants
