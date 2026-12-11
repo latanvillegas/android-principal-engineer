@@ -17,8 +17,10 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 1. Establish actual identity requirements and existing brand constraints; use original designs and authorized reference assets. Do not claim trademark clearance or imitate an existing mark.
 2. Produce editable vector sources and appropriate Android icon variants; review silhouette, geometry, legibility, contrast, safe zone, monochrome and dark/light behavior.
 3. Run `python3 scripts/quality_engine.py logo-audit LOGO.svg --profile PROFILE` with the active profile. Review flagged constructs before trusted rendering. Static review is not rendering, geometry proof or VectorDrawable compatibility.
-4. For color and launcher asset analysis, use `color-audit`, `logo-color-audit` or `apk-color-audit` from the shared quality engine; read `references/color-intelligence.md`. Generate saturation-adjusted candidates only on an explicit request.
+4. For color and launcher asset analysis, use `color-audit`, `logo-color-audit` or `apk-color-audit` from the shared quality engine; read `references/color-intelligence.md`. Generate saturation-adjusted candidates when authorized new or redesigned identity work calls for them, or on explicit request; never replace approved existing assets without authorized scope.
 5. Generate requested raster exports only from reviewed assets; verify dimensions, hashes and relevant launcher appearance. Keep source editable and report unverified checks.
+
+Apply `references/creative-design-intelligence.md` for original identity work: target 100% HSL saturation for selected principal chromatic paints in new or authorized redesigned logos, preserving neutrals, edges and monochrome variants. Review actual candidate appearance and justified exceptions.
 
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.

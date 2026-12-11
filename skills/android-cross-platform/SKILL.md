@@ -19,6 +19,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 3. Implement the requested compatible change, verify real dependency and native compatibility, and separate static ABI evidence from device behavior.
 4. Coordinate build-release for required authorized Android release work and testing for regressions. Do not substitute a debug APK or Metro build.
 
+For relevant design work use `references/creative-design-intelligence.md`; respect actual framework and platform conventions, verify compatible current design packages and preserve existing authorized style.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

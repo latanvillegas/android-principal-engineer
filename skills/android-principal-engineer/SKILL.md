@@ -22,6 +22,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 
 For requested or justified surface effects, apply `references/surface-rendering-intelligence.md` and route only relevant domains. Preserve existing UI; do not force glassmorphism or select a preview API for production.
 
+For relevant new or authorized visual work, use `references/creative-design-intelligence.md`; select design systems and specialist routes from actual app needs, not a mandatory Material or style selector.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

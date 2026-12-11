@@ -21,6 +21,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 
 For compositing and shared surface tokens, apply `references/surface-rendering-intelligence.md`; use the least complex compatible mechanism, separate effect layers from foreground content and require a fallback contract.
 
+For relevant UI architecture use `references/creative-design-intelligence.md`; preserve compatible existing systems and isolate reusable product-specific tokens/components. Do not add competing systems without justification.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

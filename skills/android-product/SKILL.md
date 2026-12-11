@@ -19,6 +19,8 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 3. Prepare accurate localized copy, app documentation, About/Credits, legal notices and store listing evidence. Follow `policies/app-documentation.md`. Preserve real screenshots and claims, do not fabricate.
 4. Use product research, billing, copy, retention and store readiness tools where useful. Coordinate development, security and build-release for actual implementation or authorized release; never publish automatically.
 
+For new product/visual acceptance use `references/creative-design-intelligence.md` to define the app-specific design intent, audience, originality, hierarchy and relevant acceptance evidence; no mandatory brand change for unrelated work.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

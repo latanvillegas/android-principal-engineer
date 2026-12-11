@@ -4,7 +4,7 @@ Apply the active profile (PRODUCTION by default); do not require a build environ
 
 ## Shared foundation
 - Translate requirements into user flows, screen hierarchy, reusable primitive/component/pattern levels (Atomic Design where appropriate), semantic states (loading, empty, error, success), navigation and responsive behavior.
-- Prefer Material 3 for new Android UI when appropriate; respect existing Compose, XML or cross-platform systems. Use semantic light/dark roles, sp typography, dp spacing, shapes, consistent icons, system insets, font scaling, 48dp touch targets, focus and meaningful accessibility semantics.
+- Select the appropriate design system using [Creative Design & Visual Intelligence](creative-design-intelligence.md): existing/custom, Material 3 or Expressive, Fluent, One UI, other verified compatible systems and future discoveries. Material is not a mandatory visual identity; respect existing Compose, XML or cross-platform systems. Use semantic light/dark roles, sp typography, dp spacing, shapes, consistent icons, system insets, font scaling, 48dp touch targets, focus and meaningful accessibility semantics.
 - Preserve authorized logo proportions, approved fonts and licensing, color roles, copy tone and localization. Do not silently change approved brand colors to fix contrast: use approved alternatives or record the discrepancy and propose an accessible correction. Do not force gradients, glassmorphism, animations or other styles.
 - Mockups are optional conceptual aids, not functioning Android interfaces, actual APK screenshots or proof of accessibility. Use local concept previews or authorized image tooling only when useful; no MuAPI, Flux, network access or additional build dependency is required.
 
