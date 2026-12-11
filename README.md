@@ -559,3 +559,8 @@ The existing skills and specialists can route relevant capability gaps to the ad
 
 ## v9 development candidate
 See [security maintenance and release evidence](docs/v9-candidate-validation.md). The intentional retirement of the public Codeberg discovery option requires a major version bump under the existing public-interface policy. Other providers, thirteen modules and 25 role profiles remain. This is not a published release. The starter uses the security-patched Gradle candidate and a checked canonical pin manifest; confirm actual compatibility and SCA before release.
+
+
+## Scope-aware framework CI
+
+Ordinary development checks and ChatGPT packaging follow changed files. AntiGem/portable exports and additional evaluation plans are available on demand; security and dependency checks retain their reviewed gates. Full manual validation is required for release readiness. See [framework CI policy](docs/ci-scope.md). The APK build templates and signing policy are unchanged.

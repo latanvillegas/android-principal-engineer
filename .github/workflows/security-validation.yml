@@ -5,7 +5,7 @@ permissions:
   contents: read
 jobs:
   sast:
-    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev'
+    if: github.repository == 'latanvillegas/android-principal-engineer' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:

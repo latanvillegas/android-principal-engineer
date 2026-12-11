@@ -1,9 +1,13 @@
 name: Real integration validation
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
     paths:
       - '.github/workflows/live-validation.yml'
+      - '.github/scripts/ci_scope.sh'
+      - 'scripts/toolchain_contract.py'
+      - 'references/external-capabilities.*'
+      - 'references/skill-catalog.json'
       - 'engines/**'
       - 'scripts/verify_live_resources.py'
       - 'scripts/github_readonly_probe.py'
@@ -18,6 +22,10 @@ on:
   pull_request:
     paths:
       - '.github/workflows/live-validation.yml'
+      - '.github/scripts/ci_scope.sh'
+      - 'scripts/toolchain_contract.py'
+      - 'references/external-capabilities.*'
+      - 'references/skill-catalog.json'
       - 'engines/**'
       - 'scripts/verify_live_resources.py'
       - 'scripts/github_readonly_probe.py'
@@ -54,7 +62,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   live-resource-api:
-    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea))
+    needs: select-smoke-variants
+    if: needs.select-smoke-variants.outputs.providers == 'true' && github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea))
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     environment: gitea-readonly-validation
@@ -75,7 +84,8 @@ jobs:
           path: ${{ runner.temp }}/live-resource-evidence.json
           if-no-files-found: error
   anonymous-live-resource-api:
-    if: (github.repository != 'latanvillegas/android-principal-engineer' || github.ref != 'refs/heads/dev' || github.event_name == 'pull_request') && (github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea))
+    needs: select-smoke-variants
+    if: needs.select-smoke-variants.outputs.providers == 'true' && (github.repository != 'latanvillegas/android-principal-engineer' || github.ref != 'refs/heads/dev' || github.event_name == 'pull_request') && (github.event_name != 'workflow_dispatch' || (!inputs.accept_public_scan_terms && !inputs.authenticated_gitea))
     runs-on: ubuntu-24.04
     timeout-minutes: 7
     steps:
@@ -121,9 +131,10 @@ jobs:
     timeout-minutes: 5
     outputs:
       variants: ${{ steps.select.outputs.variants }}
+      providers: ${{ steps.select.outputs.providers }}
+      maven_audit: ${{ steps.select.outputs.maven_audit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        if: github.event_name != 'workflow_dispatch'
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -133,15 +144,10 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
         shell: bash
         run: |
-          variants='["native","compose"]'
-          # Native files form the shared base. Only the Compose overlay is exclusive.
-          if [[ -n "$BASE_SHA" ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
-             git diff --quiet "$BASE_SHA" HEAD -- . ':(exclude)templates/jetpack-compose/**'; then
-            variants='["compose"]'
-          fi
-          echo "variants=$variants" >> "$GITHUB_OUTPUT"
+          bash .github/scripts/ci_scope.sh
   release-smoke:
     needs: select-smoke-variants
+    if: needs.select-smoke-variants.outputs.variants != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -167,7 +173,12 @@ jobs:
         run: |
           set -euo pipefail
           sdk="${ANDROID_HOME:?Missing SDK}"
-          "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
+          if [[ ! -f "$sdk/platforms/android-36/android.jar" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36'
+          fi
+          if [[ ! -x "$sdk/build-tools/36.0.0/apksigner" || ! -x "$sdk/build-tools/36.0.0/zipalign" ]]; then
+            "$sdk/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          fi
           test -f "$sdk/platforms/android-36/android.jar"
           gradle --version
       - name: Generate fresh test-only project and compile real release APK
@@ -222,7 +233,7 @@ jobs:
             echo "REAL_BRANCH_TEST_APK_PASSED: $variant (starter validation only; not production)"
           done
       - name: Inventory resolved synthetic dependencies and query OSV (no compilation)
-        if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+        if: needs.select-smoke-variants.outputs.maven_audit == 'true' && github.repository == 'latanvillegas/android-principal-engineer' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
@@ -232,7 +243,7 @@ jobs:
           gradle --offline --no-daemon --no-configuration-cache --no-scan -PapeArtifact=release --init-script "$GITHUB_WORKSPACE/scripts/resolved-inventory.init.gradle" apeResolvedInventory
           python3 "$GITHUB_WORKSPACE/scripts/audit_dependencies.py" --maven "$APE_RESOLVED_INVENTORY" --output-dir "$RUNNER_TEMP/dependency-evidence/review" --query-osv
       - name: Retain synthetic Maven SBOM and advisory evidence
-        if: always() && (github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && github.event_name != 'pull_request')
+        if: always() && needs.select-smoke-variants.outputs.maven_audit == 'true' && (github.repository == 'latanvillegas/android-principal-engineer' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && github.event_name != 'pull_request')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: supply-chain-maven-${{ matrix.ui }}
