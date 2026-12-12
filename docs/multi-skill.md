@@ -1,4 +1,4 @@
-# Android Principal Engineer v10.1.0 (unreleased candidate)
+# Android Principal Engineer v10.1.0
 
 ## Architecture and migration
 
@@ -62,4 +62,4 @@ See [external discovery](../references/external-discovery.md) for optional catal
 
 ## v7.1 upgrades and resource intelligence
 
-See [safe upgrades and AntiGem](upgrade-antigem.md) and [resource intelligence](../references/resource-intelligence.md). The preceding published baseline is 10.0.0; this source snapshot identifies 10.1.0 as an unreleased candidate. Verify publication separately.
+See [safe upgrades and AntiGem](upgrade-antigem.md) and [resource intelligence](../references/resource-intelligence.md). The preceding published baseline for v10.1.0 is 10.0.0. See [version-specific validation](v10.1-candidate-validation.md) for exact tested revisions, owner-reported runtime observations and publication boundaries. Codex, Antigravity CLI and OpenCode in the observed AntiGem environment share `.agents/skills/`; native discovery and invocation were verified for Codex and OpenCode, with basic discovery and CLI access verified for Antigravity. This does not establish universal compatibility or require additional installer destinations. Verify publication separately.

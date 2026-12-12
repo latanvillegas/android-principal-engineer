@@ -2,7 +2,7 @@
 
 All notable changes are tracked here. New releases follow [SemVer 2.0.0](https://semver.org/) and [the versioning policy](policies/versioning.md). Historical entries are retained without renumbering or invented dates.
 
-## [Unreleased] — v10.1.0 candidate
+## [Unreleased] — v10.1.0 release preparation
 
 ### Added
 - Bounded color and launcher inspection for Android source and authorized APK resources, with explicit static-analysis limits.
@@ -20,7 +20,7 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 - Qualify the XML light navigation-bar attribute at API 27, with fallback for API 24–26 and independent API 26 adaptive launcher support.
 - Synchronize candidate metadata with the actual published v10.0.0 baseline. Preserve historical publication assets and the locked comparative suite.
 
-Release preparation: [compatibility and evidence](docs/v10.1-candidate-validation.md). Technical gates and host checks remain pending for the exact v10.1.0 candidate; no publication or comparative certification is implied.
+Release preparation: [compatibility and evidence](docs/v10.1-candidate-validation.md). The exact implementation candidate `b372b2677e80311b37dd3ecbf38116aa6332d542` completed all sixteen technical evidence gates on 2026-12-12; PR #14 promoted its identical source tree to main and post-merge CI passed. Documentation-only follow-up revisions require their own scoped verification and exact package provenance. Comparative certification remains NOT_RUN. Keep this section under Unreleased until the stable release is actually published; record the actual publication date rather than inventing one.
 
 ## [10.0.0] - 2026-12-11
 

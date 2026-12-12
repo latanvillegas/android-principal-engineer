@@ -2,7 +2,7 @@
 
 # Android Principal Engineer
 
-> **v10.1.0 development candidate — General-purpose Android engineering with integrated creative design and color intelligence.** Technical release track; comparative agent certification NOT_RUN. Previous stable baseline: v10.0.0. Publication is established only by the matching verified GitHub Release and tag. Thirteen independent Skill manifests, shared core, explicit production promotion, persistent Release Preview signing on dev and explicit Debug selection, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
+> **v10.1.0 — General-purpose Android engineering with integrated creative design and color intelligence.** Technical release track; the implementation candidate completed all sixteen technical gates and post-merge CI. Comparative agent certification NOT_RUN. Previous stable baseline for this version: v10.0.0. See [version-specific evidence](docs/v10.1-candidate-validation.md) for exact revisions and limitations. Publication is established only by the matching verified GitHub Release and tag. Thirteen independent Skill manifests, shared core, explicit production promotion, persistent Release Preview signing on dev and explicit Debug selection, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -92,7 +92,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ### ChatGPT Skills — single ZIP
 
-Use [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases) to obtain published versioned packages and their matching SHA-256 files. The source targets unreleased v10.1.0; v10.0.0 is its previous stable baseline. A development artifact alone is not a release. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v10.1.0-candidate.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
+Use [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases) to obtain published versioned packages and their matching SHA-256 files. This source targets v10.1.0; v10.0.0 is its previous stable baseline. Use the matching stable tag and verified release assets when available; a development artifact alone is not a release. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v10.1.0-candidate.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
 
 ### Choose your conversation profile
 
@@ -172,7 +172,7 @@ These commands generate functional sample projects, not completed products. Impl
 | Compile / target SDK | 36 |
 | Minimum SDK | API 24 |
 
-This is a recent stable documentation-checked baseline, pending real build validation; see [stable toolchain](references/stable-toolchain.md). Preserve a compatible existing toolchain; see [existing project compatibility](references/compatibility-patch.md). CI provisions Gradle when a wrapper is absent; a committed wrapper must pass JAR and distribution verification. No wrapper binary is bundled.
+This baseline passed real synthetic Native Kotlin and Compose CI for the implementation candidate and its production merge; verify compatibility separately for each application; see [stable toolchain](references/stable-toolchain.md). Preserve a compatible existing toolchain; see [existing project compatibility](references/compatibility-patch.md). CI provisions Gradle when a wrapper is absent; a committed wrapper must pass JAR and distribution verification. No wrapper binary is bundled.
 
 </details>
 
@@ -393,6 +393,10 @@ android-principal-engineer/
 ```
 
 ## Validation & limits
+
+The [v10.1.0 evidence record](docs/v10.1-candidate-validation.md) identifies the implementation candidate and the identical-tree production merge. On 2026-12-12, 397 Python tests, Bandit, Semgrep, real Native Kotlin and Compose smoke builds with disposable test signing, dependency inventories/OSV checks, and public provider validation passed on the production merge. All sixteen technical gates were evidenced on the implementation candidate, including owner-reported ChatGPT and AntiGem host execution and an explicitly authorized synthetic Build Scan. Documentation follow-ups are not independently recertified merely by inheriting this record. No production app signer, device performance, store approval or comparative agent certification is claimed.
+
+### Historical v6.1.2 evidence
 
 | Check | Recorded status for v6.1.2 |
 | --- | --- |
