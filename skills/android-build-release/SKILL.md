@@ -2,7 +2,7 @@
 name: android-build-release
 description: "Handle Android Gradle, JDK, SDK, local or authorized CI builds, GitHub Actions, enterprise protected signing, APK verification, artifact recovery and release engineering."
 metadata:
-  version: "10.0.0"
+  version: "10.1.0"
   language: "en"
   user-facing-language: "es"
 ---
