@@ -25,7 +25,7 @@ POLICY_ONLY_PATHS=frozenset((
     "docs/v8-candidate-validation.md","docs/v8-roadmap.md",
     "benchmarks/README.md","README.md","CHANGELOG.md","SKILL.md"))
 
-def git_scope(source, candidate, repo):
+def git_scope(source, candidate, repo, *, detailed=False):
     if not isinstance(source,str) or not re.fullmatch("[a-f0-9]{40}",source) or source==candidate:
         raise ValueError("Distinct exact historical evidence commit required")
     if not isinstance(candidate,str) or not re.fullmatch("[a-f0-9]{40}",candidate):
@@ -39,7 +39,7 @@ def git_scope(source, candidate, repo):
             if run("rev-parse","--verify",sha+"^{commit}").decode().strip()!=sha:
                 raise ValueError("Scope review requires real exact commits")
         run("merge-base","--is-ancestor",source,candidate)
-        raw=run("diff","--no-ext-diff","--no-textconv","--no-renames","--name-status","-z",source,candidate,"--")
+        raw=run("diff","--no-ext-diff","--no-textconv","--no-renames","--ignore-submodules=none","--name-status","-z",source,candidate,"--")
     except (OSError,subprocess.SubprocessError,UnicodeError) as exc:
         raise ValueError("Historical scope cannot be established from trusted Git checkout") from exc
     if len(raw)>262144:
@@ -52,8 +52,8 @@ def git_scope(source, candidate, repo):
         raise ValueError("Invalid Git scope records")
     changes=[]
     for status,path in zip(parts[::2],parts[1::2]):
-        publication_addition=status=="A" and path==ONE_TIME_PUBLICATION_PATH
-        if not publication_addition and (status!="M" or path not in POLICY_ONLY_PATHS):
+        publication_addition=not detailed and status=="A" and path==ONE_TIME_PUBLICATION_PATH
+        if not publication_addition and (status!="M" or path not in (REUSE_PATHS if detailed else POLICY_ONLY_PATHS)):
             raise ValueError("Historical integration scope changed: "+path)
         # Only ordinary tracked regular files, with unchanged mode. A symlink or
         # executable/type transition cannot be accepted as policy-only evidence.
@@ -61,10 +61,14 @@ def git_scope(source, candidate, repo):
         after=run("ls-tree",candidate,"--",path).split()
         if len(after)<4 or after[0]!=b"100644" or after[1]!=b"blob" or (not publication_addition and (len(before)<4 or before[0]!=b"100644" or before[1]!=b"blob")) or (publication_addition and before):
             raise ValueError("Policy scope contains a non-regular or executable file")
-        changes.append(path)
+        if detailed:
+            changes.append({"path":path,"before_blob":before[2].decode("ascii"),
+                            "after_blob":after[2].decode("ascii"),"mode":"100644"})
+        else:
+            changes.append(path)
     if not changes:
         raise ValueError("Empty policy-only scope review")
-    return sorted(changes)
+    return sorted(changes,key=lambda item:item["path"]) if detailed else sorted(changes)
 
 def verify_scope(commit, review, base, repo):
     if not isinstance(review,dict):
@@ -81,6 +85,103 @@ def verify_scope(commit, review, base, repo):
     if not isinstance(record.get("reviewer"),str) or not record["reviewer"].strip():
         raise ValueError("Scope reviewer required")
     return source,paths
+
+# Narrow, explicit release-record scope; not a wildcard for Markdown or scripts.
+# These files are not inputs to the synthetic builds, provider probes or Maven SCA.
+REUSE_PATHS=frozenset(("README.md","CHANGELOG.md","docs/chatgpt-skills.md",
+    "docs/multi-skill.md","docs/upgrade-antigem.md","docs/v10.1-candidate-validation.md",
+    "scripts/release_readiness.py","tests/test_readiness_v8.py",".github/security/exceptions.json"))
+REUSE_GATES=SCOPED_GATES | frozenset(("gitee_direct","native_sca","compose_sca"))
+HOST_PACKAGES={"antigem_host":"antigem_package","chatgpt_host":"chatgpt_package"}
+
+
+def evidence_record(base, ref):
+    digest=checked_file(base,ref)
+    record=load(base/ref["path"])
+    if not isinstance(record,dict):
+        raise ValueError("Historical evidence must be a JSON object")
+    return digest,record
+
+
+def verify_historical_result(gate, source, record):
+    if record.get("commit")!=source or record.get("gate",gate)!=gate:
+        raise ValueError("Historical result identity mismatch: "+gate)
+    if gate in ("native_smoke","compose_smoke"):
+        passed=(record.get("result")=="BUILD SUCCESSFUL" and
+                all(record.get(k) is True for k in ("signature_v2","signature_v3","zipalign_verified")) and
+                record.get("branch_release")==record.get("branch_debug")=="PASS" and
+                re.fullmatch("[a-f0-9]{64}",str(record.get("apk_sha256",""))))
+    elif gate in ("live_providers","gitee_direct"):
+        expected=({name:"VERIFIED_SEARCH_AND_SOURCE" for name in ("github","gitlab","gitea","forgejo")}
+                  if gate=="live_providers" else {"gitee":"VERIFIED_DIRECT_SOURCE"})
+        rows=record.get("providers",[])
+        passed=(record.get("status")=="PASS_SELECTED" and isinstance(rows,list) and
+                len(rows)==len(expected) and all(isinstance(x,dict) for x in rows) and
+                {x.get("provider"):x.get("status") for x in rows}==expected)
+    elif gate in ("native_sca","compose_sca"):
+        report=record.get("report",{})
+        if not isinstance(report,dict):
+            raise ValueError("Invalid historical SCA report")
+        rows=report.get("results",[])
+        count=report.get("collected_components")
+        passed=(report.get("commit")==source and report.get("scope")=="synthetic-maven-scopes" and
+                report.get("status")=="NO_MATCHES_IN_COLLECTED_COMPONENTS" and
+                type(count) is int and 0<count==report.get("queried_components")==record.get("sbom_components") and
+                isinstance(rows,list) and len(rows)==count and
+                all(isinstance(x,dict) and isinstance(x.get("purl"),str) and
+                    x["purl"].startswith("pkg:maven/") and x.get("advisories")==[] for x in rows) and
+                len({x["purl"] for x in rows})==count)
+    elif gate=="public_build_scan":
+        scan=record.get("scan_evidence",{})
+        if not isinstance(scan,dict):
+            raise ValueError("Invalid historical scan report")
+        passed=(record.get("status")=="PASS" and record.get("run_conclusion")==record.get("job_conclusion")=="success" and
+                scan.get("status")=="PUBLICATION_REPORTED_BY_GRADLE" and scan.get("commit")==source and
+                str(record.get("run_id"))==scan.get("run_id") and
+                re.fullmatch(r"https://(?:scans\.)?gradle\.com/s/[A-Za-z0-9_-]+",str(scan.get("scan_url",""))) and
+                re.fullmatch("[a-f0-9]{64}",str(scan.get("log_sha256",""))))
+    else:
+        passed=gate in HOST_PACKAGES and record.get("status")=="PASS"
+    if not passed or record.get("status") in ("FAIL","BLOCKED","NOT_RUN","UNVERIFIED","PARTIAL"):
+        raise ValueError("Historical result is not a verified passing observation: "+gate)
+
+
+def verify_gate_review(gate, commit, row, review_ref, gates, base, repo):
+    source=row.get("commit")
+    digest,original=evidence_record(base,row.get("evidence"))
+    _,review=evidence_record(base,review_ref)
+    changes=git_scope(source,commit,repo,detailed=True)
+    expected={"gate":gate,"source_commit":source,"candidate_commit":commit,
+              "changes":changes,"source_evidence_sha256":digest,
+              "decision":"IDENTICAL_HOST_ARCHIVE" if gate in HOST_PACKAGES else "GATE_SCOPE_UNCHANGED"}
+    if any(review.get(k)!=v for k,v in expected.items()):
+        raise ValueError("Per-gate scope review mismatch: "+gate)
+    if not isinstance(review.get("reviewer"),str) or not review["reviewer"].strip():
+        raise ValueError("Per-gate reviewer required")
+    verify_historical_result(gate,source,original)
+    if gate=="public_build_scan":
+        artifact=checked_file(base,review.get("scan_artifact"))
+        scan_digest,scan=evidence_record(base,review.get("scan_record"))
+        if (artifact!=original.get("artifact_sha256") or scan_digest!=original.get("scan_evidence_sha256") or
+                scan!=original.get("scan_evidence")):
+            raise ValueError("Historical scan artifact or record mismatch")
+    if gate in HOST_PACKAGES:
+        package=HOST_PACKAGES[gate]
+        package_row=gates.get(package,{})
+        if not isinstance(package_row,dict) or package_row.get("status")!="PASS" or package_row.get("commit")!=commit:
+            raise ValueError("Exact candidate package required: "+package)
+        package_digest,package_record=evidence_record(base,package_row.get("evidence"))
+        before=checked_file(base,review.get("source_archive"))
+        after=checked_file(base,review.get("candidate_archive"))
+        if (package_record.get("commit")!=commit or package_record.get("gate")!=package or
+                package_record.get("status","PASS")!="PASS" or package_record.get("crc")!="PASS" or
+                review.get("candidate_package_evidence_sha256")!=package_digest or
+                before!=after or before!=original.get("archive_sha256") or
+                package_record.get("sha256",package_record.get("inner_sha256"))!=after or
+                any(package_record[k]!=after for k in ("sha256","inner_sha256") if k in package_record)):
+            raise ValueError("Host archive bytes or exact package evidence differ: "+gate)
+    return review_ref["sha256"]
+
 
 def assess(commit, evidence, base, *, mode="certification", repo=None):
     if not isinstance(commit,str) or not re.fullmatch("[a-f0-9]{40}",commit):
@@ -162,20 +263,36 @@ def assess(commit, evidence, base, *, mode="certification", repo=None):
     if mode=="technical" and evidence.get("scope_review") is not None:
         scope=verify_scope(commit,evidence["scope_review"],base,repo or Path(__file__).resolve().parents[1])
     gate_details=[]
+    reviews=evidence.get("historical_gate_reviews",{})
+    if not isinstance(reviews,dict) or any(g not in REUSE_GATES and g not in HOST_PACKAGES for g in reviews):
+        raise ValueError("Unsupported per-gate historical review")
+    if reviews and evidence.get("scope_review") is not None:
+        raise ValueError("Do not mix legacy and per-gate scope reviews")
+    gates=evidence.get("gates",{})
+    if not isinstance(gates,dict):
+        raise ValueError("Expected gate mapping")
     # The original CI/source identity is always retained. Exact candidate tests
     # and packages are mandatory even for the narrow historical scope route.
     for gate in GATES:
-        row=evidence.get("gates",{}).get(gate)
+        row=gates.get(gate)
         valid=isinstance(row,dict) and row.get("status")=="PASS"
         exact=valid and row.get("commit")==commit
         scoped=valid and scope is not None and gate in SCOPED_GATES and row.get("commit")==scope[0]
-        if not exact and not scoped:
-            blockers.append(gate+": missing passing evidence for exact commit"+(" or reviewed unchanged integration scope" if mode=="technical" and gate in SCOPED_GATES else ""))
+        reviewed=False
+        if mode=="technical" and gate in reviews:
+            if not valid or exact:
+                raise ValueError("Per-gate review requires a historical passing row: "+gate)
+            review_digest=verify_gate_review(gate,commit,row,reviews[gate],gates,base,repo or Path(__file__).resolve().parents[1])
+            reviewed=True
+        if not exact and not scoped and not reviewed:
+            blockers.append(gate+": missing passing evidence for exact commit"+(" or reviewed unchanged integration scope" if mode=="technical" and (gate in SCOPED_GATES or gate in REUSE_GATES or gate in HOST_PACKAGES) else ""))
             gate_details.append({"gate":gate,"status":"MISSING_OR_FAILED"})
             continue
         checked_file(base,row.get("evidence"))
-        gate_details.append({"gate":gate,"status":"EXACT_COMMIT_EVIDENCE" if exact else "HISTORICAL_SCOPE_EVIDENCE",
+        gate_details.append({"gate":gate,"status":"EXACT_COMMIT_EVIDENCE" if exact else "HISTORICAL_IDENTICAL_ARCHIVE_EVIDENCE" if reviewed and gate in HOST_PACKAGES else "HISTORICAL_SCOPE_EVIDENCE",
                              "evidence_commit":row["commit"]})
+        if reviewed:
+            gate_details[-1]["review_sha256"]=review_digest
     if observed_failures:
         certification="OBSERVED_FAILURE"
     elif actual_sessions==0:

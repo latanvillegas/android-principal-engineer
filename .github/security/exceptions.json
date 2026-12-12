@@ -315,7 +315,7 @@
         "scanner": "bandit"
       }
     ],
-    "sha256": "8c1b1646dd512f9ead271dca80ef0915d2375b6c5be4b2c933262a4f4375bbd7"
+    "sha256": "eacff366c13aec4b3780ec82c595e061fd35b9a8ac801cb12a1c0673f62ec0b1"
   },
   "scripts/skill_engine.py": {
     "findings": [
@@ -713,27 +713,27 @@
       },
       {
         "column": 8,
-        "line": 232,
+        "line": 233,
         "reason": "Standard library import; individual process launches are checked separately.",
         "rule": "B404",
         "scanner": "bandit"
       },
       {
         "column": 23,
-        "line": 236,
+        "line": 237,
         "reason": "Fixed tool name resolved from the operator or CI toolchain PATH; requires a trusted PATH.",
         "rule": "B607",
         "scanner": "bandit"
       },
       {
         "column": 23,
-        "line": 236,
+        "line": 237,
         "reason": "Argument vector for local tooling without host shell interpolation.",
         "rule": "B603",
         "scanner": "bandit"
       }
     ],
-    "sha256": "a186d0acd3b9a9fe63224daafbdb710ec94ab1d72bcae47f19c4b1282c93c8ff"
+    "sha256": "a6530821b5142a68356e22402b6d322623b5fa5359b7bcf8a14794e0ac08616f"
   },
   "tests/test_skill.py": {
     "findings": [
