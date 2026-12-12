@@ -220,6 +220,7 @@ class TechnicalReleaseTests(unittest.TestCase):
             self.assertEqual(ready.assess(candidate,data,base)["status"],"BLOCKED")
             data["gates"]["python_tests"]["commit"]=source
             self.assertEqual(ready.assess(candidate,data,base,mode="technical",repo=repo)["status"],"BLOCKED")
+            self.check_gate_reviews(base,repo,git,source,candidate,ref)
             (repo/"build.py").write_text("changed")
             git("add",".");git("commit","-m","integration changed")
             with self.assertRaises(ValueError):
@@ -244,3 +245,119 @@ class TechnicalReleaseTests(unittest.TestCase):
             (workflow.parent/"live-validation.yml").write_text("not permitted")
             git("add",".");git("commit","-m","integration change")
             with self.assertRaises(ValueError):ready.git_scope(source,git("rev-parse","HEAD"),repo)
+
+    def check_gate_reviews(self,base,repo,git,source,candidate,ref):
+        # Actual Git fixture; hashes and review records are synthetic, never live evidence.
+        import copy
+        def archive(name,raw):
+            (base/name).write_bytes(raw)
+            return {"path":name,"sha256":hashlib.sha256(raw).hexdigest()}
+        def passing(gate):
+            return {"gate":gate,"commit":candidate,"status":"PASS"}
+        gates={g:{"status":"PASS","commit":candidate,"evidence":ref("exact-"+g,passing(g))} for g in ready.GATES}
+        reviews={}
+        records={}
+        changes=ready.git_scope(source,candidate,repo,detailed=True)
+        self.assertEqual(changes,[{"path":"README.md","before_blob":git("rev-parse",source+":README.md"),
+                                   "after_blob":git("rev-parse",candidate+":README.md"),"mode":"100644"}])
+        scan={"commit":source,"status":"PUBLICATION_REPORTED_BY_GRADLE","run_id":"1",
+              "scan_url":"https://gradle.com/s/fixture","log_sha256":"a"*64}
+        scan_ref=ref("scan-record",scan)
+        artifact=archive("scan-artifact",b"synthetic scan artifact")
+        maven={"commit":source,"scope":"synthetic-maven-scopes","status":"NO_MATCHES_IN_COLLECTED_COMPONENTS",
+               "collected_components":1,"queried_components":1,"results":[{"purl":"pkg:maven/example/test@1","advisories":[]}]}
+        for gate in sorted(ready.REUSE_GATES | set(ready.HOST_PACKAGES)):
+            original={"gate":gate,"commit":source,"status":"PASS"}
+            extra={}
+            if gate in ("native_smoke","compose_smoke"):
+                original.update(result="BUILD SUCCESSFUL",signature_v2=True,signature_v3=True,zipalign_verified=True,
+                                branch_release="PASS",branch_debug="PASS",apk_sha256="b"*64)
+            elif gate in ("live_providers","gitee_direct"):
+                names=("github","gitlab","gitea","forgejo") if gate=="live_providers" else ("gitee",)
+                original.update(status="PASS_SELECTED",providers=[{"provider":x,"status":"VERIFIED_SEARCH_AND_SOURCE" if gate=="live_providers" else "VERIFIED_DIRECT_SOURCE"} for x in names])
+            elif gate in ("native_sca","compose_sca"):
+                original.update(report=maven,sbom_components=1)
+            elif gate=="public_build_scan":
+                original.update(run_id=1,run_conclusion="success",job_conclusion="success",scan_evidence=scan,
+                                artifact_sha256=artifact["sha256"],scan_evidence_sha256=scan_ref["sha256"])
+                extra.update(scan_artifact=artifact,scan_record=scan_ref)
+            else:
+                before=archive(gate+"-old",gate.encode())
+                after=archive(gate+"-new",gate.encode())
+                original["archive_sha256"]=before["sha256"]
+                package=ready.HOST_PACKAGES[gate]
+                package_record=passing(package)
+                package_record.update(sha256=after["sha256"],crc="PASS")
+                gates[package]["evidence"]=ref("exact-"+package,package_record)
+                extra.update(source_archive=before,candidate_archive=after,
+                             candidate_package_evidence_sha256=gates[package]["evidence"]["sha256"])
+            original_ref=ref("historical-"+gate,original)
+            gates[gate]={"status":"PASS","commit":source,"evidence":original_ref}
+            review=dict(gate=gate,source_commit=source,candidate_commit=candidate,changes=changes,
+                        source_evidence_sha256=original_ref["sha256"],reviewer="synthetic fixture",
+                        decision="IDENTICAL_HOST_ARCHIVE" if gate in ready.HOST_PACKAGES else "GATE_SCOPE_UNCHANGED",**extra)
+            records[gate]=review
+            reviews[gate]=ref("review-"+gate,review)
+        data={"candidate_commit":candidate,"gates":gates,"historical_gate_reviews":reviews}
+        def assess(value):
+            return ready.assess(candidate,value,base,mode="technical",repo=repo)
+        report=assess(data)
+        self.assertEqual(report["status"],"EVIDENCE_REVIEW_REQUIRED")
+        self.assertEqual(len(report["technical_gate_details"]),16)
+        self.assertFalse(report["promotion_authorized"])
+        self.assertFalse(report["comparative_certified"])
+        self.assertEqual(sum(x["status"]=="HISTORICAL_SCOPE_EVIDENCE" for x in report["technical_gate_details"]),7)
+        self.assertEqual(sum(x["status"]=="HISTORICAL_IDENTICAL_ARCHIVE_EVIDENCE" for x in report["technical_gate_details"]),2)
+        self.assertTrue(all(x["evidence_commit"]==source and "review_sha256" in x for x in report["technical_gate_details"] if x["status"].startswith("HISTORICAL")))
+        self.assertEqual(ready.assess(candidate,data,base,repo=repo)["status"],"BLOCKED")
+        missing=copy.deepcopy(data);del missing["historical_gate_reviews"]["public_build_scan"]
+        self.assertEqual(assess(missing)["status"],"BLOCKED")
+        for gate in set(ready.GATES)-set(reviews):
+            with self.subTest(exact_gate=gate):
+                invalid=copy.deepcopy(data);invalid["gates"][gate]["commit"]=source
+                if gate in ready.HOST_PACKAGES.values():
+                    with self.assertRaises(ValueError):assess(invalid)
+                else:
+                    self.assertEqual(assess(invalid)["status"],"BLOCKED")
+                invalid["historical_gate_reviews"][gate]=reviews["native_smoke"]
+                with self.assertRaises(ValueError):assess(invalid)
+        for field,value in (("gate","compose_smoke"),("candidate_commit",source),("source_commit",candidate),
+                            ("source_evidence_sha256","0"*64),("changes",[]),("reviewer",""),("decision","WAIVE")):
+            with self.subTest(review_field=field):
+                invalid=copy.deepcopy(data);record=dict(records["native_smoke"],**{field:value})
+                invalid["historical_gate_reviews"]["native_smoke"]=ref("invalid-review",record)
+                with self.assertRaises(ValueError):assess(invalid)
+        invalid=copy.deepcopy(data);invalid["gates"]["native_smoke"]["status"]="FAIL"
+        with self.assertRaises(ValueError):assess(invalid)
+        invalid=copy.deepcopy(data);invalid["scope_review"]={}
+        with self.assertRaises(ValueError):assess(invalid)
+        invalid=copy.deepcopy(data);invalid["historical_gate_reviews"]["public_build_scan"]=ref("invalid-scan",dict(records["public_build_scan"],scan_artifact=archive("wrong-scan",b"different")))
+        with self.assertRaises(ValueError):assess(invalid)
+        for gate in ready.HOST_PACKAGES:
+            with self.subTest(host=gate):
+                invalid=copy.deepcopy(data)
+                invalid["historical_gate_reviews"][gate]=ref("invalid-host",dict(records[gate],candidate_archive=archive("different-host",b"changed bytes")))
+                with self.assertRaises(ValueError):assess(invalid)
+        invalid=copy.deepcopy(data);invalid["historical_gate_reviews"]["native_smoke"]["sha256"]="0"*64
+        with self.assertRaises(ValueError):assess(invalid)
+        (repo/"docs").mkdir();(repo/"docs"/"unreviewed.md").write_text("new")
+        git("add",".");git("commit","-m","unreviewed addition")
+        with self.assertRaises(ValueError):ready.git_scope(source,git("rev-parse","HEAD"),repo,detailed=True)
+        git("reset","--hard",candidate)
+        git("update-index","--chmod=+x","README.md");git("commit","-m","mode change")
+        with self.assertRaises(ValueError):ready.git_scope(source,git("rev-parse","HEAD"),repo,detailed=True)
+        git("reset","--hard",candidate)
+        (repo/"README.md").unlink();(repo/"README.md").symlink_to("build.py")
+        git("add",".");git("commit","-m","symlink")
+        with self.assertRaises(ValueError):ready.git_scope(source,git("rev-parse","HEAD"),repo,detailed=True)
+        git("reset","--hard",candidate)
+        with self.assertRaises(ValueError):ready.git_scope(candidate,source,repo,detailed=True)
+
+    def test_historical_result_rejects_failed_or_misattributed_evidence(self):
+        source="a"*40
+        for gate in ready.REUSE_GATES | set(ready.HOST_PACKAGES):
+            for row in ({"commit":source,"gate":gate,"status":"FAIL"},
+                        {"commit":"b"*40,"gate":gate,"status":"PASS"},
+                        {"commit":source,"gate":"wrong","status":"PASS"}):
+                with self.subTest(gate=gate,row=row),self.assertRaises(ValueError):
+                    ready.verify_historical_result(gate,source,row)
