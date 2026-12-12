@@ -2,7 +2,29 @@
 
 All notable changes are tracked here. New releases follow [SemVer 2.0.0](https://semver.org/) and [the versioning policy](policies/versioning.md). Historical entries are retained without renumbering or invented dates.
 
-## [Unreleased] — v10.0.0 candidate
+## [Unreleased] — v10.1.0 candidate
+
+### Added
+- Bounded color and launcher inspection for Android source and authorized APK resources, with explicit static-analysis limits.
+- Color-space and transfer-function capability registry, conservative stable/minor API metadata and offline numerical adapters.
+- App-specific continuous perceptual palette candidates, explicit semantic light/dark roles and authored creative brief integration for fresh Native Kotlin or Compose projects.
+- Optional vector, adaptive and monochrome launcher materialization, configurable starter typography and dimensions, and selected-paint logo saturation candidates.
+- Contextual surface/rendering and open-world design-system guidance; no mandatory visual style or external service.
+
+### Changed
+- UI/UX owns interface design and Branding owns chromatic identity; the generalist orchestrator selects only relevant specialists. Preserve all 13 skills and 25 roles and shared engines.
+- Preserve existing CLI commands, installation routes, no-brief starter output, APK formats and signing rules. No additional dependency or mandatory selector.
+- Exercise creative Native/Compose generation in existing real CI smoke paths; preserve scoped validation and independent review boundaries.
+
+### Fixed
+- Qualify the XML light navigation-bar attribute at API 27, with fallback for API 24–26 and independent API 26 adaptive launcher support.
+- Synchronize candidate metadata with the actual published v10.0.0 baseline. Preserve historical publication assets and the locked comparative suite.
+
+Release preparation: [compatibility and evidence](docs/v10.1-candidate-validation.md). Technical gates and host checks remain pending for the exact v10.1.0 candidate; no publication or comparative certification is implied.
+
+## [10.0.0] - 2026-12-11
+
+Stable [v10.0.0 release](https://github.com/latanvillegas/android-principal-engineer/releases/tag/v10.0.0) at annotated tag target `34c9f04dcd64675ebdbff62d0748480e3f53f3e8`. The owner explicitly deferred four technical gates for that historical release; these are not passes and do not transfer to v10.1.0. Preserve published bytes and provenance.
 
 ### Changed
 - BREAKING CHANGE: dev Release Preview requires a dedicated persistent PKCS12 signer and independently pinned SHA-256 certificate; missing credentials fail closed. Debug remains explicit. Preserve production application identity and signer.

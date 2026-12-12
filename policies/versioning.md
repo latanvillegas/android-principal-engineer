@@ -47,3 +47,6 @@ The requested v8.0.0 target is an explicit project-owner major milestone. Preser
 
 ## v10 candidate decision
 The actual published baseline is v9.0.0 at `d3f72d79cb654ceb96e324fae575d1369c3d4850` (2026-12-08). Requiring the dedicated preview signer for dev Release Preview changes an existing public operating contract incompatibly, so the new candidate is 10.0.0. Do not rewrite v9.0.0 tags or assets. See [migration and evidence](../docs/v10-candidate-validation.md). This metadata is not publication. Stable publication alone is supported by the requested release workflow; no prerelease is authorized.
+
+## v10.1 candidate decision
+The actual published baseline is v10.0.0, annotated tag target `34c9f04dcd64675ebdbff62d0748480e3f53f3e8` (2026-12-11). v10.1.0 is a MINOR candidate: additive color/design analysis and optional source generation, existing CLI arguments and installation paths preserved, unchanged application build/signing and authorization contracts. Visual knowledge ownership is internal specialization, not a new required skill or product framework. See [compatibility and exact candidate evidence](../docs/v10.1-candidate-validation.md). Historical deferrals do not transfer. No tag or publication is implied by candidate metadata.
