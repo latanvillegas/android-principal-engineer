@@ -32,8 +32,7 @@
         "references/external-capabilities.json",
         "docs/v10-candidate-validation.md",
         "docs/branch-fast-build.md",
-        "references/color-intelligence.md",
-        "references/surface-rendering-intelligence.md"
+        "references/color-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -64,7 +63,8 @@
         "references/principal-refinement.md",
         "references/quality.md",
         "references/color-intelligence.md",
-        "references/surface-rendering-intelligence.md"
+        "references/surface-rendering-intelligence.md",
+        "references/creative-design-intelligence.md"
       ],
       "tools": [
         "scripts/dependency_graph.py",
@@ -90,7 +90,9 @@
         "references/advanced-engineering.md",
         "docs/branch-fast-build.md",
         "references/color-intelligence.md",
-        "references/surface-rendering-intelligence.md"
+        "references/surface-rendering-intelligence.md",
+        "references/creative-design-intelligence.md",
+        "references/creative-project-integration.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -114,7 +116,10 @@
         "references/principal-refinement.md",
         "references/extended-capabilities.md",
         "references/color-intelligence.md",
-        "references/surface-rendering-intelligence.md"
+        "references/surface-rendering-intelligence.md",
+        "references/creative-design-intelligence.md",
+        "references/creative-project-integration.md",
+        "references/perceptual-palettes.md"
       ],
       "tools": [
         "scripts/quality_engine.py"
@@ -129,7 +134,10 @@
         "references/brand-ui-design.md",
         "references/principal-refinement.md",
         "references/extended-capabilities.md",
-        "references/color-intelligence.md"
+        "references/color-intelligence.md",
+        "references/creative-design-intelligence.md",
+        "references/creative-project-integration.md",
+        "references/perceptual-palettes.md"
       ],
       "tools": [
         "scripts/quality_engine.py"
@@ -217,7 +225,9 @@
         "references/verification-policy.md",
         "references/compatibility-patch.md",
         "references/color-intelligence.md",
-        "references/surface-rendering-intelligence.md"
+        "references/surface-rendering-intelligence.md",
+        "references/creative-design-intelligence.md",
+        "references/creative-project-integration.md"
       ],
       "tools": [
         "scripts/audit.py",
@@ -275,7 +285,8 @@
         "references/compatibility-patch.md",
         "references/advanced-engineering.md",
         "references/stable-toolchain.md",
-        "references/security.md"
+        "references/security.md",
+        "references/creative-design-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -297,7 +308,8 @@
         "references/payments.md",
         "references/subscriptions.md",
         "references/distribution.md",
-        "references/universal-resource-discovery.md"
+        "references/universal-resource-discovery.md",
+        "references/creative-design-intelligence.md"
       ],
       "tools": [
         "scripts/quality_engine.py",
@@ -323,7 +335,8 @@
         "references/external-capabilities.md",
         "references/external-capabilities.json",
         "references/color-intelligence.md",
-        "references/surface-rendering-intelligence.md"
+        "references/surface-rendering-intelligence.md",
+        "references/creative-design-intelligence.md"
       ],
       "tools": [
         "scripts/skill_engine.py",

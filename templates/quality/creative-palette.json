@@ -1,0 +1,130 @@
+{
+  "brand": "Field journal example",
+  "revision": "1",
+  "purpose": "Record botanical observations outdoors",
+  "audience": "Field researchers",
+  "direction": "Mineral surfaces and restrained leaf tones; visible action and data states",
+  "gamuts": [
+    "SRGB",
+    "DISPLAY_P3",
+    "DISPLAY_BT2020"
+  ],
+  "themes": {
+    "light": {
+      "background": {
+        "color": [
+          0.97,
+          0.015,
+          83
+        ],
+        "reason": "Low glare reading background"
+      },
+      "surface": {
+        "color": [
+          0.93,
+          0.025,
+          83
+        ],
+        "reason": "Group observations without heavy outlines"
+      },
+      "primary": {
+        "color": [
+          0.56,
+          0.16,
+          171
+        ],
+        "reason": "Primary record action"
+      },
+      "error": {
+        "color": [
+          0.48,
+          0.16,
+          27
+        ],
+        "reason": "Invalid or failed observation entry"
+      },
+      "success": {
+        "color": [
+          0.48,
+          0.12,
+          148
+        ],
+        "reason": "Confirmed observation state"
+      },
+      "warning": {
+        "color": [
+          0.58,
+          0.12,
+          73
+        ],
+        "reason": "Incomplete record or attention"
+      },
+      "accent": {
+        "color": [
+          0.74,
+          0.23,
+          145
+        ],
+        "reason": "Highlight botanical subject metadata"
+      }
+    },
+    "dark": {
+      "background": {
+        "color": [
+          0.19,
+          0.02,
+          83
+        ],
+        "reason": "Low glare reading background"
+      },
+      "surface": {
+        "color": [
+          0.25,
+          0.03,
+          83
+        ],
+        "reason": "Group observations without heavy outlines"
+      },
+      "primary": {
+        "color": [
+          0.78,
+          0.15,
+          171
+        ],
+        "reason": "Primary record action"
+      },
+      "error": {
+        "color": [
+          0.76,
+          0.15,
+          27
+        ],
+        "reason": "Invalid or failed observation entry"
+      },
+      "success": {
+        "color": [
+          0.78,
+          0.12,
+          148
+        ],
+        "reason": "Confirmed observation state"
+      },
+      "warning": {
+        "color": [
+          0.8,
+          0.12,
+          73
+        ],
+        "reason": "Incomplete record or attention"
+      },
+      "accent": {
+        "color": [
+          0.78,
+          0.23,
+          145
+        ],
+        "reason": "Highlight botanical subject metadata"
+      }
+    }
+  }
+}

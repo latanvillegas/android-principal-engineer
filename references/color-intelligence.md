@@ -16,6 +16,8 @@ For example, an APK-only launcher color review can use `python3 scripts/multi_sk
 
 Use only for an authorized source, decoded tree, image or APK. The offline quality engine shares the existing profile contract, safe XML parser and Pillow dependency; it does not install a new skill or invoke Android compilation, emulators, network services, third-party decoders or APK code. Preserve approved brand assets and production signing identity. The audit commands are read-only; the separate saturation command is an explicit candidate generation operation.
 
+For product-specific colors rather than fixed HSL seed defaults, use [perceptual creative palettes](perceptual-palettes.md). Arbitrary OKLCH and explicit sRGB paints are supported; optional verified numerical adapters produce SDR wide-gamut candidates with conservative platform metadata.
+
 ## Commands
 
 ```sh
@@ -34,9 +36,10 @@ python3 scripts/quality_engine.py logo-color-audit LOGO.svg --profile PRODUCTION
 python3 scripts/quality_engine.py apk-color-audit APP.apk --profile PRODUCTION
 python3 scripts/quality_engine.py apk-color-audit APP.apk --decoded-root DECODED_DIR --profile PRODUCTION --theme Theme.App
 python3 scripts/quality_engine.py logo-saturation ORIGINAL.png CANDIDATE.png --factor 1.25 --profile PRODUCTION
+python3 scripts/quality_engine.py logo-saturation ORIGINAL.png CANDIDATE.png --target-saturation 1 --paint '#8248A2' --profile PRODUCTION
 ```
 
-Use the active profile, not an extra selector. Reports are JSON on stdout. Store evidence separately if needed; do not redirect output over the original input. `logo-saturation` requires an explicit factor in [0,3] and fresh PNG output; it does not replace source assets or authorize a later APK change. It multiplies HSL saturation, clips to 1 and approximately preserves hue/lightness after 8-bit quantization; fully transparent pixels are ignored in metrics. Output is sRGB with an ICC profile; source pixels in other color spaces may change during conversion. High saturation is a configurable observation, not a universal design defect, accessibility pass or approval.
+Use the active profile, not an extra selector. Reports are JSON on stdout. Store evidence separately if needed; do not redirect output over the original input. `logo-saturation` requires an explicit factor in [0,3] or selected-paint target saturation and fresh PNG output; it does not replace source assets or authorize a later APK change. It multiplies HSL saturation, clips to 1 and approximately preserves hue/lightness after 8-bit quantization; fully transparent pixels are ignored in metrics. Output is sRGB with an ICC profile; source pixels in other color spaces may change during conversion. High saturation is a configurable observation, not a universal design defect, accessibility pass or approval. Alternatively, use mutually exclusive --target-saturation [0,1] with one or more explicit --paint #RRGGBB selections (up to 64); only matching opaque normalized sRGB pixels change. Missing, neutral and duplicate paints are rejected. The 100% target for principal chromatic paints in new or authorized redesigned logos is described in [Creative Design & Visual Intelligence](creative-design-intelligence.md); this is not a whole-image saturation or existing-logo replacement requirement.
 
 ## Versioned platform capability policy
 

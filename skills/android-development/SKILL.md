@@ -21,6 +21,10 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 
 For requested surface effects, apply `references/surface-rendering-intelligence.md`; distinguish content blur, window blur and true backdrop sampling, verify minor SDK guards and implement runtime fallback/lifecycle cleanup.
 
+For new or authorized UI changes use `references/creative-design-intelligence.md`; implement the actual product-specific design, adaptive layouts and semantic colors with compatible primitives. Preserve unrelated visuals.
+
+Use `references/creative-project-integration.md` for relevant fresh project design: materialize an authored palette, launcher and layout via the existing generator; preserve existing applications and verify actual resource use. A generic scaffold is not a completed visual design.
+
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 

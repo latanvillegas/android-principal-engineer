@@ -5,9 +5,11 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+import sys
 from html import escape
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path: sys.path.insert(0,str(ROOT))
 KEYWORDS = set("abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null as fun in is object typealias val var when by constructor delegate dynamic field file get init param property receiver set setparam where".split())
 
 def validate_id(value):
@@ -21,7 +23,7 @@ def validate_name(value):
         raise ValueError('Application name must be 1–80 printable characters')
     return value
 
-def generate(output, name, appid, ui="native"):
+def generate(output, name, appid, ui="native", *, design_brief=None):
     if ui not in ("native", "compose"): raise ValueError("Unsupported starter UI")
     validate_id(appid); validate_name(name)
     output = Path(output).absolute()
@@ -50,6 +52,9 @@ def generate(output, name, appid, ui="native"):
                 rel = str(src.relative_to(overlay)).replace('__PACKAGE_PATH__', appid.replace('.', '/'))
                 dest = stage / rel; dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_text(src.read_text(encoding='utf-8').replace('__APP_ID__', appid), encoding='utf-8')
+        if design_brief is not None:
+            from engines import creative_project
+            creative_project.materialize(stage, appid, ui, design_brief)
         # Reserve the destination without overwriting an existing directory.
         output.mkdir()
         try:
@@ -64,7 +69,14 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output', required=True); p.add_argument('--app-name', required=True); p.add_argument('--application-id', required=True)
     p.add_argument('--ui', choices=('native','compose'), default='native')
+    p.add_argument('--design-brief', type=Path, help='Authored creative palette, launcher and layout JSON for a fresh project')
     a=p.parse_args()
-    try: print(generate(a.output,a.app_name,a.application_id,a.ui))
+    try:
+        spec=None
+        if a.design_brief is not None:
+            from engines.common import read_json
+            spec=read_json(a.design_brief)
+            if not isinstance(spec,dict): raise ValueError('Expected design brief object')
+        print(generate(a.output,a.app_name,a.application_id,a.ui,design_brief=spec))
     except (ValueError,OSError) as e: p.exit(2, f'Error: {e}\n')
 if __name__ == '__main__': main()

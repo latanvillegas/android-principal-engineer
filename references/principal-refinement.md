@@ -15,7 +15,7 @@ Review changed code first unless a repository-wide audit is requested. Each find
 
 ## 2. Android UI critique and refinement (UI work only)
 
-Read the actual screens, navigation, resources, existing design tokens and product constraints. Use existing PRODUCT.md/DESIGN.md only when present and trustworthy; otherwise derive a compact brief from requirements and source. Create or update design documentation only when useful. Keep the current brand and platform conventions. Use the [brand guidance](brand-ui-design.md) and [visual tooling](extended-capabilities.md) instead of adding redundant dependencies.
+Read the actual screens, navigation, resources, existing design tokens and product constraints. Use existing PRODUCT.md/DESIGN.md only when present and trustworthy; otherwise derive a compact brief from requirements and source. Create or update design documentation only when useful. Keep the approved brand and platform conventions. Apply [Creative Design & Visual Intelligence](creative-design-intelligence.md) for relevant original visual directions, product-specific palettes, purposeful spacing and selected logo paint saturation. Use the [brand guidance](brand-ui-design.md) and [visual tooling](extended-capabilities.md) instead of adding redundant dependencies.
 
 Choose relevant review passes, then implement targeted changes:
 

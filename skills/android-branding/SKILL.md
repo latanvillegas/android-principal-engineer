@@ -17,13 +17,20 @@ Locate CORE: in an installed package, it is this SKILL.md's directory; in the so
 1. Establish actual identity requirements and existing brand constraints; use original designs and authorized reference assets. Do not claim trademark clearance or imitate an existing mark.
 2. Produce editable vector sources and appropriate Android icon variants; review silhouette, geometry, legibility, contrast, safe zone, monochrome and dark/light behavior.
 3. Run `python3 scripts/quality_engine.py logo-audit LOGO.svg --profile PROFILE` with the active profile. Review flagged constructs before trusted rendering. Static review is not rendering, geometry proof or VectorDrawable compatibility.
-4. For color and launcher asset analysis, use `color-audit`, `logo-color-audit` or `apk-color-audit` from the shared quality engine; read `references/color-intelligence.md`. Generate saturation-adjusted candidates only on an explicit request.
+4. For color and launcher asset analysis, use `color-audit`, `logo-color-audit` or `apk-color-audit` from the shared quality engine; read `references/color-intelligence.md`. Generate saturation-adjusted candidates when authorized new or redesigned identity work calls for them, or on explicit request; never replace approved existing assets without authorized scope.
 5. Generate requested raster exports only from reviewed assets; verify dimensions, hashes and relevant launcher appearance. Keep source editable and report unverified checks.
+
+## Chromatic and identity ownership
+Branding is the primary owner of color science, original product-specific palettes, semantic brand paints, logos, adaptive/monochrome launcher artwork, iconography and editable brand assets. For relevant new or authorized identity work apply `references/creative-design-intelligence.md`, `references/color-intelligence.md` and `references/perceptual-palettes.md`. Choose arbitrary real color coordinates from product intent, audience and content: natural, muted, neutral, vivid or wide-gamut when justified. No fixed color list, generic seed, forced UI saturation or automatic brand replacement. Verify numerical adapters, platform support and fallback before using newer spaces; route resource-discovery for gaps.
+
+For new or authorized redesigned logos target 100% HSL saturation in selected principal chromatic paints, not every pixel. Preserve neutrals, edge alpha, approved identity and monochrome variants; document justified exceptions. Review original geometry, small-size legibility and actual candidate appearance, not just metrics. Existing approved assets and unrelated repairs remain unchanged.
+
+Hand off authored palette, artwork and rationale to UI/UX for interface composition and development for implementation. Use `references/creative-project-integration.md` for relevant fresh project handoffs; do not impose starter geometry or layout on existing apps. Keep shared engines as the sole implementation rather than duplicating tools across skills.
 
 ## On-demand resources
 All paths below are relative to CORE; read only the relevant ones as needed. Use existing scripts with `--help` to confirm syntax; they do not grant permission or prove completion.
 
-References: `references/brand-ui-design.md`, `references/principal-refinement.md`, `references/extended-capabilities.md`, `references/color-intelligence.md`.
+References: `references/brand-ui-design.md`, `references/principal-refinement.md`, `references/extended-capabilities.md`, `references/color-intelligence.md`, `references/creative-design-intelligence.md`, `references/perceptual-palettes.md`, `references/creative-project-integration.md`.
 
 Tools: `scripts/quality_engine.py`.
 

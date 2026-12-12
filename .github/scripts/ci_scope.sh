@@ -31,7 +31,7 @@ classify() {
     engines/*discovery*|engines/resource_*|engines/__init__.py|engines/common.py|engines/brand.py|engines/design.py|scripts/verify_live_resources.py|scripts/*readonly_probe.py|references/external-capabilities.*|references/skill-catalog.json) providers=true ;;
   esac
   case "$path" in
-    templates/native-kotlin/*|scripts/create_project.py|scripts/toolchain_contract.py|references/starter-toolchain.json|.github/workflows/live-validation.yml) native=true; compose=true ;;
+    templates/native-kotlin/*|scripts/create_project.py|engines/creative_project.py|engines/creative_palette.py|templates/quality/creative-project.json|scripts/toolchain_contract.py|references/starter-toolchain.json|.github/workflows/live-validation.yml) native=true; compose=true ;;
     templates/jetpack-compose/*) compose=true ;;
   esac
   case "$path" in
@@ -54,6 +54,8 @@ self_test() {
   [[ "$tests:$security:$chatgpt:$providers:$native:$compose" == true:true:true:true:false:false ]]
   reset_scope; classify engines/common.py
   [[ "$providers:$native:$compose" == true:false:false ]]
+  reset_scope; classify engines/creative_project.py
+  [[ "$tests:$security:$chatgpt:$native:$compose:$maven_audit" == true:true:true:true:true:false ]]
   reset_scope; classify templates/jetpack-compose/app/build.gradle.kts
   [[ "$tests:$security:$chatgpt:$native:$compose:$maven_audit" == true:true:true:false:true:true ]]
   reset_scope; classify templates/native-kotlin/app/build.gradle.kts

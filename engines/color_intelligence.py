@@ -14,7 +14,8 @@ from pathlib import Path, PurePosixPath
 
 from .common import require, digest, number
 from .safe_xml import parse_xml
-from . import color_binary, color_spaces, color_registry
+from . import color_binary, color_spaces, color_registry, creative_palette
+from .common import read_json
 
 ANDROID = '{http://schemas.android.com/apk/res/android}'
 MAX_TEXT = 512 * 1024
@@ -246,10 +247,23 @@ def logo(path, threshold=.75):
     return {'status':'INVENTORY_ONLY', **raster_report(raw,threshold)}
 
 
-def saturate_logo(source, output, factor, threshold=.75):
-    """Explicit opt-in new PNG; never overwrite or edit a source or APK."""
+def saturate_logo(source, output, factor=None, threshold=.75, *, target=None, paints=()):
+    """New PNG candidate; selected opaque paints in target mode, never edit an input."""
     from PIL import ImageCms
-    factor = number(factor,0,3)
+    require((factor is None) != (target is None), 'Choose factor or target saturation')
+    require(isinstance(paints, (tuple,list)) and len(paints)<=64, 'Invalid paint selection')
+    selected = {}
+    if target is None:
+        factor = number(factor,0,3)
+        require(not paints, 'Paint selection requires target saturation')
+    else:
+        target = number(target,0,1)
+        require(paints, 'Target saturation requires explicit source paints')
+        for paint in paints:
+            require(isinstance(paint,str) and re.fullmatch(r'#[0-9A-Fa-f]{6}',paint), 'Expected source #RRGGBB paint')
+            rgb = tuple(int(paint[i:i+2],16) for i in (1,3,5))
+            require(max(rgb)!=min(rgb) and rgb not in selected, 'Neutral or duplicate source paint')
+            selected[rgb] = 0
     threshold = number(threshold,0,1)
     source, output = Path(source), Path(output)
     require(not any(p.is_symlink() for p in output.parents),'Symlink output parent forbidden')
@@ -261,9 +275,16 @@ def saturate_logo(source, output, factor, threshold=.75):
     for y in range(img.height):
         for x in range(img.width):
             r,g,b,a = px[x,y]
-            if a:
-                h,l,s = colorsys.rgb_to_hls(r/255,g/255,b/255)
-                px[x,y] = (*[round(v*255) for v in colorsys.hls_to_rgb(h,l,min(1,s*factor))],a)
+            if target is not None:
+                if a != 255 or (r,g,b) not in selected:
+                    continue
+                selected[(r,g,b)] += 1
+            elif not a:
+                continue
+            h,l,s = colorsys.rgb_to_hls(r/255,g/255,b/255)
+            saturation = target if target is not None else min(1,s*factor)
+            px[x,y] = (*[round(v*255) for v in colorsys.hls_to_rgb(h,l,saturation)],a)
+    require(all(selected.values()), 'Selected opaque source paint absent')
     stream=io.BytesIO()
     img.save(stream,format='PNG',icc_profile=ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes())
     data=stream.getvalue()
@@ -273,7 +294,10 @@ def saturate_logo(source, output, factor, threshold=.75):
     with output.open('xb') as f:
         f.write(data)
     return {'status':'CANDIDATE_GENERATED','source_sha256':digest(raw),'source_color_management':meta['color_management'],
-            'factor':factor,'before':before,'after':after,'note':'HSL hue/lightness approximately preserved after 8-bit quantization; alpha preserved. New candidate, not brand approval.'}
+            **({'factor':factor} if target is None else {'target_saturation':target,
+               'selected_opaque_paints':[{'source_rgb':'#'+''.join(f'{v:02X}' for v in rgb),
+                                          'matched_pixels':count} for rgb,count in selected.items()]}),
+            'before':before,'after':after,'note':'HSL hue/lightness approximately preserved after 8-bit quantization; alpha preserved. New candidate, not brand approval.'}
 
 
 class Inventory:
@@ -599,7 +623,7 @@ def apk(path, threshold=.75, decoded_root=None, qualifier='values', theme=None):
     return out
 
 
-COMMANDS=('color-value','color-audit','logo-color-audit','apk-color-audit','logo-saturation','color-spaces','color-transfer','color-convert','color-capabilities')
+COMMANDS=('color-value','color-audit','logo-color-audit','apk-color-audit','logo-saturation','color-spaces','color-transfer','color-convert','color-capabilities','creative-palette')
 
 
 def register(subparsers, profiles):
@@ -609,6 +633,9 @@ def register(subparsers, profiles):
         p.add_argument('--api',type=color_registry.parse_api,help='Target API major or major.minor; defaults to latest reviewed stable major')
         p.add_argument('--channel',type=str.lower,choices=color_registry.CHANNELS,help='Optional conservative build-channel override')
         if command in ('color-spaces','color-capabilities'):
+            continue
+        if command=='creative-palette':
+            p.add_argument('input',type=Path)
             continue
         if command=='color-convert':
             p.add_argument('space',choices=color_spaces.CONVERTIBLE)
@@ -631,7 +658,10 @@ def register(subparsers, profiles):
             p.add_argument('--decoded-root',type=Path)
         if command=='logo-saturation':
             p.add_argument('output',type=Path)
-            p.add_argument('--factor',type=float,required=True)
+            mode=p.add_mutually_exclusive_group(required=True)
+            mode.add_argument('--factor',type=float)
+            mode.add_argument('--target-saturation',type=float)
+            p.add_argument('--paint',action='append',default=[],help='Exact opaque normalized sRGB #RRGGBB source paint; repeat in target mode')
 
 
 def run(args):
@@ -639,6 +669,8 @@ def run(args):
     context=registry.context(args.api,args.channel)
     if args.cmd=='color-capabilities':
         out=registry.report(args.api,args.channel)
+    elif args.cmd=='creative-palette':
+        out=creative_palette.generate(read_json(args.input),registry,args.api,args.channel)
     elif args.cmd=='color-spaces':
         out=color_spaces.catalog(args.api,args.channel,registry=registry)
     elif args.cmd=='color-convert':
@@ -654,7 +686,7 @@ def run(args):
     elif args.cmd=='logo-color-audit':
         out=logo(args.input,args.threshold)
     elif args.cmd=='logo-saturation':
-        out=saturate_logo(args.input,args.output,args.factor,args.threshold)
+        out=saturate_logo(args.input,args.output,args.factor,args.threshold,target=args.target_saturation,paints=args.paint)
     else:
         raise ValueError('Unknown color command')
     return {'profile':args.profile,'platform_context':context,**out}
