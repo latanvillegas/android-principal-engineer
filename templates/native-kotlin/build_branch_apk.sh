@@ -27,7 +27,19 @@ if [[ "${2:-}" == --scan ]]; then
 else
   python3 "$security_guard" guard-branch
 fi
+if [[ "$variant" == release && "${GITHUB_ACTIONS:-}" != true ]]; then
+  [[ ! -e dist-preview/app-release.apk && ! -L dist-preview/app-release.apk ]] || { echo "Choose a fresh Preview output before compiling." >&2; exit 2; }
+fi
 gradle "${diagnostics[@]}" --build-cache --parallel -PapeArtifact="$variant" -PapeBranchFast=true ":app:$task"
 apk="app/build/outputs/apk/$variant/app-$variant.apk"
 test -s "$apk"
-printf 'REAL BRANCH TEST APK (non-production signer): %s\n' "$apk"
+if [[ "$variant" == release ]]; then
+  if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+    printf 'INTERMEDIATE PREVIEW APK (not deliverable): %s\n' "$apk"
+  else
+    umask 077
+    python3 "$(dirname -- "$security_guard")/preview_apk.py" "$apk" dist-preview/app-release.apk "${ANDROID_HOME:?Missing Android SDK}" __APP_ID__.preview
+  fi
+else
+  printf 'REAL BRANCH TEST APK (non-production signer): %s\n' "$apk"
+fi

@@ -1,6 +1,6 @@
 # Scope-aware CI for the skill repository
 
-These workflows validate the framework, not the application APK workflows it generates. DEV_FIRST, persistent preview signing, one APK producer and explicit stable publication remain unchanged.
+These workflows validate the framework, not the application APK workflows it generates. DEV_FIRST, ephemeral preview signing, one APK producer and explicit stable publication remain unchanged.
 
 | Check | dev push / PR | reviewed main push / full manual validation |
 | --- | --- | --- |

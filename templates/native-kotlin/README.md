@@ -16,3 +16,5 @@ Normal CI: dispatch Android adaptive build on reviewed default-branch code, choo
 Document actual app identity, functionality, tests, licenses, verified credits, support/privacy and release provenance. Do not claim device testing or distribution unless actually performed.
 
 Successful GitHub release workflows leave only app-release-apk. ENTERPRISE uses two isolated build/signing runners plus a separate cleanup job without signing secrets; only the temporary encrypted transfer is deleted after final upload verification. Final artifact retention follows repository settings. No emulator or extra Android artifact is generated.
+
+For authorized development Release Preview only, run `bash build_branch_apk.sh release` on dev or an eligible feature branch with trusted tools. The verified disposable APK is `dist-preview/app-release.apk`, uses `.preview` and a fresh RSA 3072 PKCS12 signer; reinstall may be required and local Preview data may be lost. Production signing credentials must not be present.

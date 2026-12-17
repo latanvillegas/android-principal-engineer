@@ -2,7 +2,12 @@
 
 All notable changes are tracked here. New releases follow [SemVer 2.0.0](https://semver.org/) and [the versioning policy](policies/versioning.md). Historical entries are retained without renumbering or invented dates.
 
-## [Unreleased] — v10.1.0 release preparation
+## [Unreleased] — ephemeral Preview signing candidate
+
+- Change development Release Preview to disposable RSA 3072 PKCS12 signing per new compilation; existing Preview installations may require reinstalling. Production signer and release gates remain unchanged.
+- Preserve CI Economy by verifying exact-run signing evidence and artifact digests without persistent Preview credentials.
+
+## v10.1.0 release preparation (historical)
 
 ### Added
 - Bounded color and launcher inspection for Android source and authorized APK resources, with explicit static-analysis limits.
