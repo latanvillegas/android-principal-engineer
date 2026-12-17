@@ -121,14 +121,14 @@ jobs:
     outputs:
       final_artifact_id: ${{ steps.upload-final.outputs.artifact-id }}
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          artifact-ids: ${{ needs.build.outputs.artifact-id }}
-          path: input
-          merge-multiple: true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: ${{ runner.temp }}/ape-preview-input
+          merge-multiple: true
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
@@ -142,7 +142,7 @@ jobs:
           if [[ ! -x "$tools/apksigner" ]]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
           fi
-          python3 .github/release-tools/preview_apk.py input/app-release.apk final/app-release.apk "$ANDROID_HOME" __APP_ID__.preview
+          python3 .github/release-tools/preview_apk.py "$RUNNER_TEMP/ape-preview-input/app-release.apk" final/app-release.apk "$ANDROID_HOME" __APP_ID__.preview
       - name: Clean private signing storage
         if: always()
         run: python3 .github/release-tools/signing_security.py cleanup

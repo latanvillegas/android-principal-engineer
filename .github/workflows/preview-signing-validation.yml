@@ -7,6 +7,17 @@ on:
     paths:
       - '.github/workflows/preview-signing-validation.yml'
   workflow_dispatch:
+    inputs:
+      recovery_run_id:
+        description: Failed dev validation run ID (sign only; no new compilation)
+        type: string
+        required: false
+        default: ''
+      recovery_source_sha:
+        description: Exact reviewed source commit from the failed run
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -14,7 +25,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev'
+    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && inputs.recovery_run_id == '' && inputs.recovery_source_sha == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -71,19 +82,41 @@ jobs:
           retention-days: 1
   sign-preview:
     needs: build
+    if: always() && !cancelled() && github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && (needs.build.result == 'success' || (needs.build.result == 'skipped' && (inputs.recovery_run_id != '' || inputs.recovery_source_sha != '')))
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     outputs:
       final_artifact_id: ${{ steps.upload-final.outputs.artifact-id }}
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          artifact-ids: ${{ needs.build.outputs.artifact_id }}
-          path: input
-          merge-multiple: true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Validate prior failed run and intermediate artifact
+        id: recover
+        if: inputs.recovery_run_id != '' || inputs.recovery_source_sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVERY_RUN_ID: ${{ inputs.recovery_run_id }}
+          RECOVERY_SOURCE_SHA: ${{ inputs.recovery_source_sha }}
+        run: python3 scripts/preview_recovery.py
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: inputs.recovery_run_id == '' && inputs.recovery_source_sha == ''
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          path: ${{ runner.temp }}/ape-preview-input
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: inputs.recovery_run_id != '' && inputs.recovery_source_sha != ''
+        with:
+          artifact-ids: ${{ steps.recover.outputs.artifact_id }}
+          run-id: ${{ steps.recover.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ape-preview-input
+          merge-multiple: true
+          digest-mismatch: error
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
@@ -97,7 +130,7 @@ jobs:
           if [[ ! -x "$tools/apksigner" ]]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
           fi
-          python3 templates/native-kotlin/.github/release-tools/preview_apk.py input/app-release.apk final/app-release.apk "$ANDROID_HOME" org.example.ape.previewfixture.preview
+          python3 templates/native-kotlin/.github/release-tools/preview_apk.py "$RUNNER_TEMP/ape-preview-input/app-release.apk" final/app-release.apk "$ANDROID_HOME" org.example.ape.previewfixture.preview
       - name: Clean private signing storage
         if: always()
         run: python3 templates/native-kotlin/.github/release-tools/signing_security.py cleanup
@@ -111,6 +144,7 @@ jobs:
           retention-days: 1
   cleanup-preview:
     needs: [build, sign-preview]
+    if: inputs.recovery_run_id == '' && inputs.recovery_source_sha == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
