@@ -44,7 +44,7 @@ class BuildIntelligenceTests(unittest.TestCase):
             fake.write_text("#!/bin/bash\nprintf '%s\\n' \"$@\" > args.txt\nmkdir -p app/build/outputs/apk/release\nprintf fixture > app/build/outputs/apk/release/app-release.apk\n")
             fake.chmod(0o700)
             env=dict(os.environ,PATH=str(project)+os.pathsep+os.environ["PATH"])
-            env.pop("GITHUB_ACTIONS",None);env.pop("APE_SCAN_AUTHORIZED",None)
+            env["GITHUB_ACTIONS"]="true";env.pop("APE_SCAN_AUTHORIZED",None)
             env={k:v for k,v in env.items() if k not in ("GH_TOKEN","GITHUB_TOKEN","NPM_TOKEN","NODE_AUTH_TOKEN","MAVEN_PASSWORD","AWS_SECRET_ACCESS_KEY","AWS_SESSION_TOKEN","AZURE_CLIENT_SECRET","GOOGLE_APPLICATION_CREDENTIALS","DEVELOCITY_ACCESS_KEY") and not k.startswith(("ANDROID_KEYSTORE","ANDROID_KEY_","ANDROID_SIGNING","ORG_GRADLE_PROJECT_","TRANSPORT_PRIVATE_KEY","ANDROID_TRANSPORT_PRIVATE_KEY","EXPECTED_CERT_SHA256","APE_NEW_KEY_PASSWORD","KEYSTORE_","KEY_PASSWORD"))}
             def run(*args, e=env):
                 return subprocess.run(["bash",str(script),"release",*args],cwd=project,env=e,capture_output=True,text=True)

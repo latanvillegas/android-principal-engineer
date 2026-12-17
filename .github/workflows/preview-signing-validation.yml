@@ -7,6 +7,17 @@ on:
     paths:
       - '.github/workflows/preview-signing-validation.yml'
   workflow_dispatch:
+    inputs:
+      recovery_run_id:
+        description: Failed dev validation run ID (sign only; no new compilation)
+        type: string
+        required: false
+        default: ''
+      recovery_source_sha:
+        description: Exact reviewed source commit from the failed run
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -14,7 +25,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev'
+    if: github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && inputs.recovery_run_id == '' && inputs.recovery_source_sha == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
@@ -71,62 +82,58 @@ jobs:
           retention-days: 1
   sign-preview:
     needs: build
+    if: always() && !cancelled() && github.repository == 'latanvillegas/android-principal-engineer' && github.ref == 'refs/heads/dev' && (needs.build.result == 'success' || (needs.build.result == 'skipped' && (inputs.recovery_run_id != '' || inputs.recovery_source_sha != '')))
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     outputs:
       final_artifact_id: ${{ steps.upload-final.outputs.artifact-id }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate prior failed run and intermediate artifact
+        id: recover
+        if: inputs.recovery_run_id != '' || inputs.recovery_source_sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVERY_RUN_ID: ${{ inputs.recovery_run_id }}
+          RECOVERY_SOURCE_SHA: ${{ inputs.recovery_source_sha }}
+        run: python3 scripts/preview_recovery.py
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: inputs.recovery_run_id == '' && inputs.recovery_source_sha == ''
         with:
           artifact-ids: ${{ needs.build.outputs.artifact_id }}
-          path: input
+          path: ${{ runner.temp }}/ape-preview-input
           merge-multiple: true
-      - name: Check the preview package before signing
-        shell: bash
-        run: |
-          set -euo pipefail
-          tools="$ANDROID_HOME/build-tools/36.0.0"
-          if [[ ! -x "$tools/apksigner" ]]; then
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
-          fi
-          test "$("$tools/aapt" dump badging input/app-release.apk | awk -F"'" '/^package: name=/{print $2}')" = 'org.example.ape.previewfixture.preview'
-          "$tools/zipalign" -c -P 16 4 input/app-release.apk
-      - name: Sign with disposable dedicated preview identity and verify
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: inputs.recovery_run_id != '' && inputs.recovery_source_sha != ''
+        with:
+          artifact-ids: ${{ steps.recover.outputs.artifact_id }}
+          run-id: ${{ steps.recover.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/ape-preview-input
+          merge-multiple: true
+          digest-mismatch: error
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Sign and verify disposable Release Preview
         shell: bash
         run: |
           set -euo pipefail
           umask 077
-          fixture="$(mktemp -d "$RUNNER_TEMP/preview-fixture.XXXXXXXX")"
-          trap 'rm -rf -- "$fixture"' EXIT
-          export PREVIEW_PASSWORD="$(openssl rand -hex 24)"
-          keytool -genkeypair -storetype PKCS12 -keystore "$fixture/preview.p12" -alias preview -keyalg RSA -keysize 2048 -validity 1 -dname 'CN=Disposable APE Preview CI fixture' -storepass:env PREVIEW_PASSWORD -keypass:env PREVIEW_PASSWORD -noprompt
-          export EXPECTED_CERT="$(keytool -exportcert -keystore "$fixture/preview.p12" -alias preview -storepass:env PREVIEW_PASSWORD | sha256sum | cut -d' ' -f1)"
-          export PREVIEW_KEYSTORE="$(base64 -w0 "$fixture/preview.p12")"
-          echo "EXPECTED_FIXTURE_CERT_SHA256=$EXPECTED_CERT"
-          (
-            set -euo pipefail
-            umask 077
-            key="$(mktemp "$RUNNER_TEMP/preview.XXXXXXXX")"
-            trap 'rm -f -- "$key"' EXIT
-            printf '%s' "$PREVIEW_KEYSTORE" | base64 --decode > "$key"
-            unset PREVIEW_KEYSTORE
-            mkdir final
-            signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-            "$signer" sign --ks "$key" --ks-key-alias preview --ks-pass env:PREVIEW_PASSWORD --key-pass env:PREVIEW_PASSWORD --out final/app-release.apk input/app-release.apk
-            actual="$("$signer" verify --verbose --print-certs final/app-release.apk | awk '/^Signer #[0-9]+ certificate SHA-256 digest:/{print $NF}')"
-            [[ "$EXPECTED_CERT" =~ ^[[:xdigit:]]{64}$ && "$actual" == "${EXPECTED_CERT,,}" ]]
-            "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 final/app-release.apk
-            sha256sum final/app-release.apk
-          )
-          unset PREVIEW_KEYSTORE PREVIEW_PASSWORD
           tools="$ANDROID_HOME/build-tools/36.0.0"
-          test "$("$tools/aapt" dump badging final/app-release.apk | awk -F"'" '/^package: name=/{print $2}')" = 'org.example.ape.previewfixture.preview'
-          "$tools/apksigner" verify --verbose --print-certs final/app-release.apk
-          echo 'REAL_PREVIEW_CERTIFICATE_MATCHED'
-          rm -rf -- "$fixture"
-          test ! -e "$fixture"
-          test -z "$(find "$RUNNER_TEMP" -maxdepth 1 -type f -name 'preview.*' -print -quit)"
-          echo 'REAL_PREVIEW_KEY_CLEANUP_VERIFIED'
+          if [[ ! -x "$tools/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          fi
+          python3 templates/native-kotlin/.github/release-tools/preview_apk.py "$RUNNER_TEMP/ape-preview-input/app-release.apk" final/app-release.apk "$ANDROID_HOME" org.example.ape.previewfixture.preview
+      - name: Clean private signing storage
+        if: always()
+        run: python3 templates/native-kotlin/.github/release-tools/signing_security.py cleanup
       - id: upload-final
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -137,6 +144,7 @@ jobs:
           retention-days: 1
   cleanup-preview:
     needs: [build, sign-preview]
+    if: inputs.recovery_run_id == '' && inputs.recovery_source_sha == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:

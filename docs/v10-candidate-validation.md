@@ -1,5 +1,7 @@
 # v10.0.0 candidate and persistent preview migration
 
+Historical evidence only: the persistent Preview setup below is superseded for new development builds by [the current branch policy](branch-fast-build.md). Do not apply the old prerequisites to new Preview builds.
+
 ## Published baseline and scope
 
 The annotated v9.0.0 tag resolves to d3f72d79cb654ceb96e324fae575d1369c3d4850 (stable Release published 2026-12-08). Preserve all published tags and package bytes. The 10.0.0 candidate is a major change because a previously allowed dev Release Preview without persistent preview credentials is now blocked. All thirteen skill identities, 25 role profiles, installer/update backup rules, production signing identity, toolchain pins and Apache-2.0 licensing remain unchanged. No publication or certification is implied.

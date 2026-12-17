@@ -315,7 +315,7 @@
         "scanner": "bandit"
       }
     ],
-    "sha256": "eacff366c13aec4b3780ec82c595e061fd35b9a8ac801cb12a1c0673f62ec0b1"
+    "sha256": "def9202d09c7cda742a0f5fb40e0344bd8374829c4e849e43389b509ae419bfd"
   },
   "scripts/skill_engine.py": {
     "findings": [
@@ -495,7 +495,7 @@
         "scanner": "bandit"
       }
     ],
-    "sha256": "86c2e51b44a83b7e610e2279d348a54c9c9f57919e70870b8717e3cc134d8980"
+    "sha256": "16d4fe0e684e6668a185b31a9673bba84072f69f26952d7bc52a1491ea891e76"
   },
   "tests/test_build_security.py": {
     "findings": [
@@ -555,6 +555,18 @@
       }
     ],
     "sha256": "7c0c7f627adf2f2179adcb6beaeb656e22eea6567321cdfd369c5d4794d57156"
+  },
+  "tests/test_ephemeral_preview.py": {
+    "findings": [
+      {
+        "column": 0,
+        "line": 5,
+        "reason": "Used only for CalledProcessError in synthetic failure injection; no direct subprocess invocation in this test.",
+        "rule": "B404",
+        "scanner": "bandit"
+      }
+    ],
+    "sha256": "2f3564096c19f0b5157a36013c951b744418fb9641e36bbab0240c09c5ec76a0"
   },
   "tests/test_external_discovery.py": {
     "findings": [

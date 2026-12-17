@@ -39,17 +39,6 @@ jobs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
     timeout-minutes: 25
     steps:
-      - name: Require dedicated preview identity before compilation
-        if: github.ref == 'refs/heads/dev' && inputs.format == 'release'
-        env:
-          EXPECTED_CERT: ${{ vars.PREVIEW_CERT_SHA256 }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ "$EXPECTED_CERT" =~ ^[[:xdigit:]]{64}$ ]] || {
-            echo "::error::Configure the dedicated preview-signing environment and PREVIEW_CERT_SHA256 before building Release Preview."
-            exit 1
-          }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
@@ -118,56 +107,45 @@ jobs:
       - id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ (github.ref == 'refs/heads/dev' && inputs.format == 'release') && 'preview-signing-input' || 'app-branch-test-apk' }}
+          name: ${{ (inputs.format == 'release') && 'preview-signing-input' || 'app-branch-test-apk' }}
           path: ${{ inputs.format == 'release' && 'app/build/outputs/apk/release/app-release.apk' || 'app/build/outputs/apk/debug/app-debug.apk' }}
           if-no-files-found: error
           compression-level: 0
-          retention-days: ${{ (github.ref == 'refs/heads/dev' && inputs.format == 'release') && 1 || 0 }}
+          retention-days: ${{ (inputs.format == 'release') && 1 || 0 }}
 
   sign-preview:
     needs: build
-    if: github.ref == 'refs/heads/dev' && inputs.format == 'release'
+    if: inputs.format == 'release' && needs.build.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 8
-    environment: preview-signing
     outputs:
       final_artifact_id: ${{ steps.upload-final.outputs.artifact-id }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           artifact-ids: ${{ needs.build.outputs.artifact-id }}
-          path: input
+          path: ${{ runner.temp }}/ape-preview-input
           merge-multiple: true
-      - name: Check the preview package before signing
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Sign and verify disposable Release Preview
         shell: bash
         run: |
           set -euo pipefail
+          umask 077
           tools="$ANDROID_HOME/build-tools/36.0.0"
           if [[ ! -x "$tools/apksigner" ]]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
           fi
-          test "$("$tools/aapt" dump badging input/app-release.apk | awk -F"'" '/^package: name=/{print $2}')" = '__APP_ID__.preview'
-          "$tools/zipalign" -c -P 16 4 input/app-release.apk
-      - name: Sign with the dedicated preview key
-        shell: bash
-        env:
-          PREVIEW_KEYSTORE: ${{ secrets.PREVIEW_KEYSTORE_BASE64 }}
-          PREVIEW_PASSWORD: ${{ secrets.PREVIEW_KEYSTORE_PASSWORD }}
-          EXPECTED_CERT: ${{ vars.PREVIEW_CERT_SHA256 }}
-        run: |
-          set -euo pipefail
-          umask 077
-          key="$(mktemp "$RUNNER_TEMP/preview.XXXXXXXX")"
-          trap 'rm -f -- "$key"' EXIT
-          printf '%s' "$PREVIEW_KEYSTORE" | base64 --decode > "$key"
-          unset PREVIEW_KEYSTORE
-          mkdir final
-          signer="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-          "$signer" sign --ks "$key" --ks-key-alias preview --ks-pass env:PREVIEW_PASSWORD --key-pass env:PREVIEW_PASSWORD --out final/app-release.apk input/app-release.apk
-          actual="$("$signer" verify --verbose --print-certs final/app-release.apk | awk '/^Signer #[0-9]+ certificate SHA-256 digest:/{print $NF}')"
-          [[ "$EXPECTED_CERT" =~ ^[[:xdigit:]]{64}$ && "$actual" == "${EXPECTED_CERT,,}" ]]
-          "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -P 16 4 final/app-release.apk
-          sha256sum final/app-release.apk
+          python3 .github/release-tools/preview_apk.py "$RUNNER_TEMP/ape-preview-input/app-release.apk" final/app-release.apk "$ANDROID_HOME" __APP_ID__.preview
+      - name: Clean private signing storage
+        if: always()
+        run: python3 .github/release-tools/signing_security.py cleanup
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         id: upload-final
         with:
@@ -179,7 +157,7 @@ jobs:
 
   cleanup-preview:
     needs: [build, sign-preview]
-    if: github.ref == 'refs/heads/dev' && inputs.format == 'release'
+    if: inputs.format == 'release'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:

@@ -2,7 +2,7 @@
 
 # Android Principal Engineer
 
-> **v10.1.0 — General-purpose Android engineering with integrated creative design and color intelligence.** Technical release track; the implementation candidate completed all sixteen technical gates and post-merge CI. Comparative agent certification NOT_RUN. Previous stable baseline for this version: v10.0.0. See [version-specific evidence](docs/v10.1-candidate-validation.md) for exact revisions and limitations. Publication is established only by the matching verified GitHub Release and tag. Thirteen independent Skill manifests, shared core, explicit production promotion, persistent Release Preview signing on dev and explicit Debug selection, and a single ChatGPT ZIP alongside Codex/portable and AntiGem packages. See [resource intelligence](references/resource-intelligence.md) and [upgrade / AntiGem](docs/upgrade-antigem.md). Verify publication and the exact package at [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases). See [modular migration and installation](docs/multi-skill.md).
+> **v11.0.0 — Unreleased candidate: disposable Release Preview signing.** Maintains the general-purpose engineering framework, creative design, color intelligence, thirteen skills and 25 roles. Development Release Preview uses a new ephemeral RSA 3072 PKCS12 signer per compilation; reinstall and loss of local Preview data may be required. Production signing, DEV_FIRST, BRANCH_FAST and CI Economy remain unchanged. The published baseline is [v10.1.0](https://github.com/latanvillegas/android-principal-engineer/releases/tag/v10.1.0). See [candidate evidence and limits](docs/v11-candidate-validation.md). Comparative certification NOT_RUN.
 
 ### Design, Quality, Security & Autonomous Engineering Framework
 
@@ -10,7 +10,7 @@
 
 A modular suite of Agent Skills for building Android applications from scratch, improving existing projects, and delivering a single verified, production-signed release APK using trusted local tooling or authorized CI.
 
-[![Version](https://img.shields.io/badge/version-10.1.0-2563eb?style=flat-square)](SKILL.md)
+[![Version](https://img.shields.io/badge/version-11.0.0-2563eb?style=flat-square)](SKILL.md)
 [![Android](https://img.shields.io/badge/Android-native-3DDC84?style=flat-square&logo=android&logoColor=white)](https://developer.android.com/)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![Release policy](https://img.shields.io/badge/release-signed%20APK%20only-15803d?style=flat-square)](policies/release-contract.md)
@@ -84,7 +84,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 > **Real implementation by default:** deliver actual working functionality and verified artifacts, never simulated substitutes. Explicitly requested demos and mocks are labeled and isolated; real test fixtures do not replace production implementation. See [verification policy](references/verification-policy.md).
 
-> **Fast branch APKs:** application GitHub Actions builds on non-main/non-default branches use a separate manual `BRANCH_FAST` workflow for one verified APK (dedicated persistent Release Preview signer on dev by default, Debug only on explicit request) and user-led testing. Use Release Preview by default for an authorized development APK build. Select Debug only on explicit request. Main/default branch retains all release controls. See [branch test builds](docs/branch-fast-build.md).
+> **Fast branch APKs:** application GitHub Actions builds on non-main/non-default branches use a separate manual `BRANCH_FAST` workflow for one verified APK (ephemeral Release Preview signer on development branches by default, Debug only on explicit request) and user-led testing. Use Release Preview by default for an authorized development APK build. Select Debug only on explicit request. Main/default branch retains all release controls. See [branch test builds](docs/branch-fast-build.md).
 
 > **DEV_FIRST:** use `dev` for development, create it from `main` if absent, and never create another branch unless requested. Recommend promotion only; explicit authorization is required for every production change. See [Git branch policy](policies/git-branch-policy.md).
 
@@ -92,7 +92,7 @@ Android Principal Engineer is an independent Agent Skill, not an Android applica
 
 ### ChatGPT Skills — single ZIP
 
-Use [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases) to obtain published versioned packages and their matching SHA-256 files. This source targets v10.1.0; v10.0.0 is its previous stable baseline. Use the matching stable tag and verified release assets when available; a development artifact alone is not a release. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v10.1.0-candidate.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
+Use [GitHub Releases](https://github.com/latanvillegas/android-principal-engineer/releases) to obtain published versioned packages and their matching SHA-256 files. This source targets v11.0.0; v10.1.0 is its previous stable baseline. Use the matching stable tag and verified release assets when available; a development artifact alone is not a release. For ChatGPT web, export one installable skill containing all 13 specialist guides and 25 role profiles: `python3 scripts/export_chatgpt.py "$HOME/android-principal-engineer-chatgpt-v11.0.0-candidate.zip"`. Upload that ZIP, not the AntiGem MCP package. See [ChatGPT installation and validation](docs/chatgpt-skills.md).
 
 ### Choose your conversation profile
 
@@ -561,10 +561,10 @@ A technically validated skill release requires the full technical gates and expl
 ## Optional external capability registry (development)
 The existing skills and specialists can route relevant capability gaps to the additive [external capability registry](references/external-capabilities.md). Use `python3 scripts/capability_engine.py list`, `plan` or an explicitly authorized `refresh` with an external state path. Upstream observations are candidates for review, not automatic installations, trusted dependencies or a new build gate. The core remains functional without external providers.
 
-## v10.1 development candidate
-The published v10.0.0 baseline remains immutable. v10.1.0 adds optional creative palette and project integration, color and surface capability analysis, and contextual visual ownership within the existing thirteen modules and 25 roles. Existing starter behavior, release signing, CLI commands and install paths remain supported. Follow the [v10.1 candidate compatibility and release gates](docs/v10.1-candidate-validation.md). The persistent preview identity migration in [v10.0](docs/v10-candidate-validation.md) remains applicable; no new signer migration is required. No v10.1 publication or comparative certification is claimed.
+## v11 development candidate
+The published v10.1.0 baseline remains immutable. v11.0.0 changes the public development Release Preview signing contract: new compilations use temporary independently generated keys, and existing Preview installations may require reinstalling. Preserve production application IDs, official signers, CLI commands, installation paths, creative design and existing capabilities. See [migration and evidence](docs/v11-candidate-validation.md). Historical [v10.1 evidence](docs/v10.1-candidate-validation.md) is retained and is not a pass for this candidate. No publication or comparative certification is claimed.
 
 
 ## Scope-aware framework CI
 
-Ordinary development checks and ChatGPT packaging follow changed files. AntiGem/portable exports and additional evaluation plans are available on demand; security and dependency checks retain their reviewed gates. Full manual validation is required for release readiness. See [framework CI policy](docs/ci-scope.md). The APK build templates and signing policy are unchanged.
+Ordinary development checks and ChatGPT packaging follow changed files. AntiGem/portable exports and additional evaluation plans are available on demand; security and dependency checks retain their reviewed gates. Full manual validation is required for release readiness. See [framework CI policy](docs/ci-scope.md). Framework CI scope does not change production APK build templates or production signing policy. Development Preview signing follows the current branch test guide.

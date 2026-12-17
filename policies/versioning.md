@@ -50,3 +50,6 @@ The actual published baseline is v9.0.0 at `d3f72d79cb654ceb96e324fae575d1369c3d
 
 ## v10.1 candidate decision
 The actual published baseline is v10.0.0, annotated tag target `34c9f04dcd64675ebdbff62d0748480e3f53f3e8` (2026-12-11). v10.1.0 is a MINOR candidate: additive color/design analysis and optional source generation, existing CLI arguments and installation paths preserved, unchanged application build/signing and authorization contracts. Visual knowledge ownership is internal specialization, not a new required skill or product framework. See [compatibility and exact candidate evidence](../docs/v10.1-candidate-validation.md). Historical deferrals do not transfer. No tag or publication is implied by candidate metadata.
+
+## v11 candidate decision
+The published baseline is v10.1.0, annotated tag target `db9992a9f69b476f0db901b70774df19bfb453fa` (2026-12-12). v11.0.0 is a MAJOR candidate because disposable Preview signing replaces the persistent public Preview identity contract and may require reinstallation and loss of Preview data. Production signing and existing application IDs remain unchanged. Preserve all 16 technical gates and historical assets. This metadata is not publication. See [migration and evidence](../docs/v11-candidate-validation.md).
