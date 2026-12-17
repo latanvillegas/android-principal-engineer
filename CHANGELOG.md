@@ -2,12 +2,14 @@
 
 All notable changes are tracked here. New releases follow [SemVer 2.0.0](https://semver.org/) and [the versioning policy](policies/versioning.md). Historical entries are retained without renumbering or invented dates.
 
-## [Unreleased] — ephemeral Preview signing candidate
+## [Unreleased] — v11.0.0 ephemeral Preview signing candidate
 
 - Change development Release Preview to disposable RSA 3072 PKCS12 signing per new compilation; existing Preview installations may require reinstalling. Production signer and release gates remain unchanged.
 - Preserve CI Economy by verifying exact-run signing evidence and artifact digests without persistent Preview credentials.
+- Recover the exact retained synthetic build input for sign-only validation without recompilation; fix checkout/download order and isolate transfer files from the checkout.
+- Align all distribution metadata and the comparative baseline with published v10.1.0. See [migration, technical gates and evidence](docs/v11-candidate-validation.md). No release or tag is implied.
 
-## v10.1.0 release preparation (historical)
+## [10.1.0] - 2026-12-12 (historical)
 
 ### Added
 - Bounded color and launcher inspection for Android source and authorized APK resources, with explicit static-analysis limits.
@@ -25,7 +27,7 @@ All notable changes are tracked here. New releases follow [SemVer 2.0.0](https:/
 - Qualify the XML light navigation-bar attribute at API 27, with fallback for API 24–26 and independent API 26 adaptive launcher support.
 - Synchronize candidate metadata with the actual published v10.0.0 baseline. Preserve historical publication assets and the locked comparative suite.
 
-Release preparation: [compatibility and evidence](docs/v10.1-candidate-validation.md). The exact implementation candidate `b372b2677e80311b37dd3ecbf38116aa6332d542` completed all sixteen technical evidence gates on 2026-12-12; PR #14 promoted its identical source tree to main and post-merge CI passed. Documentation-only follow-up revisions require their own scoped verification and exact package provenance. Comparative certification remains NOT_RUN. Keep this section under Unreleased until the stable release is actually published; record the actual publication date rather than inventing one.
+Release preparation: [compatibility and evidence](docs/v10.1-candidate-validation.md). The exact implementation candidate `b372b2677e80311b37dd3ecbf38116aa6332d542` completed all sixteen technical evidence gates on 2026-12-12; PR #14 promoted its identical source tree to main and post-merge CI passed. Documentation-only follow-up revisions require their own scoped verification and exact package provenance. Comparative certification remains NOT_RUN. Stable v10.1.0 was published on 2026-12-12 at annotated tag target `db9992a9f69b476f0db901b70774df19bfb453fa`. Preserve that release and its six assets.
 
 ## [10.0.0] - 2026-12-11
 
