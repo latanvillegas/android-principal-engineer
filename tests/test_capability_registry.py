@@ -28,7 +28,7 @@ class ExternalCapabilityTests(unittest.TestCase):
 
     def test_registry_and_no_new_discoverable_skill(self):
         sources = c.checked_registry(self.data)
-        self.assertEqual(len(sources), 43)
+        self.assertEqual(len(sources), 45)
         self.assertEqual(len(list((ROOT / "skills").glob("*/SKILL.md"))), 13)
         self.assertEqual(len(list((ROOT / "agents").glob("*.md"))), 25)
         for key in ("android-official", "skillspector", "insightpro", "ruoyi", "harmony", "uiux-pro", "jeecg", "gamedev"):
@@ -40,6 +40,28 @@ class ExternalCapabilityTests(unittest.TestCase):
             self.assertEqual(c.plan(self.data, "security", "exfiltration")["candidates"][0]["id"], "skillspector")
             self.assertEqual(c.plan(self.data, "development", "unregisteredtechnology")["candidates"], [])
             self.assertTrue(c.plan(self.data, "development")["open_world"])
+
+    def test_code_intelligence_candidates_are_optional_and_routed(self):
+        with patch.object(c.discovery, "public_json", side_effect=AssertionError("network")):
+            for domain in ("architecture", "development", "testing", "security", "performance", "resource-discovery", "cross-platform", "data-network", "build-release"):
+                result = c.plan(self.data, domain, "code graph scip")
+                candidates = {row["id"]: row for row in result["candidates"]}
+                self.assertEqual(result["status"], "PLAN_ONLY")
+                for key in ("spannercg", "codegraph"):
+                    self.assertEqual(candidates[key]["trust"], "CANDIDATE_ONLY")
+            for domain in ("ui-ux", "branding", "product"):
+                rows = c.plan(self.data, domain, "code graph scip")["candidates"]
+                self.assertFalse({"spannercg", "codegraph"} & {row["id"] for row in rows})
+
+    def test_code_intelligence_contract_is_shared_without_a_new_skill(self):
+        ref = "references/code-intelligence.md"
+        manifest = json.loads((ROOT / "references/multi-skill-manifest.json").read_text())
+        self.assertEqual({e["domain"] for e in manifest["skills"] if ref in e["references"]},
+            {"orchestration", "architecture", "development", "testing", "security",
+             "performance", "resource-discovery", "cross-platform", "data-network", "build-release"})
+        self.assertTrue((ROOT / ref).is_file())
+        for path in ("SKILL.md", "policies/multi-skill-contract.md"):
+            self.assertIn(ref, (ROOT / path).read_text())
 
     def test_baseline_due_update_and_no_promotion(self):
         first = c.refresh(self.data, self.empty, ["android-official"], now=NOW, fetch=self.fetch(A))

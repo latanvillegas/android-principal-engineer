@@ -141,3 +141,9 @@ No upstream code or private cache is bundled; source and license review remain n
 
 ## External capability candidates (2026-12-07)
 See [external capability registry](references/external-capabilities.json) and [integration contract](references/external-capabilities.md) for user-selected upstream leads, including earlier discussion sources. These are candidate references, not vendored code, audited dependencies, licensed assets or approved installations. Actual reuse requires immutable source inspection, license evidence and attribution. No upstream code copied in this increment.
+
+## Code intelligence candidates (2026-12-20)
+- https://github.com/cloudspannerecosystem/spannercg/tree/b4f30132ff1c80596efc96154861bfd3c344b17d — inspected kernel, SQLite adapter, SCIP overlay, MCP and incremental sync. The declared 0.1.19 implementation includes a local indexing route; Android runtime and provider dependency security remain unverified.
+- https://github.com/colbymchenry/codegraph/releases/tag/v1.6.7 and https://github.com/colbymchenry/codegraph/issues/1550 — local alternative; release assets lack Android ARM64 and the Android support issue was open at review.
+- https://github.com/scip-code/scip — language-independent index protocol.
+No upstream code, binaries, credentials or services are bundled. A user-reported AntiGem Android ARM64 preflight showed Node 26.13.1, node:sqlite/FTS5, WASM and worker threads operational; it was not a provider installation or benchmark. Findings are candidate-selection evidence, not universal compatibility or comparative certification.

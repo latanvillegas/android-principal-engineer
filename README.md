@@ -568,3 +568,6 @@ The published v10.1.0 baseline remains immutable. v11.0.0 changes the public dev
 ## Scope-aware framework CI
 
 Ordinary development checks and ChatGPT packaging follow changed files. AntiGem/portable exports and additional evaluation plans are available on demand; security and dependency checks retain their reviewed gates. Full manual validation is required for release readiness. See [framework CI policy](docs/ci-scope.md). Framework CI scope does not change production APK build templates or production signing policy. Development Preview signing follows the current branch test guide.
+
+## Optional repository code intelligence (development)
+Use [Code Intelligence](references/code-intelligence.md) for targeted structural and semantic retrieval, commit-aware incremental reuse, impact analysis and Android resource coverage. SpannerCG and CodeGraph are candidate providers, not bundled tools; the skill remains functional with Git, source search and available language tooling. This capability adds no skill, role, automatic indexer, cloud dependency or build gate.
