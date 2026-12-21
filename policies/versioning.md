@@ -53,3 +53,6 @@ The actual published baseline is v10.0.0, annotated tag target `34c9f04dcd64675e
 
 ## v11 candidate decision
 The published baseline is v10.1.0, annotated tag target `db9992a9f69b476f0db901b70774df19bfb453fa` (2026-12-12). v11.0.0 is a MAJOR candidate because disposable Preview signing replaces the persistent public Preview identity contract and may require reinstallation and loss of Preview data. Production signing and existing application IDs remain unchanged. Preserve all 16 technical gates and historical assets. This metadata is not publication. See [migration and evidence](../docs/v11-candidate-validation.md).
+
+## v11.1 candidate decision
+The actual published baseline is v11.0.0, annotated tag target `c4825a0f3bb4f71bcc97975d187ba23a4fc36055` (2026-12-17). v11.1.0 is a MINOR candidate: optional first-party Adaptive Code Intelligence, no new required skill, runtime dependency, build gate or change to existing CLI/install/signing contracts. See [compatibility and evidence](../docs/v11.1-candidate-validation.md). Existing technical release gates, exact package provenance and explicit publication authorization still apply.
