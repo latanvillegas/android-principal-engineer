@@ -736,7 +736,7 @@
       "provider": "github",
       "repository": "cloudspannerecosystem/spannercg",
       "url": "https://github.com/cloudspannerecosystem/spannercg",
-      "kind": "tool",
+      "kind": "research",
       "domains": [
         "architecture",
         "development",
@@ -751,7 +751,7 @@
       "keywords": "code graph codegraph scip tree sitter ast lsp symbol references callers callees impact dependency mcp incremental repository intelligence",
       "priority": 1,
       "refresh_days": 7,
-      "usage": "Candidate local SQLite/WASM and SCIP overlay; verify installed version and runtime; never provision Spanner or publish code by default.",
+      "usage": "Research-only source reference for incremental graphs, SCIP and SQLite algorithms. Never install or execute SpannerCG, including temporarily; no Spanner provisioning or code upload.",
       "trust": "CANDIDATE_ONLY"
     },
     {
@@ -759,7 +759,7 @@
       "provider": "github",
       "repository": "colbymchenry/codegraph",
       "url": "https://github.com/colbymchenry/codegraph",
-      "kind": "tool",
+      "kind": "research",
       "domains": [
         "architecture",
         "development",
@@ -774,7 +774,7 @@
       "keywords": "code graph codegraph scip tree sitter ast lsp symbol references callers callees impact dependency mcp incremental repository intelligence",
       "priority": 1,
       "refresh_days": 7,
-      "usage": "Candidate local symbol/call graph and MCP; inspect platform artifacts and Node compatibility; do not install automatically.",
+      "usage": "Research-only source reference for freshness, scoped traversal and context reuse. Never install or execute CodeGraph, including temporarily; adapt reviewed techniques independently.",
       "trust": "CANDIDATE_ONLY"
     }
   ]

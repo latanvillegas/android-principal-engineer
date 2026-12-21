@@ -147,3 +147,9 @@ See [external capability registry](references/external-capabilities.json) and [i
 - https://github.com/colbymchenry/codegraph/releases/tag/v1.6.7 and https://github.com/colbymchenry/codegraph/issues/1550 — local alternative; release assets lack Android ARM64 and the Android support issue was open at review.
 - https://github.com/scip-code/scip — language-independent index protocol.
 No upstream code, binaries, credentials or services are bundled. A user-reported AntiGem Android ARM64 preflight showed Node 26.13.1, node:sqlite/FTS5, WASM and worker threads operational; it was not a provider installation or benchmark. Findings are candidate-selection evidence, not universal compatibility or comparative certification.
+
+
+### Adaptive Code Intelligence (first-party implementation)
+- https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/src/db/spanner-push.ts and https://github.com/cloudspannerecosystem/spannercg/blob/b4f30132ff1c80596efc96154861bfd3c344b17d/src/extraction/scip-adapter.ts — research on incremental invalidation and provenance; MIT (Google LLC and Colby Mchenry), no imported code or runtime.
+- https://github.com/colbymchenry/codegraph/blob/6b9839fe13e62d8ea2836f49dbd043b0ef05b398/src/mcp/answer-freshness.ts — research on bounded content-hash revalidation.
+- https://github.com/colbymchenry/codegraph/blob/6b9839fe13e62d8ea2836f49dbd043b0ef05b398/src/mcp/explore-dedup.ts and https://github.com/colbymchenry/codegraph/blob/6b9839fe13e62d8ea2836f49dbd043b0ef05b398/src/graph/traversal.ts — research on range subtraction and bounded traversal; MIT (Colby Mchenry), no imported code or runtime. Both upstreams remain research-only, no installation or execution.

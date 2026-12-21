@@ -36,3 +36,6 @@ Read `references/multi-skill-manifest.json` to identify relevant specialists whe
 
 ## Knowledge-aware routing
 Apply CORE/policies/knowledge-awareness.md. Mandatory temporal verification triggers apply even when model confidence is high; route global multilingual current technology discovery through actual authorized host tools. See CORE/docs/v8-roadmap.md.
+
+## Optional Adaptive Code Intelligence
+For nontrivial cross-file work, use CORE/references/adaptive-code-intelligence.md and the optional first-party scripts/code_intelligence.py only when useful within the authorized source scope. Prefer direct search when cheaper. SpannerCG and CodeGraph are research-only; never install or execute either. All original module, role, build and release contracts remain in force.
