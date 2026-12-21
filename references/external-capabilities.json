@@ -730,6 +730,52 @@
       "refresh_days": 7,
       "usage": "review selected local design data and recommendation logic",
       "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "spannercg",
+      "provider": "github",
+      "repository": "cloudspannerecosystem/spannercg",
+      "url": "https://github.com/cloudspannerecosystem/spannercg",
+      "kind": "research",
+      "domains": [
+        "architecture",
+        "development",
+        "testing",
+        "security",
+        "performance",
+        "resource-discovery",
+        "cross-platform",
+        "data-network",
+        "build-release"
+      ],
+      "keywords": "code graph codegraph scip tree sitter ast lsp symbol references callers callees impact dependency mcp incremental repository intelligence",
+      "priority": 1,
+      "refresh_days": 7,
+      "usage": "Research-only source reference for incremental graphs, SCIP and SQLite algorithms. Never install or execute SpannerCG, including temporarily; no Spanner provisioning or code upload.",
+      "trust": "CANDIDATE_ONLY"
+    },
+    {
+      "id": "codegraph",
+      "provider": "github",
+      "repository": "colbymchenry/codegraph",
+      "url": "https://github.com/colbymchenry/codegraph",
+      "kind": "research",
+      "domains": [
+        "architecture",
+        "development",
+        "testing",
+        "security",
+        "performance",
+        "resource-discovery",
+        "cross-platform",
+        "data-network",
+        "build-release"
+      ],
+      "keywords": "code graph codegraph scip tree sitter ast lsp symbol references callers callees impact dependency mcp incremental repository intelligence",
+      "priority": 1,
+      "refresh_days": 7,
+      "usage": "Research-only source reference for freshness, scoped traversal and context reuse. Never install or execute CodeGraph, including temporarily; adapt reviewed techniques independently.",
+      "trust": "CANDIDATE_ONLY"
     }
   ]
 }

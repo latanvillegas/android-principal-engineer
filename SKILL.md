@@ -127,4 +127,10 @@ Skill release validation and independent comparative certification are separate 
 ## Optional external capabilities
 For a real capability gap, explicit research or useful reuse, apply `references/external-capabilities.md` and `scripts/capability_engine.py --help`. This additive candidate registry is not a new skill, trust list, build gate or mandatory dependency. Preserve all existing functions and use existing source inspection, security and authorization policies.
 
+## Optional code intelligence
+For nontrivial repository navigation, dependency tracing, impact analysis, debugging or review, apply `references/code-intelligence.md`. Prefer a relevant, current, authorized structural/semantic index over repeated broad reads; verify critical paths against source and preserve Android XML/Gradle/DEX coverage. Use existing MCP/CLI/LSP or source-search fallbacks without installing, indexing, building or transferring code automatically. Do not infer tool availability, index freshness or runtime behavior from documentation.
+
 Before dispatching a dev Release Preview for new or resumed apps, follow the ephemeral preview signing and reuse procedure in the skill’s docs/branch-fast-build.md. Use the installed skill’s scripts/reuse_preview.py for compatible workflows. Deliver a verified match, wait for an active matching run, or build on a confirmed miss. Never retain the temporary Preview key or use production signing credentials.
+
+## Optional Adaptive Code Intelligence
+For nontrivial cross-file work, use CORE/references/adaptive-code-intelligence.md and the optional first-party scripts/code_intelligence.py only when useful within the authorized source scope. Prefer direct search when cheaper. SpannerCG and CodeGraph are research-only; never install or execute either. All original module, role, build and release contracts remain in force.

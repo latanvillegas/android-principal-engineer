@@ -32,7 +32,9 @@
         "references/external-capabilities.json",
         "docs/v10-candidate-validation.md",
         "docs/branch-fast-build.md",
-        "references/color-intelligence.md"
+        "references/color-intelligence.md",
+        "references/code-intelligence.md",
+        "references/adaptive-code-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -46,7 +48,8 @@
         "scripts/adaptive_engine.py",
         "scripts/eval_sessions.py",
         "scripts/capability_engine.py",
-        "scripts/reuse_preview.py"
+        "scripts/reuse_preview.py",
+        "scripts/code_intelligence.py"
       ]
     },
     {
@@ -64,11 +67,14 @@
         "references/quality.md",
         "references/color-intelligence.md",
         "references/surface-rendering-intelligence.md",
-        "references/creative-design-intelligence.md"
+        "references/creative-design-intelligence.md",
+        "references/code-intelligence.md",
+        "references/adaptive-code-intelligence.md"
       ],
       "tools": [
         "scripts/dependency_graph.py",
-        "scripts/quality_engine.py"
+        "scripts/quality_engine.py",
+        "scripts/code_intelligence.py"
       ]
     },
     {
@@ -92,14 +98,17 @@
         "references/color-intelligence.md",
         "references/surface-rendering-intelligence.md",
         "references/creative-design-intelligence.md",
-        "references/creative-project-integration.md"
+        "references/creative-project-integration.md",
+        "references/code-intelligence.md",
+        "references/adaptive-code-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
         "scripts/create_project.py",
         "scripts/dependency_graph.py",
         "scripts/reuse_preview.py",
-        "scripts/quality_engine.py"
+        "scripts/quality_engine.py",
+        "scripts/code_intelligence.py"
       ]
     },
     {
@@ -155,11 +164,14 @@
         "references/ui-data.md",
         "references/architecture.md",
         "references/security.md",
-        "references/quality-v5.md"
+        "references/quality-v5.md",
+        "references/code-intelligence.md",
+        "references/adaptive-code-intelligence.md"
       ],
       "tools": [
         "scripts/quality_engine.py",
-        "scripts/audit.py"
+        "scripts/audit.py",
+        "scripts/code_intelligence.py"
       ]
     },
     {
@@ -179,14 +191,17 @@
         "references/apk-review.md",
         "policies/build-security-intelligence.md",
         "references/color-intelligence.md",
-        "references/surface-rendering-intelligence.md"
+        "references/surface-rendering-intelligence.md",
+        "references/code-intelligence.md",
+        "references/adaptive-code-intelligence.md"
       ],
       "tools": [
         "scripts/security_engine.py",
         "scripts/audit.py",
         "scripts/supply_chain.py",
         "scripts/audit_dependencies.py",
-        "scripts/quality_engine.py"
+        "scripts/quality_engine.py",
+        "scripts/code_intelligence.py"
       ]
     },
     {
@@ -203,11 +218,14 @@
         "policies/build-intelligence.md",
         "docs/build-intelligence.md",
         "policies/build-security-intelligence.md",
-        "references/surface-rendering-intelligence.md"
+        "references/surface-rendering-intelligence.md",
+        "references/code-intelligence.md",
+        "references/adaptive-code-intelligence.md"
       ],
       "tools": [
         "scripts/performance.py",
-        "scripts/quality_engine.py"
+        "scripts/quality_engine.py",
+        "scripts/code_intelligence.py"
       ]
     },
     {
@@ -227,12 +245,15 @@
         "references/color-intelligence.md",
         "references/surface-rendering-intelligence.md",
         "references/creative-design-intelligence.md",
-        "references/creative-project-integration.md"
+        "references/creative-project-integration.md",
+        "references/code-intelligence.md",
+        "references/adaptive-code-intelligence.md"
       ],
       "tools": [
         "scripts/audit.py",
         "scripts/quality_engine.py",
-        "scripts/engine.py"
+        "scripts/engine.py",
+        "scripts/code_intelligence.py"
       ]
     },
     {
@@ -258,7 +279,9 @@
         "docs/build-intelligence.md",
         "policies/build-security-intelligence.md",
         "references/starter-toolchain.json",
-        "docs/branch-fast-build.md"
+        "docs/branch-fast-build.md",
+        "references/code-intelligence.md",
+        "references/adaptive-code-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
@@ -267,7 +290,8 @@
         "scripts/check_wrapper.py",
         "scripts/verify_portable_release.sh",
         "scripts/toolchain_contract.py",
-        "scripts/reuse_preview.py"
+        "scripts/reuse_preview.py",
+        "scripts/code_intelligence.py"
       ]
     },
     {
@@ -286,12 +310,15 @@
         "references/advanced-engineering.md",
         "references/stable-toolchain.md",
         "references/security.md",
-        "references/creative-design-intelligence.md"
+        "references/creative-design-intelligence.md",
+        "references/code-intelligence.md",
+        "references/adaptive-code-intelligence.md"
       ],
       "tools": [
         "scripts/engine.py",
         "scripts/dependency_graph.py",
-        "scripts/audit.py"
+        "scripts/audit.py",
+        "scripts/code_intelligence.py"
       ]
     },
     {
@@ -336,13 +363,16 @@
         "references/external-capabilities.json",
         "references/color-intelligence.md",
         "references/surface-rendering-intelligence.md",
-        "references/creative-design-intelligence.md"
+        "references/creative-design-intelligence.md",
+        "references/code-intelligence.md",
+        "references/adaptive-code-intelligence.md"
       ],
       "tools": [
         "scripts/skill_engine.py",
         "scripts/knowledge_engine.py",
         "scripts/capability_engine.py",
-        "scripts/quality_engine.py"
+        "scripts/quality_engine.py",
+        "scripts/code_intelligence.py"
       ]
     }
   ]
