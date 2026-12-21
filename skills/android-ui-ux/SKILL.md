@@ -2,7 +2,7 @@
 name: android-ui-ux
 description: "Design and audit Android interfaces in Compose and XML, responsive layouts, accessibility, design tokens, interaction, motion, usability and visual polish."
 metadata:
-  version: "11.0.0"
+  version: "11.1.0"
   language: "en"
   user-facing-language: "es"
 ---

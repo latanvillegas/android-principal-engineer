@@ -2,12 +2,27 @@
 
 All notable changes are tracked here. New releases follow [SemVer 2.0.0](https://semver.org/) and [the versioning policy](policies/versioning.md). Historical entries are retained without renumbering or invented dates.
 
-## [Unreleased] — v11.0.0 ephemeral Preview signing candidate
+## [Unreleased] — v11.1.0 Adaptive Code Intelligence candidate
+
+### Added
+- Optional first-party scoped analysis of Python AST, Kotlin/Java/Smali lexical hints, Android XML resources and Gradle catalog aliases.
+- Content-hash incremental reuse scoped to the repository, worktree, HEAD and extractor schema; bounded reverse file impact, unresolved references, freshness checks and content-aware context deduplication.
+- Research-only capability entries for SpannerCG and CodeGraph; no installation, executable integration or dependency on either.
+
+### Fixed
+- Isolate platform-restricted hardlink/FIFO test fixtures; retain metadata guards and mandatory real filesystem checks on supported hosts.
+
+### Compatibility
+- All thirteen skills, 25 roles, existing CLI and installation contracts, DEV_FIRST, BRANCH_FAST, CI Economy and official/ephemeral signing policies remain. See [candidate evidence](docs/v11.1-candidate-validation.md). No publication or comparative certification is implied.
+
+## [11.0.0] - 2026-12-17
+
+Published stable [v11.0.0](https://github.com/latanvillegas/android-principal-engineer/releases/tag/v11.0.0), annotated tag target `c4825a0f3bb4f71bcc97975d187ba23a4fc36055`. Historical development notes follow; the release and its assets remain immutable.
 
 - Change development Release Preview to disposable RSA 3072 PKCS12 signing per new compilation; existing Preview installations may require reinstalling. Production signer and release gates remain unchanged.
 - Preserve CI Economy by verifying exact-run signing evidence and artifact digests without persistent Preview credentials.
 - Recover the exact retained synthetic build input for sign-only validation without recompilation; fix checkout/download order and isolate transfer files from the checkout.
-- Align all distribution metadata and the comparative baseline with published v10.1.0. See [migration, technical gates and evidence](docs/v11-candidate-validation.md). No release or tag is implied.
+- Align all distribution metadata and the comparative baseline with published v10.1.0. See [historical migration, technical gates and evidence](docs/v11-candidate-validation.md).
 
 ## [10.1.0] - 2026-12-12 (historical)
 
