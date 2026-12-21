@@ -1,11 +1,15 @@
 """Offline tests for the optional code intelligence layer."""
+import errno
 import json
 import os
 import shutil
+import stat
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 from engines import bounded_capture
 from engines import code_intelligence as ci
@@ -141,14 +145,68 @@ class CodeIntelligenceTests(unittest.TestCase):
                 self.assertEqual(row["kind"], "research")
                 self.assertIn("Never install or execute", row["usage"])
 
+    def create_posix_fixture(self, api, tool, *paths):
+        """Use real fixtures; only Android capability restrictions may skip."""
+        native = getattr(os, api, None)
+        if callable(native):
+            try:
+                native(*paths)
+            except OSError as exc:
+                restricted = {errno.EACCES, errno.EPERM, errno.ENOSYS, errno.EOPNOTSUPP}
+                if sys.platform == "android" and exc.errno in restricted:
+                    self.skipTest(f"Android cannot create {api} fixture (errno={exc.errno})")
+                raise
+            return
+        executable = shutil.which(tool)
+        if executable is None and sys.platform == "android":
+            self.skipTest(f"Android has neither {api} nor the {tool} tool")
+        self.assertIsNotNone(executable, f"No {api} fixture creator available")
+        try:
+            bounded_capture.capture_bytes(
+                [str(Path(executable).absolute()), *map(str, paths)],
+                max_bytes=8192, timeout=5,
+            )
+        except ValueError as exc:
+            # On Android the native binding may be absent and the system tool
+            # may also deny creation. Never skip a timeout or capture error.
+            if sys.platform == "android" and str(exc) == "External CLI failed; no automatic retry":
+                self.skipTest(f"Android {tool} fixture creation unavailable (nonzero exit)")
+            raise
+
     def test_symlink_directory_and_nonregular_source(self):
         self.put("data/a.py", "def one(): pass")
         (self.root / "alias").symlink_to(self.root / "data", target_is_directory=True)
-        os.link(self.root / "data/a.py", self.root / "hardlink.py")
-        os.mkfifo(self.root / "pipe.py")
-        result = self.scan(["alias/a.py", "hardlink.py", "pipe.py"])
+        (self.root / "directory.py").mkdir()
+        result = self.scan(["alias/a.py", "directory.py"])
         self.assertEqual(result["status"], "PARTIAL")
         self.assertFalse(result["state"]["files"])
+
+    def test_real_hardlink_rejected(self):
+        source = self.put("data/a.py", "def one(): pass")
+        linked = self.root / "hardlink.py"
+        self.create_posix_fixture("link", "ln", source, linked)
+        self.assertEqual(linked.stat().st_nlink, 2)
+        self.assertEqual(source.stat().st_ino, linked.stat().st_ino)
+        result = self.scan(["data/a.py", "hardlink.py"])
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertFalse(result["state"]["files"])
+
+    def test_real_fifo_rejected(self):
+        fifo = self.root / "pipe.py"
+        self.create_posix_fixture("mkfifo", "mkfifo", fifo)
+        self.assertTrue(fifo.is_fifo())
+        result = self.scan(["pipe.py"])
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertFalse(result["state"]["files"])
+
+    def test_hardlink_metadata_guard(self):
+        # This is a simulated fstat result, not a real hardlink. It exercises
+        # the production guard even on Android hosts that prohibit fixture creation.
+        self.put("regular.py", "def one(): pass")
+        metadata = SimpleNamespace(st_mode=stat.S_IFREG | 0o600, st_nlink=2, st_size=15)
+        with mock.patch.object(ci.os, "fstat", return_value=metadata):
+            with self.assertRaisesRegex(ValueError, "Not a bounded regular source file"):
+                ci._read(self.root, "regular.py", 1024)
 
     def test_catalog_and_total_record_budget(self):
         self.put("gradle/libs.versions.toml", '[libraries]\nandroid-core = { module="example:core", version="1" }')
