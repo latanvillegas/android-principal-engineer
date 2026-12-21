@@ -3,11 +3,11 @@ import json
 import os
 import shutil
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 import unittest
 
+from engines import bounded_capture
 from engines import code_intelligence as ci
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -104,9 +104,15 @@ class CodeIntelligenceTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("git"), "Existing Git required")
     def test_git_worktree_and_head_scope(self):
         self.put("a.py", "def one(): pass")
+        git_path = shutil.which("git")
+        self.assertIsNotNone(git_path)
+        executable = str(Path(git_path).absolute())
+
         def git(*args):
-            return subprocess.run(["git", "-C", str(self.root), *args],
-                                  check=True, capture_output=True, text=True).stdout.strip()
+            return bounded_capture.capture_bytes(
+                [executable, "-C", str(self.root), *args],
+                max_bytes=128 * 1024, timeout=15,
+            ).decode("utf-8").strip()
         git("init")
         git("add", "a.py")
         git("-c", "user.name=ACI fixture", "-c", "user.email=fixture@example.invalid",
@@ -166,32 +172,38 @@ class CodeIntelligenceTests(unittest.TestCase):
         self.assertEqual(ci.verify(self.root, report["state"], ["a.py"])["status"], "CURRENT_AT_CHECK")
         self.assertEqual(ci.verify(self.root, report["state"], ["missing.py"])["status"], "UNKNOWN")
 
+    def capture_cli(self, argv):
+        return bounded_capture.capture_bytes(
+            [str(Path(sys.executable).absolute()), str(ROOT / "scripts/code_intelligence.py"), str(self.root), *argv],
+            max_bytes=128 * 1024, timeout=15,
+        )
+
     def test_cli_dedup_is_content_aware(self):
         self.put("a.py", "def one(): pass")
         report = self.scan(["a.py"])
         digest = report["state"]["files"]["a.py"]["sha256"]
-        cmd = [sys.executable, str(ROOT / "scripts/code_intelligence.py"), str(self.root),
-               "--path", "a.py", "--span-path", "a.py", "--span", "1:10", "--served", "3:5",
-               "--served-sha256", digest]
-        p = subprocess.run(cmd, capture_output=True, text=True)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertEqual(json.loads(p.stdout)["unseen_ranges"], [[1, 2], [6, 10]])
+        args = ["--path", "a.py", "--span-path", "a.py", "--span", "1:10", "--served", "3:5",
+                "--served-sha256", digest]
+        self.assertEqual(json.loads(self.capture_cli(args))["unseen_ranges"], [[1, 2], [6, 10]])
 
     def test_cli_fresh_state_only_and_query(self):
         self.put("a.py", "def one(): pass")
         with tempfile.TemporaryDirectory() as cache:
             state = Path(cache, "state.json")
-            cmd = [sys.executable, str(ROOT / "scripts/code_intelligence.py"), str(self.root), "--path", "a.py", "--query", "one"]
-            p = subprocess.run(cmd + ["--save-state", str(state)], capture_output=True, text=True)
-            self.assertEqual(p.returncode, 0, p.stderr)
-            self.assertEqual(json.loads(p.stdout)["matches"][0]["symbol"], "one")
+            args = ["--path", "a.py", "--query", "one"]
+            result = json.loads(self.capture_cli(args + ["--save-state", str(state)]))
+            self.assertEqual(result["matches"][0]["symbol"], "one")
             self.assertTrue(state.is_file())
-            p = subprocess.run(cmd + ["--previous", str(state)], capture_output=True, text=True)
-            self.assertEqual(json.loads(p.stdout)["reused"], 1)
-            p = subprocess.run(cmd + ["--save-state", str(state)], capture_output=True, text=True)
-            self.assertNotEqual(p.returncode, 0)
-            p = subprocess.run(cmd + ["--save-state", str(self.root / "state.json")], capture_output=True, text=True)
-            self.assertNotEqual(p.returncode, 0)
+            saved = state.read_bytes()
+            result = json.loads(self.capture_cli(args + ["--previous", str(state)]))
+            self.assertEqual(result["reused"], 1)
+            with self.assertRaisesRegex(ValueError, "^External CLI failed; no automatic retry$"):
+                self.capture_cli(args + ["--save-state", str(state)])
+            self.assertEqual(state.read_bytes(), saved)
+            blocked = self.root / "state.json"
+            with self.assertRaisesRegex(ValueError, "^External CLI failed; no automatic retry$"):
+                self.capture_cli(args + ["--save-state", str(blocked)])
+            self.assertFalse(blocked.exists())
 
 
 if __name__ == "__main__":
